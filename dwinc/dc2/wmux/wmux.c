@@ -10,7 +10,7 @@
 #define		VERSION		"Window multiplexor 1.1 (SCA)"
 #endif
 #ifdef MODO
-#define		VERSION		"Window multiplexor 1.1 (MODO)"
+#define		VERSION		"Window multiplexor 1.2 (MODO)"
 #endif
 #include	<dwinc.h>
 #include	<sys/ioctl.h>
