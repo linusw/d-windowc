@@ -2933,6 +2933,18 @@ Register byte		cmd;
 		}
 		break;
 	default:		/* ERROR: Not decodable cmd */
+#if 0 /* TEST for modo */
+{
+	char tmpbuf[1024];
+	sprintf(tmpbuf, "echo errcmd 0x%x len %d buf 0x", cmd, len);
+	while(--len > 0){
+		str++;
+		sprintf(&tmpbuf[strlen(tmpbuf)], "%02x", *str);
+	}
+	sprintf(&tmpbuf[strlen(tmpbuf)], " >/dev/tty01");
+	system(tmpbuf);
+}
+#endif
 		return(1);
 		break;
 	}
@@ -3683,11 +3695,25 @@ Register int		nrc;
 	sprintf(tmpbuf, "echo output: nrc %d buf %d >/dev/console", tsp->t_t.t_dc.Kbc.nrbyte, tsp->t_t.t_dc.Kbc.bufsz);
 	system(tmpbuf);
 #endif	
+#ifdef MODO
+	if ((nrc = tsp->t_t.t_dc.Kbc.nrbyte) < 0) {
+		nrc = 0;
+	}
+#ifdef KBDMOD
+	tsp->t_t.t_dc.Kbc.nrbyte = 0;
+	tsp->t_t.t_dc.Kbc.dc_pos = tsp->t_t.t_dc.Kbc.dc_savpos;
+	v_mvscur(tsp->t_t.t_dc.Kbc.dc_pos.p_x, tsp->t_t.t_dc.Kbc.dc_pos.p_y);
+#else
+	tsp->t_t.t_dc.flag &= ~DC_KBREADY;
+#endif
+	p = tsp->t_t.t_dc.Kbc.kbdbuf;
+#else
 	tsp->t_t.t_dc.flag &= ~DC_KBREADY;
 	p = tsp->t_t.t_dc.Kbc.kbdbuf;
 	if ((nrc = tsp->t_t.t_dc.Kbc.nrbyte) < 0) {
 		nrc = 0;
 	}
+#endif
 	if (tsp->t_t.t_dc.flag & DC_MSPEC) {
 		*(p + nrc++) = (ch & 077) + 040;
 		*(p + nrc++) = (((ch >>6) & 0x03) + 1) | 0100;
