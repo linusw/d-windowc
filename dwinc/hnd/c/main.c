@@ -137,6 +137,11 @@ char	**argv;		/* pointers to arguments */
 			else {
 				while (i <= 3 && *++cp != '\0') {
 					switch (*cp) {
+					case 'V':
+						write(STDOUT, SIGNON, SIGNONLEN);
+						exit(0);
+						break;
+						
 					case 'F':	/* do not fork */
 						options |= CM_NOFORK;
 						break;
