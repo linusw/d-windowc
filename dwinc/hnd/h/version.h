@@ -11,7 +11,7 @@
 #ifdef SCA
 #define		SIGNON		"D-WindowC Ver. 1.2 (SCA)\n"
 #else
-#define		SIGNON		"D-WindowC Ver. 1.2 (MODO)\n"
+#define		SIGNON		"D-WindowC Ver. 1.3 (MODO)\n"
 #else
 #define		SIGNON		"D-WindowC Ver. 1.2\n"
 #endif
