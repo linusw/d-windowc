@@ -1146,7 +1146,11 @@ Register int	wn;	/* Window number if type NOT WT_DCII */
 #endif
 
 	write(Tty, "\021\021\021", 3);	/* Send Control Q */
+#ifdef MODO
+	write(Tty, " E\015", 3);	/* Special request from MODO */
+#else
 	ioctl(Tty, TCSBRK, 0);		/* Send break */
+#endif
 	if (Signflg) {
 		write(Tty, Signstr, strlen(Signstr));
 	}
