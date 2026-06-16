@@ -1,0 +1,10 @@
+#
+#	Update mounted floppy with new dc2 progs
+#
+MODEL=`echo $0 | tr -dc "[0-9]"`
+ROOT=/usr/pm/isg90
+# copy $ROOT/isg90/dwinc/dc2/init/obj.ds90m$MODEL/init mnt/etc
+#copy $ROOT/isg90/dwinc/dc2/hardcopy/obj.ds90m$MODEL/b3150 mnt/usr/lib/DWindowC/bin
+#copy $ROOT/isg90/dwinc/dc2/wmux/obj.ds90m$MODEL/wmux mnt/usr/lib/DWindowC/bin
+copy $ROOT/isg90/dwinc/hnd/c/obj.ds90m$MODEL/DWindowDC mnt/usr/lib/DWindowC/hnd
+

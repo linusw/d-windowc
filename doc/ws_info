@@ -1,0 +1,25 @@
+	GRAFISK ARBETSSTATION
+
+Den grafiska arbetsstationen best}r av grafikkort, f{rgmonitor, tangentbord,
+mus och programvara.
+
+Grafikkortet {r ett VME-kort som {r bestyckat med en Hitachi HD63484 ACRTC
+grafikprocessor och 500 kbyte alternativt 1 Mbyte videominne. Beroende p}
+minnesbestyckning kan 16 eller 256 samtidiga f{rger visas.
+
+Tv} alternativa f{rgmonitorer finns:
+En stor monitor som kan visa 1024 x 768 pixels och en mindre som kan visa
+640 x 480 pixels. D} den mindre monitorn anv{nds kan man med hj{lp av musen
+panorera |ver samma yta som visas p} den stora monitorn.
+
+Till grafikkortet finns en "Window Manager" som g|r det m|jligt att visa upp
+till 16 samtidiga f|nster. Med musen kan man flytta och {ndra storlek p} samt
+bl{ddra mellan f|nster.
+Varje f|nster kan ses som en terminal. F|ljande "standard"-terminaler kan
+emuleras:
+
+	DEC VT100 / ANSI
+	Tektronix 4105 / 4010 / 4014
+
+VT100-emuleringen har ut|kats med support f|r grafik.
+Dessutom finns support f|r "ikoner", "pulldown"-menyer, m.m.

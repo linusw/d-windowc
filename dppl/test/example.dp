@@ -1,0 +1,39 @@
+/* example.dp */
+
+
+/*
+ * Draw two tanks.
+ */
+
+picture
+root(level)
+begin
+	tank(level), 0.0, 0.0, 0.5, 1.0;
+	tank(1.0 - level), 0.5, 0.0, 0.5, 1.0;
+end
+
+
+/*
+ * This picture draws one tank.
+ */
+
+picture
+tank(level)
+begin
+	local	col;
+
+	if (level >= 1.0) begin
+		level := 1.0;
+		col := 5 / 256 + 0.0005;
+	end
+	else begin
+		col := 3 / 256 + 0.0005;
+		if (level < 0.0) begin
+			level := 0.0;
+		end
+	end
+	line(0.1:-, 0.1, 0.1:-, 0.8, 6 / 256 + 0.0005);
+	line(0.9:+, 0.1, 0.9:+, 0.8, 6 / 256 + 0.0005);
+	line(0.1:-, 0.1:-, 0.9:+, 0.1:-, 6 / 256 + 0.0005);
+	fillbox(0.1, 0.1, 0.9, 0.8 * level, col);
+end

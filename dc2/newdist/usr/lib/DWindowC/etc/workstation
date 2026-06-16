@@ -1,0 +1,72 @@
+DEBUG=
+ROOTPATH=/mf0
+
+ECHO="$DEBUG echo"
+READ="read"
+MKNOD="$DEBUG /etc/mknod"
+MKDIR="$DEBUG mkdir"
+CHMOD="$DEBUG chmod"
+CHGRP="$DEBUG chgrp"
+CHOWN="$DEBUG chown"
+SPARAM="$DEBUG $ROOTPATH/usr/lib/DWindowC/bin/sparam"
+
+USAGE="workstation workstation-number"
+
+if test $# != 1
+then
+	$ECHO $USAGE
+	exit 1
+fi
+if test $1 = 1
+then
+	NUMBER=0
+elif test $1 = 2
+then
+	NUMBER=1
+elif test $1 = 3
+then
+	NUMBER=2
+else
+	$ECHO $USAGE
+fi
+
+if test -c $ROOTPATH/dev/mouse$NUMBER
+then
+	:
+else
+	$MKNOD $ROOTPATH/dev/mouse$NUMBER c 16 $NUMBER
+fi
+$CHMOD 600 $ROOTPATH/dev/mouse$NUMBER
+$CHGRP 0 $ROOTPATH/dev/mouse$NUMBER
+$CHOWN root $ROOTPATH/dev/mouse$NUMBER
+
+if test -c $ROOTPATH/dev/dwh$NUMBER
+then
+	:
+else
+	if test -d $ROOTPATH/dev/dwh$NUMBER
+	then
+		:
+	else
+		$MKDIR $ROOTPATH/dev/dwh$NUMBER
+	fi
+	$CHMOD 700 $ROOTPATH/dev/dwh$NUMBER
+	$CHGRP 0  $ROOTPATH/dev/dwh$NUMBER
+	$CHOWN root $ROOTPATH/dev/dwh$NUMBER
+fi
+
+if test -f monitortype
+then
+	MON=`cat monitortype`
+else
+	MON=cm2073a
+fi
+if test -f $ROOTPATH/dev/dwh$NUMBER/param
+then
+	:
+else
+	$SPARAM -s $MON $ROOTPATH/dev/dwh$NUMBER/param
+fi
+$CHMOD 600 $ROOTPATH/dev/dwh$NUMBER/param
+$CHGRP 0 $ROOTPATH/dev/dwh$NUMBER/param
+$CHOWN root $ROOTPATH/dev/dwh$NUMBER/param

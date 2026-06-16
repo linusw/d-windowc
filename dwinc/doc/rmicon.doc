@@ -1,0 +1,20 @@
+	Name
+		rmicon - Removes icons from a window.
+
+	Syntax
+		rmicon [id [id ... ]]
+
+	Description
+		This command removes icons from a window. If no arguments are
+		given, all icons in the window are removed. Otherwise the
+		icons with the specified icon identifiers are removed.
+		The wicon command displays the icon identifier for the icon.
+
+	See Also
+		The documentation for the D-WindowC window handler.
+		The documentation for the wicon command.
+
+	Notes
+		This command uses the standard input to remove the icons, i.e.
+		the standard input must refer to the window from which icons
+		shall be removed.

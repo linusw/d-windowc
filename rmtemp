@@ -1,0 +1,3 @@
+find . \( -name '.B*' -o -name '.C*' -o -name '.H*' -o -name '*.BAK' -o \
+       -name '*.CKP' -o -name nohup.out -o -name core -o -name temp -o \
+       -name tmp -o -name tst -o -name '.emacs*' \) -exec rm -i {} \;

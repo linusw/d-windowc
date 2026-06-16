@@ -1,0 +1,1290 @@
+	THE D-WindowC WINDOW HANDLER
+	============================
+
+	The D-WindowC Window Handler is, as indicated by the name, implemented
+	as a handler under D-NIX and has special calls to open new windows,
+	move windows around, return the status of a window, remove windows,
+	etc. It also automatically takes care of things like:
+
+	  -  Moving and altering sizes of windows, using a mouse.
+	  -  Convert pointing to a specified area inside a window to a
+	     command sequence (e.g. pointing to icon's).
+	  -  Moving text between windows.
+
+
+	1.	The Model
+		=========
+
+	When several windows are present on the screen each of them is thought
+	of as being at a certain level. The window on the top is at level 0
+	and it receives all the input from the keyboard. All the other windows
+	are at lower levels; the window one step from the top is at level 1
+	and so forth.
+	To switch to another window (i.e. attach the input from the keyboard
+	to another window), that window must be put on level 0. When this is
+	done, all windows previously on higher levels than the new level 0
+	window are moved one level down. The level 0 window can also be moved
+	to the bottom, making all other windows moving one level up.
+	It is always possible to write to a window, even if it is not on the
+	top level.
+	Each window emulates one of the following terminals:
+
+	  - VG100/VT100/ANSI
+	  - Tektronix 4105/4010/4014
+	  - Lear Siegler ADM-3A
+
+
+	2.	Starting and Terminating the D-WindowC Handler
+		==============================================
+
+	The D-WindowC window handler is started by giving the command:
+
+	  DWindowC [-F] [-t <n>] [-b <n>] [-k <n>] [-m <n>]
+		   <mntfile> <kbddev> <mousdev>
+
+	<mntfile> is the window handler mount file, <kbddev> is the TTY device
+	which the keyboard is connected to, and <mousdev> is the mouse device.
+
+	Normally the window handler forks itself in order to make sure that
+	it will run in the background. The '-F' option tells the handler to
+	skip the fork.
+
+	The '-t' option specifies which terminal type the handler shall
+	emulate when it is in "terminal" state (described below). <n> can be
+	one of the following:
+
+		0 - VG100 emulation.
+		1 - VG200 emulation.
+		2 - Tektronix 4105 emulation.
+		3 - Tektronix 4010 emulation.
+		4 - Lear Siegler ADM-3A emulation.
+
+	The default value is 0, i.e. VG100 emulation.
+
+	The '-b' option specifies the baud rate of the keyboard. If the
+	baudrate is specified the window handler assumes that it is a standard
+	ASCII keyboard, otherwise it is assumed to be keyboard customized for
+	the window handler in which case more features are supported.
+
+	The '-k' option is used to tell the window handler the nationality of
+	the keyboard. A value of 1 specifies a US keyboard and a value of 46 a
+	Swedish keyboard. The default is a US keyboard.
+
+	The '-m' option specifies how big the free memory list must become
+	relative the size of all allocated memory before the window handler
+	rearranges the memory and gives memory back to the operating system.
+	<n> shall be given in percent. 0 means that the allocated memory is
+	rearranged as soon as there is anything in the free list and 100 means
+	that the memory is never rearranged. The default is 25 %.
+
+	The window handler starts in a sleep state. It will remain in this
+	state until it receives an open request:
+
+		fd = open(mntfile, 2);
+
+	Where 'mntfile' is a pointer to the name of the window handler mount
+	file. Now the handler goes to the "terminal" state in which it
+	behaves as an ordinary terminal emulating the terminal type specified
+	using the '-t' option.
+
+	To enable the window mode of the handler, use the request:
+
+		winon(fd);
+
+	Where 'fd' is the file descriptor obtained from the first open
+	request.
+
+	To disable the window mode and go back to "terminal" state, use the
+	request:
+
+		winoff(fd);
+
+	Again 'fd' is the file descriptor obtained from the first open
+	request.
+
+	To go back to the sleep state close the channel obtained from the
+	first open:
+
+		close(fd);
+
+	This can be done both from "terminal" state and from window mode.
+
+	To terminate the window handler, send a terminate signal (SIGTERM) to
+	it. When the handler receives this signal it will terminate in a
+	controlled manner.
+
+	A more detailed description of the winon() and winoff() requests can
+	be found in section 6.
+
+
+	3.	Opening Windows
+		===============
+
+	When the window mode has been enabled, windows can be opened by
+	issuing an open request to the handler:
+
+		fd = open(mntfile, 2);
+
+	Where 'mntfile' is a pointer to the name of the file on which the
+	window handler is mounted. This will not create a window on the
+	screen, it just tells the handler to reserve space for a new window.
+	The returned value - 'fd' - is greater than or equal to zero if the
+	open was successful and is used to write to, read from, send window
+	control requests to, and close the window.
+	To acctually create the window on the screen, the wincreat() request
+	is used (see below).
+
+
+	4.	Closing Windows
+		===============
+
+	To close a window, a close request shall be sent to the handler with
+	the file descriptor obtained when the window was opened:
+
+		close(fd);
+
+	This will cause the handler to remove the window from the screen.
+
+
+	5.	Write to and Read from Windows
+		==============================
+
+	To write to a window the standard write system call can be used with
+	the file descriptor obtained when the window was opened:
+
+		write(fd, bp, bc);
+
+	To read from (through) a window, i.e. get input from the keyboard, the
+	read system call can be used:
+
+		cnt = read(fd, bp, bc);
+
+
+	6.	Window Control Requests
+		=======================
+
+	The following is a description of all the window control requests
+	which are implemented to manipulate the windows from other processes.
+	The functions can be found in the library 'libdwinc.a'. All of them
+	results in an operating system call.
+	The constant definitions, structure declarations, and new variable
+	type declarations can be found in the file <win/dwinc.h>.
+	All the window control requests returns 0 if no error or -1 if error.
+	In case of error, the global variable 'errno' is set to indicate the
+	error. If 'errno' is positive it is an error issued by the operating
+	system and if negative it is an error issued by the window handler.
+
+
+	6.1	Enable Window Mode
+		==================
+
+	To enable window mode from the "terminal" state, use the request:
+
+		int
+		winon(fd)
+		int	fd;
+
+	'fd' is the file descriptor obtained from the first open request to
+	the window handler, i.e. when the "terminal" state was first entered.
+	The value -1 is returned if the window handler was not in "terminal"
+	state before the request was issued.
+
+
+	6.2	Disable Window Mode
+		===================
+
+	To disbale window mode and go back to "terminal" state, use the
+	request:
+
+		int
+		winoff(fd)
+		int	fd;
+
+	'fd' is the file descriptor obtained from the first open request to
+	the window handler, i.e. when the "terminal" state was first entered.
+	The value -1 is returned if the window handler was not in window mode
+	before the request was issued.
+
+
+	6.3	Create Window
+		=============
+
+	To create a window the following request is used:
+
+		int
+		wincreat(fd, bp);
+		int		fd;
+		struct windat	*bp;
+
+	'fd' is the file descriptor obtained from the open request and the
+	structure 'windat' looks like:
+
+		typedef		 short	pix_d;
+		typedef unsigned short	col_t;
+		typedef	unsigned short	word;
+
+		struct	windat {
+			pix_d	wd_vxorg;
+			pix_d	wd_vyorg;
+			pix_d	wd_vxsz;
+			pix_d	wd_vysz;
+			pix_d	wd_wxorg;
+			pix_d	wd_wyorg;
+			pix_d	wd_wxsz;
+			pix_d	wd_wysz;
+			col_t	wd_bbcol;
+			col_t	wd_bfcol;
+			col_t	wd_wbcol;
+			col_t	wd_wfcol;
+			col_t	wd_imsk;
+			short	wd_bord;
+			short	wd_symb;
+			word	wd_box;
+			word	wd_flags;
+			short	wd_ttyp;
+			word	wd_tflgs;
+			short	wd_clsig;
+			short	wd_chsig;
+			short	wd_tsig;
+			short	wd_ntsig;
+		};
+
+	The meaning of the structure members are:
+
+	  wd_vxorg	The x coordinate of the lower left corner of the
+			virtual screen relative to the lower left corner of
+			the screen. The coordinates are expressed in terms of
+			pixels. If the lower left corner is to the left of the
+			lower left corner of the screen, this value is
+			negative.
+
+	  wd_vyorg	The y coordinate of the lower left corner of the
+			virtual screen relative to the lower left corner of
+			the screen. The coordinates are expressed in terms of
+			pixels. If the lower left corner is below the lower
+			left corner of the screen, this value is negative.
+
+	  wd_vxsz	The width of the virtual screen in units of pixels.
+
+	  wd_vysz	The height of the virtual screen in units of pixels.
+
+	  wd_wxorg	The x coordinate of the lower left corner of the
+			window (excluding the border) relative to the lower
+			left corner of the virtual screen.
+
+	  wd_wyorg	The y coordinate of the lower left corner of the
+			window (excluding the border) relative to the lower
+			left corner of the virtual screen.
+
+	  wd_wxsz	The width in units of pixels of the window (not
+			including the border).
+
+	  wd_wysz	The height in units of pixels of the window (not
+			including the border).
+
+	  wd_bbcol	The border background colour.
+
+	  wd_bfcol	The border foreground colour.
+
+	  wd_wbcol	The (initial) window background colour.
+
+	  wd_wfcol	The (initial) window foreground colour.
+
+	  wd_imsk	If the W_IEXBF flag is not set this value is used to
+			construct the alpha cursor and the haircross mouse
+			cursor. The bits corresponding to set bits in
+			'wd_imsk' are inverted in all pixels occupied by the
+			alpha cursor and the haircross mouse cursor.
+
+	  wd_bord	The type of the window border:
+			NOBORDER - No border.
+			SLBORDER - Single line border.
+			DLBORDER - Double lines border.
+			DSSSBORD - The left side is a double lines border and 
+				   the rest of the sides are single line
+				   borders.
+			SDSSBORD - The right side is a double lines border and
+				   the rest of the sides are single line
+				   borders.
+			SSDSBORD - The upper side is a double lines border and
+				   the rest of the sides are single line
+				   borders.
+			SSSDBORD - The lower side is a double lines border and
+				   the rest of the sides are single line
+				   borders.
+			DDSSBORD - The left and right sides are double lines
+				   borders and the upper and lower sides are
+				   single line borders.
+			DSDSBORD - The left and upper sides are double lines
+				   borders and the right and lower sides are
+				   single line borders.
+			DSSDBORD - The left and lower sides are double lines
+				   borders and the right and upper sides are
+				   single line borders.
+			SDDSBORD - The right and upper sides are double lines
+				   borders and the left and lower sides are
+				   single line borders.
+			SDSDBORD - The right and lower sides are double lines
+				   borders and the left and upper sides are
+				   single line borders.
+			SSDDBORD - The upper and lower sides are double lines
+				   borders and the left and right sides are
+				   single line borders.
+			DDDSBORD - The lower side is a single line border and
+				   the rest are double lines borders.
+			DDSDBORD - The upper side is a single line border and
+				   the rest are double lines borders.
+			DSDDBORD - The right side is a single line border and
+				   the rest are double lines borders.
+			SDDDBORD - The left side is a single line border and
+				   the rest are double lines borders.
+
+	  wd_symb	The initial alpha font in the window.
+
+	  wd_box	Contains flags indicating which boxes that shall be
+			present in the window border:
+
+			BX_HSCR - The scroll left and right boxes and the
+				  horizontal scroll bar shall be present in
+				  the border. Note that these are only visible
+				  if the width of the window is less than the
+				  width of the virtual screen.
+			BX_VSCR - The scroll up and down boxes and the
+				  vertical scroll bar shall be present in the
+				  border. Note that these are only visible if
+				  the height of the window is less than the
+				  height of the virtual screen.
+			BX_CLOS - The close box shall be present in the
+				  border.
+			BX_SIZE - The size box shall be present in the border.
+			BX_MOVE - The move box shall be present in the border.
+
+	  wd_flags	Contains some flags:
+
+			W_OVRLP  - The window (not including the border) is
+				   overlapped flag.
+			W_SBMAP  - Save the bitmap contents of the virtual
+				   screen, i.e. the window handler internally
+				   holds a bitmap copy of the contents of the
+				   virtual screen and automatically updates
+				   the contents of the window when, for
+				   example, an obscured part becomes visible.
+				   Only one of the flags W_SBMAP or W_STEXT
+				   may be set.
+			W_STEXT  - Save the text contents of the virtual
+				   screen, i.e. the window handler internally
+				   holds a copy of the character contents of
+				   the virtual screen and automatically
+				   rewrites the necessary characters when, for
+				   example, an obscured part becomes visible.
+				   Only one of the flags W_SBMAP or W_STEXT
+				   may be set.
+				   This flag must be set if it shall be
+				   possible to copy text from this window to
+				   another window using the mouse.
+				   This flag is ignored by Tektronix 4105
+				   emulating windows.
+				   Some of the escape sequences for a VG100
+				   emulating window does not work if this flag
+				   is set. See the documentation for the VG100
+				   emulator.
+			W_TXTSZ  - The size of the virtual screen, the size of
+				   the window, and the origin of the window
+				   are supposed to be given in units of
+				   character boxes instead of pixels. In this
+				   case the origin of the window shall be
+				   specified relative the upper left corner
+				   of the virtual screen.
+			W_LOCK   - The window will be locked on the top level.
+			W_NOVER  - The window must not be overlapped by
+				   another window.
+			W_NOMOVE - The window must not be moved or change
+				   size.
+			W_ALLSCR - The window must be the whole virtual
+				   screen.
+			W_SPEC   - Special window. A special window will be
+				   added on the lowest level (i.e. below all
+				   other windows). Special windows are always
+				   on lower levels than non-special windows
+				   and their levels does not change when the
+				   level of other windows are changed.
+			W_IKYBRD - Input from the keyboard is ignored by this
+				   window. However icons still works.
+			W_IEXBF  - The alpha cursor and the haircross mouse
+				   cursor are constructed by swapping the
+				   current background and foreground colours.
+				   If this flag is set, the value of 'wd_imsk'
+				   is of no significance.
+			W_CURON  - The alpha cursor is initially visible in
+				   the window.
+			W_BLNKON - The alpha cursor blink is initially enabled
+				   (reserved for future use).
+
+			Of these flags only W_OVRLP is non-significant when
+			opening a window.
+			All the unused bits in 'wd_flags' should be set to
+			zero to guarantee compatibility with future versions.
+
+	  wd_ttyp	Terminal type, i.e. which terminal type the window
+			shall emulate. The following alternatives exists:
+
+			T_VG100 - VG100 emulation.
+			T_VG200 - VG200 emulation.
+			T_T4105 - Tektronix 4105 emulation.
+			T_T4010 - Tektronix 4010 emulation.
+			T_ADM3A - Lear Siegler ADM-3A emulation.
+
+	  wd_tflgs	Terminal flags. Depending on the terminal type
+			emulated, this word may contain additional flags.
+			Refer to the documentation for the corresponding
+			terminal emulator.
+
+	  wd_clsig	The signal to be sent to processes in the window when
+			the close box is used. Specify a value of zero if no
+			signal shall be sent. The signal is sent to all
+			processes that belongs to the same process group as
+			the process which issued the open request belonged to.
+
+	  wd_chsig	The signal to be sent to processes in the window when
+			the window has changed in such a way that the whole or
+			some part of it has to be redrawn. Specify a value of
+			zero if no signal shall be sent. The signal is sent to
+			all processes that belongs to the same process group
+			as the process which issued the open request belonged
+			to.
+
+	  wd_tsig	The signal used to signal that the window has moved to
+			the top level. Specify a value of zero if no signal
+			shall be sent. The signal is sent to all processes
+			that belongs to the same process group as the process
+			which issued the open request belonged to.
+
+	  wd_ntsig	The signal used to signal that the window has moved
+			from the top level. Specify a value of zero if no
+			signal shall be sent. The signal is sent to all
+			processes that belongs to the same process group as
+			the process which issued the open request belonged to.
+
+	In case of a window handler error, 'errno' is set to one of the
+	following error numbers:
+
+	  V_ALRCR	The window has already been created.
+	  V_ILPARA	An illegal parameter was given.
+	  V_LORO	The window cannot be created because of another window
+			with the W_NOVER or W_LOCK flag set.
+	  V_ALLSCR	The whole virtual screen is not visible and the
+			W_ALLSCR flag is set.
+	  V_NOMEM	Out of memory.
+	  V_NOSYMB	The specified initial symbol set (font) cannot be
+			loaded by the window handler.
+	  V_SMALL	The W_STEXT flag is set and the virtual screen is too
+			small for any symbols from the specified symbol set
+			to fit.
+
+
+	6.4	Alter a Window
+		==============
+
+	To alter the size, position, etc. of a window, use the request:
+
+		int
+		winalter(fd, bp);
+		int		fd;
+		struct waltdat	*bp;
+
+	'fd' is the file descriptor for the window and the structure 'waltdat'
+	looks like:
+
+		typedef	short	pix_d;
+
+		struct	waltdat {
+			pix_d	ad_vxorg;
+			pix_d	ad_vyorg;
+			pix_d	ad_wxorg;
+			pix_d	ad_wyorg;
+			pix_d	ad_wxsz;
+			pix_d	ad_wysz;
+		};
+
+	The meaning of the structure members are:
+
+	  ad_vxorg	The new x coordinate of the lower left corner of the
+			virtual screen relative the lower left corner of the
+			screen. If the lower left corner is to the left of the
+			lower left corner of the screen. this value is
+			negative.
+
+	  ad_vyorg	The new y coordinate of the lower left corner of the
+			virtual screen relative the lower left corner of the
+			screen. If the lower left corner is below the lower
+			left corner of the screen. this value is negative.
+
+	  ad_wxorg	The x coordinate of the lower left corner of the
+			window (excluding the border) relative to the lower
+			left corner of the virtual screen.
+
+	  ad_wyorg	The y coordinate of the lower left corner of the
+			window (excluding the border) relative to the lower
+			left corner of the virtual screen.
+
+	  ad_wxsz	The width of the window (not including the border).
+
+	  ad_wysz	The height of the window (not including the border).
+
+	In case of a window handler error, 'errno' is set to one of the
+	following error numbers:
+
+	  V_NOTCR	The specified window has not been created yet.
+	  V_ILPARA	An illegal parameter was given.
+	  V_LORO	The window cannot be altered because of another window
+			with the W_NOVER or W_LOCK flag set.
+	  V_ALLSCR	The whole virtual screen will not be visible and the
+			W_ALLSCR flag is set.
+	  V_NOMOVE	It is not allowed to move or change the size of this
+			window (the W_NOMOVE flag is set).
+
+
+	6.5	Move Window to Level Zero
+		=========================
+
+	To move a window to the top level, use the request:
+
+		int
+		winlevel(fd)
+		int	fd;
+
+	In case of a window handler error, 'errno' is set to one of the
+	following error numbers:
+
+	  V_NOTCR	The specified window has not been created yet.
+	  V_SPEC	The window cannot be moved to the top because it is a
+			special window.
+	  V_LORO	The window cannot be moved to the top because of
+			another window with the W_NOVER or W_LOCK flag set.
+
+
+	6.6	Get Window Status
+		=================
+
+	To get the current status of a window, use the request
+
+		int
+		winstat(fd, bp);
+		int		fd;
+		struct windat	*bp;
+
+	The 'windat' structure was described in section 6.1. On exit all the
+	members are set to their current values.
+	In case of a window handler error, 'errno' is set to one of the
+	following error numbers:
+
+	  V_NOTCR	The specified window has not been created yet.
+
+
+	6.7	Insert a Header in a Window Border
+		==================================
+
+	To insert a header, such as the program name, in the border of a
+	window, use the request:
+
+		int
+		winhead(fd, bp);
+		int		fd;
+		struct headata	*bp;
+
+	where the 'headata' structure looks like:
+
+		typedef	unsigned short	word;
+
+		struct	headata {
+			unsigned char	hd_str[HDRSIZE];
+			short		hd_sgn;
+			word		hd_flags;
+		};
+
+	The meaning of the structure members are:
+
+	  hd_str[]	Contains the header string.
+
+	  hd_sgn	The symbol generator (font) to be used to display the
+			window header.
+
+	  hd_flags	Contains some flags:
+
+			H_INVHD  - Invert the window header (relative the
+				   window background).
+			H_INVTOP - Invert the top window header (relative
+				   H_INVHD).
+
+			The unused bits should be set to zero to guarantee
+			compatibility with future versions.
+
+	In case of a window handler error, 'errno' is set to one of the
+	following error numbers:
+
+	  V_NOTCR	The window has not been created yet.
+	  V_ILPARA	An illegal parameter was given.
+	  V_NOSYMB	The specified header symbol set (font) cannot be
+			loaded by the window handler.
+	  V_FIT		The height of the symbol set (font) is too large to
+			fit in the border.
+
+
+	6.8	Alter Window Flags
+		==================
+
+	To alter the flags in the 'wd_flags' word for a window, use the
+	request:
+
+		int
+		winflgs(fd, bp);
+		int		fd;
+		struct	flgdata	*bp;
+
+	The 'flgdata' structure looks like:
+
+		typedef	unsigned short	word;
+
+		struct	flgdata {
+			word	fl_flags;
+		};
+
+	'fl_flags' is the new flags for the window.
+	The following flags may be altered: W_LOCK, W_NOVER, W_NOMOVE,
+	W_ALLSCR, W_IKYBRD, W_CURON, and W_BLNKON.
+	The following flags are ignored: W_OVRLP, W_SBMAP, W_STEXT, W_TXTSZ,
+	W_SPEC, and W_IEXBF.
+	The unused bits in the flags word should be zero to guarantee
+	compatibility with future versions.
+	In case of a window handler error, 'errno' is set to one of the
+	following error numbers:
+
+	  V_NOTCR	The window has not been created yet.
+	  V_ILPARA	The W_LOCK flag can not be set for a special window.
+	  V_LORO	The flags cannot be altered in this way because the
+			window is overlapped or it is not on the top level.
+	  V_ALLSCR	The whole virtual screen is not visible and the
+			W_ALLSCR flag is set.
+
+
+	6.9	Icon Support
+		============
+
+	The window handler can automatically take care of decoding commands
+	given by first pointing to an icon, menu item, etc. and then pressing
+	the left button on the mouse.
+	The request:
+
+		int
+		winicon(fd, bp);
+		int		fd;
+		struct	icondat	*bp;
+
+	is used to specify that when the mouse pointer points inside a
+	specified area in the window and the left mouse button is pressed,
+	released, etc. (depending on the setting of the icon flags), a
+	specified character sequence shall be put on the keyboard buffer for
+	the window specified by 'fd'.
+	The icondat structure looks like:
+
+		typedef		 short	pix_d;
+		typedef	unsigned short	col_t;
+		typedef	unsigned short	word;
+
+		struct	icondat {
+			pix_d	id_xorg;
+			pix_d	id_yorg;
+			pix_d	id_xsz;
+			pix_d	id_ysz;
+			char	id_seq[ISEQLEN];
+			col_t	id_imsk;
+			word	id_flags;
+			int	id_id;
+		};
+
+	The meaning of the structure members are:
+
+	  id_xorg	The x coordinate of the lower left corner of the icon
+			relative the lower left corner of the virtual screen.
+
+	  id_yorg	The y coordinate of the lower left corner of the icon
+			relative the lower left corner of the virtual screen.
+
+	  id_xsz	The width of the icon.
+
+	  id_ysz	The height of the icon.
+
+	  id_seq[]	The character sequence to be put on the keyboard
+			buffer for the window.
+
+	  id_imsk	If the I_IEXBF flag is not set, this value determines
+			how the icon shall be "inverted" when the mouse
+			pointer points to it. The bits corresponding to set
+			bits in 'id_imsk' are inverted in all pixels occupied
+			by the icon.
+			If the icon shall not be inverted, set this value to
+			zero (and do not set the I_IEXBF flag).
+
+	  id_flags	Contains some flags:
+
+			I_BEGIN - The character sequence is put on the
+				  keyboard buffer when the left mouse button
+				  is pressed (and the mouse pointer points
+				  into the icon area).
+			I_END   - The character sequence is put on the
+				  keyboard buffer when the left mouse button
+				  is released (and the mouse pointer points
+				  into the icon area).
+			I_IEXBF - When the mouse pointer points to the icon
+				  it is inverted by exchanging the current
+				  background and foreground colours of the
+				  window. If this flag is set, the value of
+				  'id_imsk' is of no significance.
+			I_ENTER - The character sequence is put on the
+				  keyboard buffer when the mouse pointer
+				  enters the icon area. The area does not has
+				  to be visible for this to happen.
+				  The I_BEGIN and I_END flags are ignored if
+				  this flag is set.
+			I_LEAVE - The character sequence is put on the
+				  keyboard buffer when the mouse pointer
+				  leaves the icon area. The area does not has
+				  to be visible for this to happen.
+				  The I_BEGIN and I_END flags are ignored if
+				  this flag is set.
+			I_RQST  - The character sequence is put on the
+				  keyboard buffer only if there is a pending
+				  read request to the window.
+			I_SETCK - If any of the I_ENTER or I_LEAVE flags are
+				  set, it is checked if the mouse pointer
+				  already is inside or outside the icon, and
+				  if so the character sequence is immediately
+				  put on the keyboard buffer.
+			I_LZERO - The icon is active only if the corresponding
+				  window is on the top level.
+			I_TXTSZ - The origin and the size of the icon are
+				  supposed to be given in units of character
+				  boxes instead of pixels. In this case the
+				  origin of the icon shall be specified
+				  relative the upper left corner of the
+				  virtual screen.
+
+			The unused bits should be zero to guarantee
+			compatibility with future versions.
+			Note that of none of I_BEGIN, I_END, I_ENTER, or
+			I_LEAVE are set, I_BEGIN is assumed to be set.
+
+	  id_id		This structure member is used by the window handler
+			to return a unique (for this window) icon
+			identification number. The identification number can
+			later be used to remove the icon (see the description
+			of the winrm1ic() request).
+
+	In case of a window handler error, 'errno' is set to one of the
+	following error numbers:
+
+	  V_NOTCR	The window has not been created yet.
+	  V_NOMEM	Out of memory.
+	  V_ILPARA	Any of the icon parameters are illegal.
+	  V_ONICON	The icon will come above another icon in the same
+			window.
+
+
+	6.10	Remove All Icon's
+		=================
+
+	To remove all icon's set up in a window, use the request:
+
+		int
+		winrmic(fd)
+		int	fd;
+
+	'fd' is the file descriptor of the window.
+	In case of a window handler error, 'errno' is set to one of the
+	following error numbers:
+
+	  V_NOTCR	The window has not been created yet.
+
+
+	6.11	Remove One Icon
+		===============
+
+	To remove one icon, use the request:
+
+		int
+		winrm1ic(fd, id)
+		int	fd;
+		int	id;
+
+	'fd' is the file descriptor for the window to remove an icon from.
+	'id' is the icon identification number obtained when the icon was set
+	up.
+	In case of a window handler error, 'errno' is set to one of the
+	following error numbers:
+
+	  V_NOTCR	The window has not been created yet.
+	  V_NOTDEF	No icon with the specified id. exists for this window.
+
+
+	6.12	Change Mouse Pointer
+		====================
+
+	To change the layout of the mouse pointer, use the request:
+
+		int
+		winmpnt(fd, bp)
+		int		fd;
+		struct	mousdat	*bp;
+
+	If 'fd' is the same file descriptor as the one used when activating
+	the window mode of the window handler, the global mouse pointer is
+	altered. Otherwise the mouse pointer for the window indicated by the
+	file descriptor is altered.
+	The mousdat structure looks like:
+
+		typedef		 short	pix_d;
+		typedef	unsigned long	dword;
+		typedef	unsigned short	col_t;
+
+		struct	mousdat {
+			pix_d	md_xsz;
+			pix_d	md_ysz;
+			pix_d	md_xpnt;
+			pix_d	md_ypnt;
+			dword	md_bg[32];
+			dword	md_fg[32];
+			col_t	md_bcol;
+			col_t	md_fcol;
+		};
+
+	The meaning of the structure members are:
+
+	  md_xsz	The width of the mouse pointer in units of pixels.
+			The maximal allowed width is 32 pixels.
+
+	  md_ysz	The height of the mouse pointer in units of pixels.
+			The maximal allowed height is 32 pixels.
+
+	  md_xpnt	The x coordinate relative the lower left corner of the
+			mouse pointer of the pointing pixel.
+
+	  md_ypnt	The y coordinate relative the lower left corner of the
+			mouse pointer of the pointing pixel.
+
+	  md_bg[]	32 32-bits masks indicating which parts of the mouse
+			pointer that shall be drawn using the background
+			colour 'bcol'. A set bit in the mask indicates that
+			the background colour shall be used and a cleared bit
+			indicates that the corresponding pixel shall be left
+			unaffected. The least significant bit of the first
+			element is the lower left corner of the mouse pointer.
+
+	  md_fg[]	32 32-bits masks indicating which parts of the mouse
+			pointer that shall be drawn using the foreground
+			colour 'fcol'. A set bit in the mask indicates that
+			the foreground colour shall be used and a cleared bit
+			indicates that the corresponding pixel shall be left
+			unaffected. The least significant bit of the first
+			element is the lower left corner of the mouse pointer.
+
+	  md_bcol	The background colour used to draw the mouse pointer.
+
+	  md_fcol	The foreground colour used to draw the mouse pointer.
+
+	In case of a window handler error, 'errno' is set to one of the
+	following error numbers:
+
+	  V_NOTCR	The window has not been created yet.
+	  V_ILPARA	An illegal value was specified.
+
+
+	6.13	Alter the Background Pattern
+		============================
+
+	To alter the pattern of the background, use the request:
+
+		int
+		winchbg(fd, bp)
+		int		fd;
+		struct	bgdata	*bp;
+
+	'fd' must be the same file descriptor as the one used when activating
+	the window mode of the window handler.
+	The 'bgdata' structure looks like:
+
+		typedef	unsigned short	col_t;
+		typedef	unsigned short	word;
+
+		struct	bgdata {
+			col_t	bg_bcol;
+			col_t	bg_fcol;
+			col_t	bg_ccol;
+			word	bg_ptn[16];
+		};
+
+	The meaning of the structure members are:
+
+	  bg_bcol	The "background" background colour, i.e. the colour
+			used when the corresponding bit in the bit pattern is
+			cleared.
+
+	  bg_fcol	The "background" foreground colour, i.e. the colour
+			used when the corresponding bit in the bit pattern is
+			set.
+
+	  bg_ccol	The colour used when drawing window contours in the
+			background.
+
+	  bg_ptn[]	The bit pattern of a 16 x 16 pixels area representing
+			the pattern. The least significant bit of the first
+			element is the lower left corner of the pattern. The
+			background is drawn by repeating this pattern all over
+			the background.
+
+
+	6.14	Get Number of Open Windows
+		==========================
+
+	To find out how many windows which are open and/or created, use the
+	request:
+
+		int
+		wincnt(fd, bp)
+		int		fd;
+		struct	opnstat	*bp;
+
+	'fd' must be the same file descriptor as the one used when activating
+	the window mode of the window handler.
+	The 'opnstat' structure looks like:
+
+		struct	opnstat {
+			short	o_open;
+			short	o_creat;
+		};
+
+	'o_open' is the number of windows currently open and 'o_creat' is
+	the number of windows currently created (and opened).
+
+
+	6.15	Restore Screen
+		==============
+
+	To restore the screen, i.e. rewrite the whole screen, use the request:
+
+		int
+		winrstor(fd)
+		int	fd;
+
+	'fd' must be the same file descriptor as the one used when activating
+	the window mode of the window handler.
+
+
+	6.16	Test if Window Mode is Enabled
+		==============================
+
+	To test if the window mode of the handler is enabled, use the request:
+
+		int
+		wintest(fd)
+		int	fd;
+
+	'fd' must be the same file descriptor as the one used when activating
+	the window mode of the window handler or the file descriptor for a
+	window.
+	If a zero value is returned, the window mode is enabled.
+
+
+	6.17	Test if Window Handler
+		======================
+
+	To test if a file descriptor refers to the D-WindowC window handler,
+	use the request:
+
+		int
+		winhtst(fd)
+		int	fd;
+
+	If a zero value is returned, 'fd' refers to the window handler, other-
+	wise not.
+
+
+	6.18	Change Colour Map Table
+		=======================
+
+	The window handler is capable of mapping colour indices. The request
+	to set up a colour map table is:
+
+		int
+		winccmt(fd, bp)
+		int		fd;
+		struct	colmap	*bp;
+
+	'fd' is the file descriptor for a window or the same file descriptor
+	as the one used when enabling the window mode of the handler in which
+	case the global colour map table is changed. The colour map table for
+	a newly opened window is set to the global colour map table.
+	The 'colmap' structure looks like:
+
+		typedef	unsigned short	col_t;
+
+		struct	colmap {
+			col_t	cm_tbl[CMAPSZ];
+		};
+
+	The 'cm_tbl[]' array contains data for the colour map table. E.g. if
+	element 0 of 'cm_tbl[]' contains 1, colour index 0 (normally black)
+	will be mapped to colour index 1 (normally white).
+	The colour map table is ignored for Tektronix 4105/4010 emulating
+	windows.
+	In case of a window handler error, 'errno' is set to one of the
+	following error numbers:
+
+	  V_NOMEM	No memory left for the colour map table.
+	  V_ILPARA	Illegal colour index. A colour index must be in the
+			range 0 - 255.
+
+
+	6.19	Change Font Map Table
+		=====================
+
+	The window handler is capable of mapping font numbers. The request to
+	set up a font map table is:
+
+		int
+		wincfmt(fd, bp)
+		int		fd;
+		struct	fontmap	*bp;
+
+	'fd' is the file descriptor for a window or the same file descriptor
+	as the one used when enabling the window mode of the handler, in which
+	case the global font map table is changed. The font map table for a
+	newly opened window is set to the global font map table.
+	The 'fontmap' structure looks like:
+
+		struct	fontmap {
+			short	fm_tbl[2*FMAPSZ];
+		};
+
+	The 'fm_tbl[]' array contains data for the font map table. For each
+	font mapping a pair of entries in the array is used. The first element
+	in the pair is the font number which shall be mapped and the second
+	element is the font number which it shalled be mapped to. For example
+	if the first entry in a pair is 6 and the second is 10, font number 10
+	is used when, for example, the window changes font to font number 6.
+	In case of a window handler error, 'errno' is set to one of the
+	following error numbers:
+
+	  V_NOMEM	No memory left for the font map table.
+	  V_ILPARA	Illegal font number. A font number must be in the
+			range 0 - 9999.
+
+
+	6.20	Change Palette Table for a Window
+		=================================
+
+	To change the palette table for a window, use the request:
+
+		int
+		winwpal(fd, bp)
+		int		fd;
+		unsigned char	*bp;
+
+	'fd' is the file descriptor for a window and 'bp' points to an array
+	of 3*256 elements containing the new palette table. The RGB
+	intensities for each colour index are specified as three values in the
+	range 0 - 255. The order is Red - Green - Blue. The first 3 elements
+	are the RGB intensities for colour index 0, the next 3 elements are
+	the intensities for colour index 1, and so forth.
+	The palette table should not be changed for Tektronix 4105/4010
+	emulating windows.
+	In case of a window handler error, 'errno' is set to one of the
+	following error numbers:
+
+	  V_NOMEM	No memory left for the palette table.
+
+
+	6.21	Read the Palette Table for a Window
+		===================================
+
+	To read the palette table for a window, use the request:
+
+		int
+		winrpal(fd, bp)
+		int		fd;
+		unsigned char	*bp;
+
+	'fd' is the file descriptor for the window and 'bp' points to an array
+	of 3*256 elements which will receive the palette table. The format of
+	this array is explained in section 6.19.
+
+
+	6.22	Keyboard Input Signal
+		=====================
+
+	To make it possible to know when there is something to read from a
+	window keyboard buffer, a signal can be set up for this purpose. The
+	signal will be sent when there is no pending read request to the
+	window and reading the keyboard buffer will not lead to wait.
+	The request is:
+
+		int
+		winksig(fd, sig)
+		int	fd;
+		int	sig;
+
+	'fd' is the file descriptor for the window and 'sig' is the signal to
+	be sent when there is something to read. The signal is sent to all
+	processes that belongs to the same process group as the process which
+	issued the (window) open request belonged to.
+
+
+	7.	TTY I/O Control Requests
+		========================
+
+	This is a list of TTY I/O control requests supported by windows which
+	are identical or similar to their counterparts in the TTY device
+	driver:
+
+		TIOCGETP	Fetch the basic parameters for the terminal
+				(v7).
+		TIOCSETP	Flush and then set the basic parameters (v7).
+		TIOCSETN	Set the basic parameters (no flush) (v7).
+		TIOCEXCL	Set "exclusive-use" mode (v7).
+		TIOCNXCL	Turn off "exclusive-use" mode (v7).
+		TIOCFLUSH	Flush input and output queues (v7).
+		TIOCSETC	Set the special characters (v7).
+		TIOCGETC	Get the special characters (v7).
+		FIORDCHK	Check if any character on input (v7).
+		TCSETAF		Wait for output to drain, then flush the input
+				queues, and set the parameters for the
+				terminal.
+		TCSETAW		As above, but do not flush the input queues.
+		TCSETA		Set the parameters for the terminal.
+		TCGETA		Get the parameters for the terminal.
+		TCFLSH		Flush the input, output, or both the input and
+				output queues.
+
+
+	8.	Character Fonts
+		===============
+
+	The character fonts are stored as files in the
+
+		/usr/lib/DWindowC/fonts/b
+
+	directory. When the window handler must load a new font, it tries to
+	open the file fXXXX in that directory. XXXX is four decimal digits
+	corresponding to the font number, i.e. font number 14 is the file
+	f0014.
+
+
+	8.1	The Format of the Font Files
+		============================
+
+	The font file contains a header followed by the bitmaps for the
+	characters.
+	The header looks like:
+
+		typedef	short	pix_d;
+
+		struct	chargen {
+			short	cg_magic;
+			pix_d	cg_xfbs;
+			pix_d	cg_yfbs;
+			pix_d	cg_bas;
+			short	cg_min;
+			short	cg_max;
+			char	cg_dscr[CGNAMLEN];
+		};
+
+	The meaning of the structure members are as follows:
+
+	  cg_magic	Magic number, must be CG_MAGIC.
+
+	  cg_xfbs	The width of the font in units of pixels.
+
+	  cg_yfbs	The height of the font in units of pixels.
+
+	  cg_bas	The base line for the font.
+
+	  cg_min	The first character code for which there exists a
+			character bitmap.
+
+	  cg_max	The last character code for which there exists a
+			character bitmap.
+
+	  cg_dscr[]	An arbitrary string which is intended to contain
+			additional information about the font. The window
+			handler does not use this string.
+
+	The following relations must hold if the font file shall be considered
+	to be correct:
+
+	  - 'cg_xfbs' must be greater than zero.
+	  - 'cg_yfbs' must be greater than zero.
+	  - 'cg_bas' must be greater than or equal to zero and less
+	    than 'cg_yfbs'.
+	  - 'cg_min' must be greater than or equal to 0 and less than or equal
+	    to 255.
+	  - 'cg_max' must be greater than or equal to 0 and less than or equal
+	    to 255.
+	  - 'cg_min' must be less than or equal to 'cg_max'.
+
+	After the header the bitmaps for all the characters in the range
+	'cg_min' - 'cg_max' must follow in consecutive order (i.e. the number
+	of character bitmaps must be 'cg_max' - 'cg_min' + 1).
+	The bitmap for each character must be stored word columnwise with the
+	lower left pixel of the character as the least significant bit in the
+	first word. The width of the bitmaps must be in units of whole words,
+	i.e. if 'cg_xfbs' is 17 the bitmap width must be 32 pixels (2 words).
+
+
+	9.	Functions Automatically Supported by the D-WindowC Handler
+		==========================================================
+
+	The handler automatically moves a pointer around the screen when the
+	mouse is moved.
+
+	If the pointer points to the box in the lower right corner of a window
+	border and the left button on the mouse is pressed, the size
+	of the window can be changed by moving the mouse in the desired
+	direction. During this operation a contour of the window is used to
+	show what the new size of the window will be. The size of the window
+	changes when the left mouse button is released.
+
+	To move a window around, point to the box in the upper right corner of
+	the border, press the left button on the mouse and move the window by
+	moving the mouse. During this operation a contour of the window is
+	used to show where the moved window will be located. The window moves
+	when the left button is released.
+
+	To change the part of the virtual screen which is visible in the
+	window put the pointer on one of the four scroll arrows and press the
+	left button on the mouse. This will cause the window to scroll one
+	character row or column in the direction indicated by the arrow.
+	An alternative is to put the mouse pointer on the horizontal or the
+	vertical scroll bar, press the left button, and drag the scroll bar to
+	the desired location. The window is scrolled when the left button is
+	released.
+
+	If the mouse pointer points to the box in the upper left corner of the
+	border and the left button on the mouse is pressed, a signal (if
+	specified) will be sent to all processes belonging to the same process
+	group as the process belonged to which issued the (window) open
+	request.
+
+	To copy a region (a rectangle) of text from one window to another, put
+	the mouse pointer on the character in one of the corners of the
+	rectangle, press the middle button on the mouse and move the mouse
+	pointer to the opposite corner of the rectangle and release the
+	button. The marked region is now indicated by four lines surrounding
+	it. To abort the copy operation, press any button, except the middle
+	one, otherwise move the mouse pointer to the destination window and
+	press the middle button once more, causing the marked region to be
+	copied.
+
+	To make a window the top level window, point to the window and press
+	the right mouse button. If the window already is the top level window,
+	the window is moved to the bottom instead. If the mouse pointer is
+	pointing to the background or a special window, the top level window
+	is put at the bottom.

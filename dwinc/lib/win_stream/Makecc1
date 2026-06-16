@@ -1,0 +1,508 @@
+#
+# Makefile number 1 to compile the VG100 window stream routines.
+#
+
+I = ../../include/dwinc
+
+TARGET = ../lib/obj.$(MACHINE)/libdwinc.a
+
+CC = $(CCOMP)
+CFLAGS = $(ECFLAGS) -O -I$I
+AR = $(ARCHIVE)
+ARFLAGS = r
+RM = rm -f
+
+#
+# Compile the library.
+#
+.PRECIOUS: $(TARGET)
+
+lib:	$(TARGET)(wwopen.o) \
+	$(TARGET)(wastream.o) \
+	$(TARGET)(wustream.o) \
+	$(TARGET)(wwinon.o) \
+	$(TARGET)(wwinoff.o) \
+	$(TARGET)(wwincreat.o) \
+	$(TARGET)(wwinalter.o) \
+	$(TARGET)(wwinlevel.o) \
+	$(TARGET)(wwinstat.o) \
+	$(TARGET)(wwinhead.o) \
+	$(TARGET)(wwinicon.o) \
+	$(TARGET)(wwinrmic.o) \
+	$(TARGET)(wwinrm1ic.o) \
+	$(TARGET)(wwinflgs.o) \
+	$(TARGET)(wwinmpnt.o) \
+	$(TARGET)(wwintest.o) \
+	$(TARGET)(wwincnt.o) \
+	$(TARGET)(wwinchbg.o) \
+	$(TARGET)(wwinccmt.o) \
+	$(TARGET)(wwincfmt.o) \
+	$(TARGET)(wwinrstor.o) \
+	$(TARGET)(wwinwpal.o) \
+	$(TARGET)(wwinrpal.o) \
+	$(TARGET)(wwinksig.o) \
+	$(TARGET)(wwinhtst.o) \
+	$(TARGET)(wwinelog.o) \
+	$(TARGET)(wwindlog.o) \
+	$(TARGET)(wwinszrel.o) \
+	$(TARGET)(wwinfnkey.o) \
+	$(TARGET)(wbox1.o) \
+	$(TARGET)(wbox2.o) \
+	$(TARGET)(wlarrw.o) \
+	$(TARGET)(wrarrw.o) \
+	$(TARGET)(wdarrw.o) \
+	$(TARGET)(wuarrw.o) \
+	$(TARGET)(wltarrw.o) \
+	$(TARGET)(wrtarrw.o) \
+	$(TARGET)(wdtarrw.o) \
+	$(TARGET)(wutarrw.o) \
+	$(TARGET)(wcuu.o) \
+	$(TARGET)(wcud.o) \
+	$(TARGET)(wcuf.o) \
+	$(TARGET)(wcub.o) \
+	$(TARGET)(wcup.o) \
+	$(TARGET)(wil.o) \
+	$(TARGET)(wdl.o) \
+	$(TARGET)(wech.o) \
+	$(TARGET)(wstbm.o) \
+	$(TARGET)(wcnl.o) \
+	$(TARGET)(wcpl.o) \
+	$(TARGET)(wcha.o) \
+	$(TARGET)(wcht.o) \
+	$(TARGET)(wed.o) \
+	$(TARGET)(wel.o) \
+	$(TARGET)(wctc.o) \
+	$(TARGET)(wcbt.o) \
+	$(TARGET)(wvpa.o) \
+	$(TARGET)(wtbc.o) \
+	$(TARGET)(wsm.o) \
+	$(TARGET)(wrm.o) \
+	$(TARGET)(wsgr.o) \
+	$(TARGET)(wdsr.o) \
+	$(TARGET)(wsterm.o) \
+	$(TARGET)(wrdmous.o) \
+	$(TARGET)(wrd2mous.o) \
+	$(TARGET)(wrdkmous.o) \
+	$(TARGET)(wrd2kmous.o) \
+	$(TARGET)(wrdfsz.o) \
+	$(TARGET)(wrd2fsz.o) \
+	$(TARGET)(wrdhca.o) \
+	$(TARGET)(wrd2hca.o) \
+	$(TARGET)(wmove.o) \
+	$(TARGET)(wpoint.o) \
+	$(TARGET)(wline.o) \
+	$(TARGET)(wfill.o) \
+	$(TARGET)(wcircle.o) \
+	$(TARGET)(warc.o) \
+	$(TARGET)(wellipse.o) \
+	$(TARGET)(wfcircle.o) \
+	$(TARGET)(wpaint.o) \
+	$(TARGET)(wepaint.o) \
+	$(TARGET)(wclip.o) \
+	$(TARGET)(wonhc.o) \
+	$(TARGET)(woffhc.o) \
+	$(TARGET)(wdefptn.o) \
+	$(TARGET)(wpalette.o) \
+	$(TARGET)(wscbgfg.o) \
+	$(TARGET)(wssbgfg.o) \
+	$(TARGET)(wstcur.o) \
+	$(TARGET)(wgorg.o) \
+	$(TARGET)(wclrall.o) \
+	$(TARGET)(wsgopm.o) \
+	$(TARGET)(wpsm.o) \
+	$(TARGET)(wprm.o) \
+	$(TARGET)(wfgen.o) \
+	$(TARGET)(wpdsr.o) \
+	$(TARGET)(wmvacur.o) \
+	$(TARGET)(wmrep.o) \
+	$(TARGET)(wsbgrc.o) \
+	$(TARGET)(wmvmous.o) \
+	$(TARGET)(wcrdmod.o)
+
+#
+# Change built in rules.
+#
+.c.a:
+	$(CC) -c $(CFLAGS) $*.c
+	$(AR) $(ARFLAGS) $@ $%
+	$(RM) $%
+
+$(TARGET)(wwopen.o):	wwopen.c \
+			$I/dwinc.h \
+			$I/vg100io.h
+
+$(TARGET)(wastream.o):	wastream.c \
+			$I/vg100io.h
+
+$(TARGET)(wustream.o):	wustream.c \
+			$I/vg100io.h
+
+$(TARGET)(wwinon.o):	wwinon.c \
+			$I/vg100io.h
+
+$(TARGET)(wwinoff.o):	wwinoff.c \
+			$I/vg100io.h
+
+$(TARGET)(wwincreat.o):	wwincreat.c \
+			$I/vg100io.h \
+			$I/dwinc.h
+
+$(TARGET)(wwinalter.o):	wwinalter.c \
+			$I/vg100io.h \
+			$I/dwinc.h
+
+$(TARGET)(wwinlevel.o):	wwinlevel.c \
+			$I/vg100io.h
+
+$(TARGET)(wwinstat.o):	wwinstat.c \
+			$I/vg100io.h \
+			$I/dwinc.h
+
+$(TARGET)(wwinhead.o):	wwinhead.c \
+			$I/vg100io.h \
+			$I/dwinc.h
+
+$(TARGET)(wwinicon.o):	wwinicon.c \
+			$I/vg100io.h \
+			$I/dwinc.h
+
+$(TARGET)(wwinrmic.o):	wwinrmic.c \
+			$I/vg100io.h
+
+$(TARGET)(wwinrm1ic.o):	wwinrm1ic.c \
+			$I/vg100io.h
+
+$(TARGET)(wwinflgs.o):	wwinflgs.c \
+			$I/vg100io.h \
+			$I/dwinc.h
+
+$(TARGET)(wwinmpnt.o):	wwinmpnt.c \
+			$I/vg100io.h \
+			$I/dwinc.h
+
+$(TARGET)(wwintest.o):	wwintest.c \
+			$I/vg100io.h
+
+$(TARGET)(wwincnt.o):	wwincnt.c \
+			$I/vg100io.h \
+			$I/dwinc.h
+
+$(TARGET)(wwinchbg.o):	wwinchbg.c \
+			$I/vg100io.h \
+			$I/dwinc.h
+
+$(TARGET)(wwinccmt.o):	wwinccmt.c \
+			$I/vg100io.h \
+			$I/dwinc.h
+
+$(TARGET)(wwincfmt.o):	wwincfmt.c \
+			$I/vg100io.h \
+			$I/dwinc.h
+
+$(TARGET)(wwinrstor.o):	wwinrstor.c \
+			$I/vg100io.h \
+			$I/dwinc.h
+
+$(TARGET)(wwinwpal.o):	wwinwpal.c \
+			$I/vg100io.h
+
+$(TARGET)(wwinrpal.o):	wwinrpal.c \
+			$I/vg100io.h
+
+$(TARGET)(wwinksig.o):	wwinksig.c \
+			$I/vg100io.h
+
+$(TARGET)(wwinhtst.o):	wwinhtst.c \
+			$I/vg100io.h
+
+$(TARGET)(wwinelog.o):	wwinelog.c \
+			$I/vg100io.h
+
+$(TARGET)(wwindlog.o):	wwindlog.c \
+			$I/vg100io.h
+
+$(TARGET)(wwinszrel.o):	wwinszrel.c \
+			$I/vg100io.h \
+			$I/dwinc.h
+
+$(TARGET)(wwinfnkey.o):	wwinfnkey.c \
+			$I/vg100io.h \
+			$I/dwinc.h
+
+$(TARGET)(wbox1.o):	wbox1.c \
+			$I/vg100io.h
+
+$(TARGET)(wbox2.o):	wbox2.c \
+			$I/vg100io.h
+
+$(TARGET)(wlarrw.o):	wlarrw.c \
+			$I/vg100io.h
+
+$(TARGET)(wrarrw.o):	wrarrw.c \
+			$I/vg100io.h
+
+$(TARGET)(wdarrw.o):	wdarrw.c \
+			$I/vg100io.h
+
+$(TARGET)(wuarrw.o):	wuarrw.c \
+			$I/vg100io.h
+
+$(TARGET)(wltarrw.o):	wltarrw.c \
+			$I/vg100io.h
+
+$(TARGET)(wrtarrw.o):	wrtarrw.c \
+			$I/vg100io.h
+
+$(TARGET)(wrdarrw.o):	wrdarrw.c \
+			$I/vg100io.h
+
+$(TARGET)(wruarrw.o):	wruarrw.c \
+			$I/vg100io.h
+
+$(TARGET)(wcuu.o):	wcuu.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wcud.o):	wcud.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wcuf.o):	wcuf.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wcub.o):	wcub.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wcup.o):	wcup.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wil.o):	wil.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wdl.o):	wdl.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wech.o):	wech.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wstbm.o):	wstbm.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wcnl.o):	wcnl.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wcpl.o):	wcpl.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wcha.o):	wcha.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wcht.o):	wcht.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wed.o):	wed.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wel.o):	wel.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wctc.o):	wctc.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wcbt.o):	wcbt.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wvpa.o):	wvpa.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wtbc.o):	wtbc.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wsm.o):	wsm.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wrm.o):	wrm.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wsgr.o):	wsgr.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wdsr.o):	wdsr.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wsterm.o):	wsterm.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wrdmous.o):	wrdmous.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wrd2mous.o):	wrd2mous.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wrdkmous.o):	wrdkmous.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wrd2kmous.o):	wrd2kmous.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wrdfsz.o):	wrdfsz.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wrd2fsz.o):	wrd2fsz.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wrdhca.o):	wrdhca.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wrd2hca.o):	wrd2hca.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wmove.o):	wmove.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wpoint.o):	wpoint.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wline.o):	wline.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wfill.o):	wfill.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wcircle.o):	wcircle.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(warc.o):	warc.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wellipse.o):	wellipse.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wfcircle.o):	wfcircle.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wpaint.o):	wpaint.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wepaint.o):	wepaint.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wclip.o):	wclip.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wonhc.o):	wonhc.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(woffhc.o):	woffhc.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wdefptn.o):	wdefptn.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wpalette.o):	wpalette.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wscbgfg.o):	wscbgfg.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wssbgfg.o):	wssbgfg.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wstcur.o):	wstcur.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wgorg.o):	wgorg.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wclrall.o):	wclrall.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wsgopm.o):	wsgopm.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wpsm.o):	wpsm.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wprm.o):	wprm.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wfgen.o):	wfgen.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wpdsr.o):	wpdsr.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wmvacur.o):	wmvacur.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wmrep.o):	wmrep.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wsbgrc.o):	wsbgrc.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wmvmous.o):	wmvmous.c \
+			$I/vg100io.h \
+			winstream.h
+
+$(TARGET)(wcrdmod.o):	wcrdmod.c \
+			$I/vg100io.h \
+			winstream.h

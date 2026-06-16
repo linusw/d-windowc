@@ -1,0 +1,25 @@
+#
+# Make a new Datacolor II version for SCA.
+# Written by pm 900615.
+#
+SRCLIB=../../../isg90/isg90
+HNDLIB=dwinc/hnd/c
+MUXLIB=dwinc/dc2/wmux
+OBJLIB=obj.ds90m10
+HND=DWindowDC
+MUX=wmux
+#
+#	Make handler if incorrect version.
+#
+if `$HND -V | tr -d "[\040-/][A-z]"` != `$SRCLIB/$HNDLIB/$OBJLIB/$HND -V | tr -d "[\040-/][A-z]"`
+then
+(
+#	cd $SRCLIB 
+#	. Env.m10.sca
+#	 cd dwinc/hnd/c; 
+#	make cleanup
+#	make dcompile
+echo DIFF
+)
+fi
+pwd

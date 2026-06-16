@@ -1,0 +1,7 @@
+stty -tabs cr0 ff0 nl0 erase '^H' kill '^X'
+umask 022
+PATH=$PATH:/usr/lib/DWindowC/bin
+TERM=vt100
+WINMNT=`tty`
+export PATH TERM WINMNT
+exec wsh

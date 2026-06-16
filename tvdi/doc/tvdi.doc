@@ -1,0 +1,1186 @@
+	TVDI DOCUMENTATION
+	==================
+
+	1986-10-09
+	Peter Andersson
+	Dataindustrier DIAB AB
+
+
+
+	0.	Introduction
+		============
+
+	The TVDI is a library of functions to be used to draw graphics and
+	display text using the VME-HR1 graphic card.
+	The TVDI is divided into three parts:
+
+	  -  Screen Control (section 1)
+
+	  -  Write to the Screen (section 2)
+	     Write symbols and draw graphics on the screen.
+
+	  -  Utility Functions (section 3)
+	     Other functions which may be useful by the program using
+	     the TVDI.
+
+	The TVDI also uses some functions which must be supplied by the user.
+	These are listed in section 4.
+	Constant definitions and type declarations can be found in the header
+	files <vmehr1/tvdi.h> and <vmehr1/tvdidraw.h>.
+
+	The following types are common for several of the functions in the
+	TVDI library:
+
+	Colour number:
+
+		typedef	unsigned short	col_t;
+
+	Pixel data type:
+
+		typedef	short	pix_d;
+
+	A word - 2 bytes:
+
+		typedef	unsigned short	word;
+
+	A double word - 4 bytes:
+
+		typedef	unsigned long	dword;
+
+	A coordinate:
+
+		typedef	struct {
+			pix_d	p_x;
+			pix_d	p_y;
+		} point;
+
+	'p_x' is the x coordinate and 'p_y' is the y coordinate.
+
+	The size of a rectangle:
+
+		typedef	struct {
+			pix_d	s_x;
+			pix_d	s_y;
+		} rsize;
+
+	's_x' is the width and 's_y' is the height of the rectangle.
+
+	The position and size of a rectangle:
+
+		typedef	struct {
+			point	r_o;
+			rsize	r_s;
+		} srect;
+
+	'r_o' is the coordinate of the lower left corner and 'r_s' the size.
+
+
+	1.	Screen Control
+		==============
+
+
+	1.1	Initialize
+		==========
+
+	To initialize the TVDI, use the function:
+
+		v_init(cfp)
+		config	*cfp;
+
+	The config structure looks like:
+
+		typedef struct {
+			rsize	cf_scsz;
+			int	cf_rorg;
+			int	cf_corg;
+			int	cf_mwidth;
+			int	cf_bppix;
+			long	cf_colrs;
+			point	cf_msav;
+			srect	cf_wrk;
+			point	cf_mpos;
+			struct {
+				word	*cf_areg;
+				word	*cf_sreg;
+				word	*cf_creg;
+				word	*cf_crreg;
+				word	*cf_drd;
+				word	*cf_dstat;
+			} cf_regs;
+		} config;
+
+	The meanings of the structure members are:
+
+	  cf_scsz	The size of the visible part of the frame buffer, i.e.
+			the screen, in units of pixels.
+
+	  cf_rorg	The row number counted from the upper side of the
+			frame buffer for the origin. The first row is row 0.
+
+	  cf_corg	The number of words from the left side of the frame
+			buffer to the origin. The origin must be on a word
+			boundary.
+
+	  cf_mwidth	The width in units of words of one row in the frame
+			buffer.
+
+	  cf_bppix	Number of bits per pixel (1, 2, 4, 8, or 16).
+
+	  cf_colrs	Number of colours (2, 4, 8, 16, 32, 64, 128, 256, 512,
+			1024, 2048, 4096, 8192, 16384, 32768, or 65536).
+
+	  cf_msav	The lower left pixel coordinate of the area used to
+			save the contents under the mouse pointer. The size
+			must be 32x32 pixels.
+
+	  cf_wrk	A work area. The left side of the work area must start
+			on a word boundary and the horizontal size must be a
+			whole number of words.
+
+	  cf_mpos	The initial position of the mouse pointer.
+
+	  cf_areg	The address of the address register of the ACRTC.
+
+	  cf_sreg	The address of the status register of the ACRTC.
+
+	  cf_creg	The address used when writing to the command register
+			(e.g. the write FIFO) of the ACRTC.
+
+	  cf_crreg	The address used when reading the command register
+			(e.g. the read FIFO) of the ACRTC.
+
+	  cf_drd	The address of the port used when reading the frame
+			buffer using DMA read.
+
+	  cf_dstat	The address of the DMA read status flags.
+
+	This function must be called before any other TVDI functions are used.
+	The TVDI uses the MMR and these routines must be initialized before
+	the TVDI is initialized (see the file mmr.doc). This also means that
+	the program that uses the TVDI must do all its memory allocation using
+	the MMR. The TVDI uses memory block types 0 - (MR_LISTS-1), i.e. the
+	user program must call m_init() with a value greater than or equal to
+	MR_LISTS and it must not use memory block types in the range
+	0 - (MR_LISTS-1). The constant MR_LISTS is defined in the header file
+	<vmehr1/tvdi.h>.
+
+
+	1.2	Change Mouse Pointer
+		====================
+
+	To change the layout of the mouse pointer, use the function
+
+		int
+		v_mpnt(mpp)
+		mouse	*mpp;
+
+	The mouse structure looks like:
+
+		typedef	struct
+		{
+			rsize	m_size;
+			point	m_point;
+			dword	m_bg[32];
+			dword	m_fg[32];
+			short	m_bcolr;
+			short	m_fcolr;
+		} mouse;
+
+	'm_size' is the size of the pointer, 'm_point' the pointing pixel of
+	the mouse pointer, 'm_bg[]' specifies which pixels shall contain the
+	background colour, 'm_fg[]' specifies which pixels shall contain the
+	foreground colour, 'm_bcolr' is the background colour for the mouse
+	pointer, and 'm_fcolr' is the foreground colour.
+	The return status is:
+
+		0        - Ok.
+		V_ILPARA - An illegal value was specified.
+
+
+	1.3	Enable Mouse Pointer
+		====================
+
+	To enable the mouse pointer (show it on the screen and make it work),
+	use the function:
+
+		v_mpenble()
+
+	The mouse pointer is disabled by default.
+
+
+	1.4	Disable Mouse Pointer
+		=====================
+
+	To disable the mouse pointer, use the function:
+
+		v_mpdisble()
+
+
+	1.5	Mouse Change
+		============
+
+	When a change to the mouse (or similar device) has occured the
+	function:
+
+		v_mousch(type, x, y)
+		int	type;
+		int	x;
+		int	y;
+
+	should be called to inform the TVDI.
+	'type' is the type of change:
+
+		M_MOVE   - The mouse has moved.
+
+	If another type is specified, no action is performed by the TVDI
+	except that the change is reported to the user program (see u_mrep).
+	'x' and 'y' are the new coordinate in case the 'type' is M_MOVE,
+	otherwise they are non-significant.
+
+
+	1.6	Define a Symbol Generator
+		=========================
+
+	To define a new symbol generator, use the function:
+
+		int
+		v_defsgen(sghp)
+		symbghd	*sghp;
+
+	The structure symbghd looks like:
+
+		typedef	struct {
+			rsize	sh_fbs;
+			short	sh_min;
+			short	sh_max;
+		} symbghd;
+
+	Where 'sh_fbs' is the size of the font box, 'sh_min' is the code for
+	the first symbol in the generator, and 'sh_max' is the code for the
+	last symbol in the generator. The symbol codes can be in the range
+	0 - 255.
+	The function allocates memory to hold the symbol generator and clears
+	all the fontboxes.
+	A symbol generator number is returned (to be used when refering to the
+	generator in the future) or an error code:
+
+		V_ILPARA - Illegal parameter.
+		V_NOMEM  - Failed to allocate memory.
+
+
+	1.7	Alter Symbols
+		=============
+
+	To alter the symbol bitmaps for a range of symbols, use the function:
+
+		int
+		v_defsymb(sgn, mincode, maxcode, sbpp)
+		int	sgn;
+		int	mincode;
+		int	maxcode;
+		word	*sbpp;
+
+	'sgn' is the symbol generator number, 'mincode' is the first symbol
+	code to alter the symbol bitmap for, 'maxcode' the last symbol, and
+	'sbpp' a pointer to an array containing the bitmaps for all the
+	symbols in the given range.
+	The symbol bitmap must contain the bitmaps for the symbols in
+	consecutive order. The bitmap for each symbol must be stored word
+	columnwise, with the lower left pixel of the symbol as the least
+	significant bit in the first word. The width of each symbol bitmap
+	must be in units of whole words (i.e. if the width of the font box
+	is 17 pixels, the bitmap width is 32 pixels).
+	The return status is:
+
+		sgn      - Symbol generator number if Ok.
+		V_NOTDEF - The symbol generator is not defined.
+		V_ILPARA - Illegal parameter.
+
+
+	1.8	Free a Symbol Generator
+		=======================
+
+	To free a symbol generator, use the function:
+
+		int
+		v_freesgen(sgn)
+		int	sgn;
+
+	The return status is:
+
+		sgn      - Ok.
+		V_ILPARA - Illegal parameter.
+		V_USED   - The symbol generator is currently used.
+
+
+	1.9	Symbol Cursor Blink
+		===================
+
+	To make it possible to blink the symbol cursor the function
+
+		v_cblink()
+
+	can be called. Every call to this function will invert the area
+	occupied by the symbol cursor if the symbol cursor is visible and the
+	cursor blink is enabled.
+	This function is probably called from an interrupt routine. The only
+	thing to consider is that a new interrupt must not cause this function
+	to be called again before it has been finished.
+
+
+	2.	Writing to the Screen
+		=====================
+
+	To write (symbols and/or graphics) to a the screen the following steps
+	are taken:
+
+	  1)  Prepare for drawing using the v_pdraw() function.
+	  2)  Write and draw using the functions described below.
+	  3)  End drawing using the v_edraw() function.
+
+	Note that in step 2, the m_compress() function of the MMR must not be
+	used.
+	All functions in this section (except v_pdraw() and v_edraw()) returns
+	DRW_OK if no error or DRW_ERR if error.
+
+
+	2.1	Prepare for Drawing
+		===================
+
+	To prepare for drawing, the following function is used:
+
+		v_pdraw()
+
+
+	2.2	End Drawing
+		===========
+
+	To end drawing, use the function:
+
+		v_edraw()
+
+
+	2.3	Write Symbols
+		=============
+
+	To write a string of symbols, use the function:
+
+		int
+		v_swrit(sp, len)
+		unsigned char	*sp;
+		int		len;
+
+	'sp' is a pointer to the string of symbols to write and 'len' the
+	number of symbols.
+	The first symbol are written at the current symbol cursor position,
+	then the x and y coordinates for the symbol cursor position are
+	updated according to the current symbol cursor increment. Then the
+	next symbol is written, etc.
+	It is allowed to write outside the screen.
+	It is up to the caller to handle such things as newlines, etc.
+
+
+	2.4	Scroll
+		======
+
+	To scroll a part of the screen (upwards or downwards) use the
+	function:
+
+		int
+		v_scroll(down, up, step)
+		int	down;
+		int	up;
+		int	step;
+
+	'down' is the lower pixel row of the area to scroll, 'up' is the upper
+	pixel row, and the absolute value of 'step' is the number of pixel
+	rows to scroll. If 'step' is positive a scroll up (normal scroll) is
+	done and if 'step' is negative a scroll down (reverse scroll) is done.
+	The left and right sides of the scrolled area are always the left and
+	right sides of the screen.
+
+
+	2.5	Set Symbol Rotation
+		===================
+
+	To set the symbol rotation, use the function:
+
+		int
+		v_srot(rot)
+		int	rot;
+
+	'rot' indicates the amount (in degrees) the symbols shall be rotated
+	(counter-clockwise). Only 0, 90, 180, and 270 degrees rotation are
+	allowed.
+	The symbols are rotated around the lower left corner when written.
+	Initially the symbol rotation is set to zero degrees.
+
+
+	2.6	Move Symbol Cursor
+		==================
+
+	To move the symbol cursor, use the function:
+
+		int
+		v_mvscur(x, y)
+		int	x;
+		int	y;
+
+	The lower left side of the symbol cursor is moved to the pixel
+	position x,y.
+
+
+	2.7	Get Symbol Cursor Position
+		==========================
+
+	To get the current symbol cursor position, use the function:
+
+		int
+		v_gscur(xp, yp)
+		int	*xp;
+		int	*yp;
+
+	'xp' is a pointer to an integer to receive the x coordinate and 'yp'
+	is a pointer to an integer to receive the y coordinate.
+
+
+	2.8	Alter Symbol Foreground and Background Colours
+		==============================================
+
+	To alter the symbol foreground and background colours use the
+	function:
+
+		int
+		v_symcol(bcol, fcol)
+		col_t	bcol;
+		col_t	fcol;
+
+	'bcol' is the new background colour and 'fcol' is the new foreground
+	colour. Initially these are set to the screen background and
+	foreground colours, respectively.
+
+
+	2.9	Alter Symbol Cursor Increment
+		=============================
+
+	To alter the symbol cursor increment, use the function:
+
+		int
+		v_sgincr(xincr, yincr)
+		int	xincr;
+		int	yincr;
+
+	'xincr' and 'yincr' are the increments in the x and y directions,
+	respectively. These values will be added to the symbol cursor position
+	after writing each symbol.
+	Note that a positive value of 'yincr' will move the cursor upwards.
+
+
+	2.10	Turn Symbol Cursor On
+		=====================
+
+	To turn the symbol cursor on, use the function:
+
+		int
+		v_scon()
+
+	The symbol cursor is initially disabled.
+
+
+	2.11	Turn Symbol Cursor Off
+		======================
+
+	To turn the symbol cursor off, use the function:
+
+		int
+		v_scoff()
+
+
+	2.12	Turn Symbol Cursor Blink On
+		===========================
+
+	To turn the symbol cursor blink on, use the function:
+
+		int
+		v_onscbl()
+
+	The symbol cursor blink is initially disabled.
+
+
+	2.13	Turn Symbol Cursor Blink Off
+		============================
+
+	To turn the symbol cursor blink off, use the function:
+
+		int
+		v_offscbl()
+
+
+	2.14	Change Symbol Generator
+		=======================
+
+	To change to a new symbol generator, use the function:
+
+		int
+		v_sgchange(sgn)
+		int	sgn;
+
+	If the symbol generator specified by 'sgn' is not defined, the old
+	symbol generator is kept.
+	The symbol cursor increment in the horizontal direction is set equal
+	to the width of the symbol box and to 0 in the vertical direction.
+
+
+	2.15	Get Mouse Position
+		==================
+
+	To get the current position of the mouse pointer (relative the lower
+	left corner of the screen), use the function:
+
+		int
+		v_gmouse(xp, yp)
+		int	*xp;
+		int	*yp;
+
+	On return 'xp' and 'yp' will contain the current position of the mouse
+	pointer.
+
+
+	2.16	Enable Haircross Cursor
+		=======================
+
+	To replace the normal mouse pointer with a haircross cursor, use the
+	function:
+
+		int
+		v_hcross(x, y, xsize, ysize)
+		int	x;
+		int	y;
+		int	xsize;
+		int	ysize;
+
+	When the mouse pointer points into the area with lower left corner at
+	x,y, of width 'xsize', and of height 'ysize', it is replaced by a
+	haircross cursor. The haircross is disabled if 'xsize' and/or 'ysize'
+	are zero.
+
+
+	2.17	Dot
+		===
+
+		int
+		v_dot(x, y)
+		int	x;
+		int	y;
+
+	Manipulates the pixel at position x,y according to the current
+	colours, pattern, and modes.
+
+
+	2.18	Colour Dot
+		==========
+
+		int
+		v_cdot(x, y, col)
+		int	x;
+		int	y;
+		col_t	col;
+
+	Sets the pixel at position x,y to the colour 'col'.
+
+
+	2.19	Line
+		====
+
+		int
+		v_line(x1, y1, x2, y2)
+		int	x1;
+		int	y1;
+		int	x2;
+		int	y2;
+
+	Draws a line from the point x1,y1 to the point x2,y2 using the current
+	colours, pattern, and modes.
+
+
+	2.20	Colour Line
+		===========
+
+		int
+		v_cline(x1, y1, x2, y2, col)
+		int	x1;
+		int	y1;
+		int	x2;
+		int	y2;
+		col_t	col;
+
+	Draws a line from the point x1,y1 to the point x2,y2 using the colour
+	'col'.
+
+
+	2.21	Rectangle
+		=========
+
+		int
+		v_rect(x1, y1, x2, y2)
+		int	x1;
+		int	y1;
+		int	x2;
+		int	y2;
+
+	Draws a rectangle with one corner at x1,y1 and the opposite corner at
+	x2,y2 using the current colours, pattern, and modes.
+
+
+	2.22	Polyline
+		========
+
+		int
+		v_polyl(n, bp)
+		int	n;
+		pix_d	*bp;
+
+	Draws a polyline consisting of n-1 line segments. 'bp' points to
+	'n' coordinate pairs (i.e. the size of 'bp' is 2*n) describing the
+	corners of the polyline. The first two elements of 'bp' is the
+	starting position of the polyline. The polyline is drawn using the
+	current colours, pattern, and modes.
+
+
+	2.23	Polygon
+		=======
+
+		int
+		v_polyg(n, bp)
+		int	n;
+		pix_d	*bp;
+
+	Draws a polygon consisting of n-1 line segments plus a line from the
+	end of the last segment back to the starting point. 'bp' points to
+	'n' coordinate pairs (i.e. the size of 'bp' is 2*n) describing the
+	corners of the polygon. The first two elements of 'bp' is the starting
+	position of the polygon. The polygon is drawn using the current
+	colours, pattern, and modes.
+
+
+	2.24	Circle
+		======
+
+		int
+		v_circ(xc, yc, r)
+		int	xc;
+		int	yc;
+		int	r;
+
+	Draws a circle with the center at the point xc,yc and with the
+	absolute value of 'r' as radius. If 'r' is positive the circle is
+	drawn clockwise, otherwise counter-clockwise. The circle is drawn
+	using the current colours, pattern, and modes.
+
+
+	2.25	Filled Circle
+		=============
+
+		int
+		v_fcirc(xc, yc, r)
+		int	xc;
+		int	yc;
+		int	r;
+
+	Draws a filled circle with the center at the point xc,yc and of radius
+	'r'. The filled circle is drawn using the current colours, pattern,
+	and modes.
+
+
+	2.26	Ellipse
+		=======
+
+		int
+		v_ellip(xc, yc, a, b, dx)
+		int	xc;
+		int	yc;
+		int	a;
+		int	b;
+		int	dx;
+
+	Draws an ellipse with the center at the point xc,yc. The x radius is
+	the absolute value of 'dx' and a/b specifies the ratio between the
+	squared x and y radiuses, i.e. (dx/dy)**2. If 'dx' is positive the
+	ellipse is drawn clockwise, otherwise counter-clockwise.
+	The ellipse is drawn using the current colours, pattern, and modes.
+
+
+	2.27	Arc
+		===
+
+		int
+		v_arc(xc, yc, xs, ys, xe, ye, dir)
+		int	xc;
+		int	yc;
+		int	xs;
+		int	ys;
+		int	xe;
+		int	ye;
+		int	dir;
+
+	Draws an arc starting at the point xs,ys and ending at xe,ye. The
+	center of the arc is at xc,yc. The arc is drawn counter-clockwise if
+	'dir' is zero, otherwise clockwise.
+	The arc is drawn using the current colours, pattern, and modes.
+
+
+	2.28	Length Arc
+		==========
+
+		int
+		v_larc(xc, yc, xs, ys, len, xep, yep)
+		int	xc;
+		int	yc;
+		int	xs;
+		int	ys;
+		int	len;
+		int	*xep;
+		int	*yep;
+
+	Draws an arc counter-clockwise starting at the point xs,ys and with
+	center at xc,yc. 'len' is the number of vertical and horizontal pixel
+	steps for the arc, i.e. a full circle is drawn when 'len' is 8 times
+	the circle radius. On exit the integers pointed to by 'xep' and 'yep'
+	have received the end point of the arc.
+	The arc is drawn using the current colours, pattern, and modes.
+	Note that this function is included for compatibility reasons. It is
+	much slower than the v_arc() function, which should be used instead.
+
+
+	2.29	Ellipse Arc
+		===========
+
+		int
+		v_earc(a, b, xc, yc, xs, ys, xe, ye, dir)
+		int	a;
+		int	b;
+		int	xc;
+		int	yc;
+		int	xs;
+		int	ys;
+		int	xe;
+		int	ye;
+		int	dir;
+
+	Draws an ellipse arc starting at the point xs,ys and ending at xe,ye.
+	The center of the ellipse arc is at xc,yc. a/b specifies the ratio
+	between the squared x and y radiuses, i.e. (dx/dy)**2. The arc is
+	drawn counter-clockwise if 'dir' is zero, otherwise clockwise.
+	The ellipse arc is drawn using the current colours, pattern, and
+	modes.
+
+
+	2.30	Filled Rectangle
+		================
+
+		int
+		v_fill(x1, y1, x2, y2)
+		int	x1;
+		int	y1;
+		int	x2;
+		int	y2;
+
+	Fills the rectangle with one corner at x1,y1 and the opposite corner
+	at x2,y2 using the current colours, pattern, and modes.
+
+
+	2.31	Colour Filled Rectangle
+		=======================
+
+		int
+		v_cfill(x1, y1, x2, y2, col)
+		int	x1;
+		int	y1;
+		int	x2;
+		int	y2;
+		col_t	col;
+
+	Fills the rectangle with one corner at x1,y1 and the opposite corner
+	at x2,y2 using the colour 'col'.
+
+
+	2.32	Paint
+		=====
+
+		int
+		v_paint(x, y, edgc, eflg)
+		int	x;
+		int	y;
+		col_t	edgc;
+		int	eflg;
+
+	Paints a closed area. x,y is a point inside the closed area to be
+	painted. If 'eflg' is zero the colour specified by 'edgc' is  the
+	boundary colour, otherwise all colours but 'edgc' are boundary
+	colours. The current screen background and foreground colours are
+	always acting as boundary colours too.
+	The area is painted using the current colours and pattern. Note that
+	the paint is always performed using replace operation mode - WD_ORPL -
+	and the colour mode WD_C01 (see Set Colours). Also note that paint
+	overides the bitplanes set by v_bplanes(), the paint is always
+	performed in all bitplanes.
+
+
+	2.33	Polygon Fill
+		============
+
+		int
+		v_polyfill(fpp, bflag)
+		union	fpolydt	*fpp;
+		int		bflag;
+
+		union	fpolydt {
+			int	fp_cnt;
+			point	fp_pnt;
+		};
+
+	This function performs a polygon fill consisting of one or more
+	polygons. 'fpp' points to the data for the polygon(s) and must be
+	organized as follows: The first element must contain the number of
+	polygons (fp_cnt), then the polygons shall follow one by one. Each
+	polygon shall start with a count (fp_cnt) telling the number of
+	corners in it, followed by the corners (fp_pnt). The last corner in
+	each polygon MUST be the same as the starting point. 'bflag' says
+	whether the polygon boundary shall be filled or not. If 'bflag' is
+	zero the boundary is filled, otherwise it is not.
+	The areas of the polygon(s) which are filled are those which one must
+	cross an odd number of lines to reach (if starting from the outside of
+	the polygons).
+	The declaration of the 'fpolydt' union can be found in the header file
+	<vmehr1/tvdidraw.h>.
+
+
+	2.34	Pixel Write
+		===========
+
+		int
+		v_pxwrt(xs, xe, y, colp)
+		int	xs;
+		int	xe;
+		int	y;
+		col_t	*colp;
+
+	This function is used to write an array of pixel data on the screen.
+	The current graphic operation mode is used when writing the data.
+	The data is written on the pixel row specified by 'y', starting at
+	'xs' and ending at 'xe'. 'colp' points to the colour data array to be
+	written. The array is supposed to consist of ABS(xs - xe) + 1
+	elements, where ABS() is the absolute value.
+	Note that the colour data is written from right to left if 'xs' is
+	greater than 'xe'.
+
+
+	2.35	Clear All
+		=========
+
+		int
+		v_clrall()
+
+	Clears the whole screen using the current background colour.
+
+
+	2.36	Clear
+		=====
+
+		int
+		v_clear(left, right, down, up)
+		int	left;
+		int	right;
+		int	down;
+		int	up;
+
+	Clears the area with left side 'left', right side 'right', lower side
+	'down', and upper side 'up' using the current background colour.
+
+
+	2.37	Disable Drawing of the Last Point
+		=================================
+
+		int
+		v_offep()
+
+	When the functions v_line(), v_cline(), v_polyl(), v_arc(), and
+	v_earc() are used the end point are normally drawn (default after
+	initializing the TVDI). This function disables the drawing of
+	the end point.
+
+
+	2.38	Enable Drawing of the Last Point
+		================================
+
+		int
+		v_onep()
+
+	This function enables the drawing of the end point when the functions
+	v_line(), v_cline(), v_polyl(), v_arc(), and v_earc() are used. See
+	the Disable Drawing of the Last Point section.
+
+
+	2.39	Set Bitplanes Mask
+		==================
+
+		int
+		v_bplanes(mask)
+		col_t	mask;
+
+	This function is used to tell the TVDI which bitplanes that shall be
+	affected when drawing on the screen. All bitplanes where the
+	corresponding bit in 'mask' is zero, are left unaffected when drawing.
+	In some cases this mask is ignored. These cases are indicated in the
+	description of the corresponding function.
+	Initially all bits in 'mask' are set.
+
+
+	2.40	Pattern
+		=======
+
+		int
+		v_pattern(start, n, bp)
+		int	start;
+		int	n;
+		word	*bp;
+
+	Loads the pattern in the array pointed to by 'bp' into the pattern
+	RAM starting at elemnt 'start'. 'n' is the number of elements in 'bp'
+	(start + n <= 16).
+
+
+	2.41	Set Pattern Area
+		================
+
+		int
+		v_sparea(psx, psy, pex, pey)
+		int	psx;
+		int	psy;
+		int	pex;
+		int	pey;
+
+	Sets up the starting (psx,psy) and ending (pex,pey) points of the
+	pattern used for drawing.
+	The current pattern pointer is set to psx,psy.
+	The following relations must hold:
+
+		0 <= psx <= pex <= 15
+		0 <= psy <= pey <= 15
+
+
+	2.42	Set Current Pattern Pointer
+		===========================
+
+		int
+		v_scpp(ppx, ppy)
+		int	ppx;
+		int	ppy;
+
+	Sets the current pattern pointer to ppx,ppy.
+	The following relations must hold:
+
+		psx <= ppx <= pex
+		psy <= ppy <= pey
+
+
+	2.43	Set Operation Mode
+		==================
+
+		int
+		v_sopmod(opm)
+		int	opm;
+
+	This function sets the (graphic) operation mode when drawing and
+	writing symbols. The following operation modes can be set:
+
+		WD_ORPL		Replace mode.
+		WD_OOR		OR mode.
+		WD_OAND		AND mode.
+		WD_OEOR		EOR (Exclusive OR) mode.
+		WD_OCEQ		Conditional replace, replace if the old
+				contents is equal to the Comparision Colour
+				(overides the bitplanes mask).
+		WD_OCNE		Conditional replace, replace if the old
+				contents is not equal to the Comparision
+				Colour
+				(overides the bitplanes mask).
+		WD_OCLT		Conditional replace, replace if the old
+				contents is less than the Comparision Colour
+				(overrides the bitplanes mask).
+		WD_OCGT		Conditional replace, replace if the old
+				contents is greater than the Comparision
+				Colour (overrides the bitplanes mask).
+
+	The definition of these constants can be found in the header file
+	<vmehr1/tvdidraw.h>.
+
+
+	2.44	Set Colour Mode
+		===============
+
+		int
+		v_scolmod(colm)
+		int	colm;
+
+	This function sets the colour mode when drawing and writing symbols.
+	The following colour modes can be set:
+
+		WD_C01	If the corresponding bit in the patterm RAM is zero,
+			use the background colour and if the bit is one, use
+			the foreground colour.
+		WD_C1	If the corresponding bit in the pattern RAM is one,
+			use the foreground colour, otherwise do not change
+			the pixel.
+		WD_C0	If the corresponding bit in the pattern RAM is zero,
+			use the background colour, otherwise do not change
+			the pixel.
+		WD_CPR	Use the pattern RAM contents as colour data.
+
+	The definition of these constants can be found in the header file
+	<vmehr1/tvdidraw.h>.
+
+
+	2.45	Set Modes
+		=========
+
+		int
+		v_smodes(opm, col)
+		int	opm;
+		int	col;
+
+	Sets both the operation mode ('opm') and colour mode ('col') for
+	drawing. See Set Operation Mode and Set Colour Mode.
+
+
+	2.46	Set Background Colour
+		=====================
+
+		int
+		v_sbcolr(bcol)
+		col_t	bcol;
+
+	Sets the background colour for drawing, i.e. the colour used when
+	a bit in the pattern RAM is zero. Note that this colour is not used
+	when writing symbols (see Alter Symbol Foreground and Background
+	Colours).
+
+
+	2.47	Set Foreground Colour
+		=====================
+
+		int
+		v_sfcolr(fcol)
+		col_t	fcol;
+
+	Sets the foreground colour for drawing, i.e. the colour used when
+	a bit in the pattern RAM is one. Note that this colour is not used
+	when writing symbols (see Alter Symbol Foreground and Background
+	Colours).
+
+
+	2.48	Set Colours
+		===========
+
+		int
+		v_scolrs(bcol, fcol)
+		col_t	bcol;
+		col_t	fcol;
+
+	Sets both the background colour ('bcol') and the foreground colour
+	('fcol') for drawing.
+
+
+	2.49	Set the Invert Mask
+		===================
+
+		int
+		v_invmsk(imsk)
+		col_t	imsk;
+
+	Sets the invert mask used to construct the symbol cursor and the
+	mouse haircross cursor. The cursors are drawn by inverting all bits
+	which are set in 'imsk' in the pixels occupied by the cursors.
+
+
+	2.50	Set the Comparision Colour
+		==========================
+
+		int
+		v_sccmp(ccmp)
+		col_t	ccmp;
+
+	Sets the comparision colour. This is used by some of the operation
+	modes (see Set Operation Mode). Initially the Comparision colour is
+	set to 0.
+
+
+	2.51	Set Clipping Area
+		=================
+
+		int
+		v_scarea(x, y, xsize, ysize)
+		int	x;
+		int	y;
+		int	xsize;
+		int	ysize;
+
+	Sets the clipping area to the rectangle with lower left corner at
+	x,y and of width 'xsize' and height 'ysize'.
+	If 'xsize' equals zero the whole width of the screen is set to the
+	clipping area and if 'ysize' equals zero the whole height of the
+	screen is set to the clipping area.
+	Initially the clipping area is set to the whole screen.
+
+
+	3.	Utility Functions
+		=================
+
+	The following are functions of general interest which may be used
+	by programs using the TVDI library.
+
+
+	3.1	Memory Copy
+		===========
+
+	To copy a block of memory from one area to another, use the function:
+
+		v_cpmem(sp, dp, size)
+		char	*sp;
+		char	*dp;
+		int	size;
+
+	'sp' is a pointer to the start of the source and 'dp' is a pointer to
+	the start of the destination. 'size' is the number of bytes to copy.
+
+
+	4.	User Supplied Functions
+		=======================
+
+	The program which uses the TVDI must supply a number of functions as
+	described below.
+
+
+	4.1	Mouse Change Reports
+		====================
+
+	Mouse changes are reported by calling the function:
+
+		u_mrep(x, y, type)
+		int	x;
+		int	y;
+		int	type;
+
+	'x' and 'y' are the current position of the mouse pointer (relative
+	the lower left corner of the screen), and 'type' indicates the type
+	of the change (see the section Mouse Change).
+	Note that this function must only be supplied if the TVDI function
+	v_mousch() is used.
+
+
+	5.	Functions Automatically Supported by the TVDI
+		============================================
+
+	The TVDI automatically moves a pointer around the screen when the
+	mouse is moved (if the mouse is enabled), i.e. when the v_mousch()
+	function is called.

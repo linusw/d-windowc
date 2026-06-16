@@ -1,0 +1,296 @@
+F.................................................................H....M......M.
+
+
+
+
+
+
+
+
+
+&qDataColor IIÿ
+  EEEEEEEEEEEE
+
+&qVersion 1.2 (SCA)ÿ
+  EEEEEEEEEEEEEEEEE
+
+&qD-NIX 5.3ÿ
+  AAAAAAAAA
+
+&qDataColor II computerÿ
+  EEEEEEEEEEEEEEEEEEEEE
+
+
+&q10 Oct 1990ÿ
+  AAAAAAAAAAA
+
+
+
+&qRelease Noticeÿ
+  EEEEEEEEEEEEEE
+
+
+
+
+
+
+
+
+This release notice is organized in the following way :
+
+1. Generalÿ
+AAAAAAAAAA
+
+2. Necessary hard- and softwareÿ
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+3. Improvements and Additionsÿ
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+4. Known problemsÿ
+AAAAAAAAAAAAAAAAA
+
+5. Correctionsÿ
+AAAAAAAAAAAAAA
+
+6. Software formatÿ
+AAAAAAAAAAAAAAAAAA
+
+7. Changes in documentationÿ
+AAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+8. Miscellaneousÿ
+AAAAAAAAAAAAAAAA
+
+.P =0001==========R/S=062/FFF T=000 W/O 3/0      .S   1,00 .C ..............===
+F....................................................H....M...................M.
+.T1,2
+Release Notice                    DataColor II Version 1.2ÿ
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+.F3,2
+&a420,378
+_                                                        _ÿ
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+Diab Data AB October 1990                        Page PPPPÿ
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+F.................................................................H....M......M.
+1. Generalÿ
+EEEEEEEEEE
+
+1. This is release notice information about DataColor II version 1.2 (SCA).ÿ
+AA
+
+2. If you experience problems with this new release of DataColor II,ÿ
+AA
+please contact your retailers support organization. Please include
+examples of how the problems appear.
+
+2. Necessary hard- and softwareÿ
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+
+The delivered diskette contains all software and is configured for the
+specific SCA hardware configuration.
+
+The demands are:
+
+T...........F........................................H....M....................M
+Hardware :  DataColor II computer.ÿ
+CCCCCCCCCCBBBBBBBBBBBBBBBBBBBBBBBB
+            With one workstations as specified.ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+            VME-HR1 graphics board with 50 MHz oscillatorÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+            frequency.ÿ
+BBBBBBBBBBBBBBBBBBBBBB
+            Video monitor type BARCO CD 351 or compatible.ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+            SCA keyboard with trackball option.ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+            tty03: Keyboard, 9600 baud.ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+            tty02: Host, 9600 baud.ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+            
+
+F.................................................................H....M......M.
+Software :  Noneÿ
+CCCCCCCCCCBBBBBB
+
+F.................................................................H....M.......M
+3. Improvements and additionsÿ
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+
+3.1 Noneÿ
+AAA
+
+
+4. Known problemsÿ
+EEEEEEEEEEEEEEEEE
+
+4.1 Noneÿ
+AAA
+
+
+5. Correctionsÿ
+EEEEEEEEEEEEEE
+
+5.1 Noneÿ
+AAA
+
+.P =0002==========R/S=062/FFF T=000 W/O 3/0      .S   1.00 .C ..............===
+6. Software formatÿ
+EEEEEEEEEEEEEEEEEE
+
+This release includes two identical diskettes, original and backup
+copy.
+
+F....................................................H....M....................M
+DataColor II version 1.2 (SCA) on an 1.2 Mb diskette inÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+mount format (write protected) with the following files:ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+(Art. no 072-9293-12)ÿ
+BBBBBBBBBBBBBBBBBBBBB
+
+     One backup copy of the main diskette.ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+           Owner Group      File, script or programÿ
+CCCCCCCCCCCcccccccccccCCCCCCccccccccccccccccccccccc
+Permission           Versionÿ
+ccccccccccCCCCCCCCCCCccccccc
+
+-rw------- root  bin        bootÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+drwxrwxr-x root  sys        devÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+-rwx------ root  bin        dnixÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+drwxrwxr-x root  sys        etcÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+drwxrwxrwx root  root       lost+foundÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+drwxrwxr-x root  sys        sasÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+drwxrwxr-x root  sys        tmpÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+drwxrwxr-x root  sys        usrÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+drwx------ root  root       dev/dwh0ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+drwx------ root  root       dev/dwh1ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+crw------- root  root       dev/mouse0ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+crw------- root  root       dev/mouse1ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+crw------- root  root       dev/nvramÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+crw------- root  root       dev/tty00ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+crw------- root  root       dev/tty01ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+crw------- root  root       dev/tty02ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+crw------- root  root       dev/tty03ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+crw------- root  root       dev/tty04ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+crw------- root  root       dev/tty05ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+crw------- root  root       dev/tty06ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+crw------- root  root       dev/tty07ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+-rw------- root  root       dev/dwh0/paramÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+-rw------- root  root       dev/dwh1/paramÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+-rwx--x--x bin   bin        etc/fsckÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+-rwx--x--x bin   bin        etc/initÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+-rw-r--r-- bin   bin        etc/inittabdc2ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+-rwx--x--x root  root       sas/bootparÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+drwxrwxr-x root  sys        usr/libÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+drwxrwxr-x bin   bin        usr/lib/DWindowCÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+drwxrwxr-x bin   bin        usr/lib/DWindowC/binÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+drwxrwxr-x bin   bin        usr/lib/DWindowC/etcÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+drwxrwxr-x bin   bin        usr/lib/DWindowC/fontsÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+drwxrwxr-x bin   bin        usr/lib/DWindowC/hndÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+drwxrwxr-x root  sys        usr/lib/DWindowC/symbolsÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+-rwx------ root  root R1.2  usr/lib/DWindowC/hnd/DWindowDCÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+-rwx--x--x bin   bin        usr/lib/DWindowC/bin/b3150ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+-rwx--x--x bin   bin        usr/lib/DWindowC/bin/sparamÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+-rwxrwx--x bin   bin  R1.2  usr/lib/DWindowC/bin/wmuxÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.P =0003==========R/S=062/FFF T=000 W/O 3/0      .S   1,00 .C ..............===
+-rwx------ bin   bin        usr/lib/DWindowC/etc/workstationÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+drwxr-xr-x bin   bin        usr/lib/DWindowC/fonts/bÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+-rw-r--r-- bin   bin        usr/lib/DWindowC/fonts/b/f0000ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+-rw-r--r-- bin   bin        usr/lib/DWindowC/fonts/b/f0001ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+-rw-r--r-- bin   bin        usr/lib/DWindowC/fonts/b/f0002ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+-rw-r--r-- bin   bin        usr/lib/DWindowC/fonts/b/f0004ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+-rw-r--r-- bin   bin        usr/lib/DWindowC/fonts/b/f0005ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+-rw-r--r-- bin   bin        usr/lib/DWindowC/fonts/b/f0006ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+-rw-r--r-- bin   bin        usr/lib/DWindowC/fonts/b/f0007ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+-rw-r--r-- bin   bin        usr/lib/DWindowC/fonts/b/f0008ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+-rw-r--r-- bin   bin        usr/lib/DWindowC/fonts/b/f0009ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+-rw-r--r-- bin   bin        usr/lib/DWindowC/fonts/b/f0010ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+-rw-r--r-- bin   bin        usr/lib/DWindowC/fonts/b/f0011ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+-rw-rw-r-- root  sys        usr/lib/DWindowC/symbols/sg1ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+-rw-rw-r-- root  sys        usr/lib/DWindowC/symbols/sg2ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+F.................................................................H....M.......M
+To install this DataColor II version on the DataColor II system do as
+follows:
+
+1. Insert the new diskette in the diskette drive. Store the backupÿ
+AA
+diskette in a safe place.
+
+2. Start the DataColor II computer by turning the key to the AUTO posi-ÿ
+AA
+tion.
+
+7. Changes in documentationÿ
+EEEEEEEEEEEEEEEEEEEEEEEEEEE
+
+The basic documentation to DataColor II includes one manual in english.
+
+    Art. no 089-9851-00 DataColor II user manualÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+Changes in this manual will be reported under this point.
+
+The manual has revision C.
+
+8. Miscellaneousÿ
+EEEEEEEEEEEEEEEE

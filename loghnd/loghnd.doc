@@ -1,0 +1,39 @@
+	Name
+		loghnd - Log handler.
+
+	Syntax
+		loghnd [-F] <mntfile>
+
+	Description
+		Loghnd is a small D-NIX handler which mounts itself on the file
+		<mntfile> (the whole pathname must be given). All write
+		requests received by the log handler are written to the log
+		handler's standard output.
+		The following requests are served by the log handler:
+
+		  - Open/Create
+		  - Write
+		  - Read (always returns 0 characters, i.e. end of file)
+		  - Status
+
+		This handler can for example be used to allow several programs
+		to write messages to a common window without having a channel
+		open to the window.
+		The log handler always forks itself to make sure that it runs
+		in the background. This can be avoided if the '-F' option is
+		specified.
+
+	Example
+		Assume that a log handler has mounted itself on the file
+		'/dev/loghnd' (i.e. <mntfile> was specified as '/dev/mntfile')
+		and the standard output of the log handler refers to a window.
+		Then if the command:
+
+			cat file >/dev/loghnd
+
+		is issued from another window (or a terminal) running a shell,
+		the file 'file' is written to the window belonging to the log
+		handler.
+
+	Notes
+		The handler is terminated by sending a terminate signal to it.

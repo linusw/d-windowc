@@ -1,0 +1,1 @@
+cp obj.$MACHINE/DWindowC /usr/lib/DWindowC/hnd/DWindowC

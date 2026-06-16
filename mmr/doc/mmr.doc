@@ -1,0 +1,234 @@
+	MMR (Memory Managemet Routines) SPECIFICATION
+	=============================================
+
+	1985-10-28
+	Peter Andersson
+	Dataindustrier DIAB AB
+
+
+
+	0.	Introduction
+		============
+
+	MMR is a C function library which contains functions to allocate, free,
+	find, and compress memory.
+	The MMR uses one function which must be supplied by the user:
+
+		char *
+		u_sbrk(incr)
+		long	incr;
+
+	This function shall allocate 'incr' more bytes from a resource (such
+	as an operating system) and return a pointer to the start of the
+	memory block. If 'incr' is negative, memory shall be released. If the
+	allocation fails a null pointer shall be returned.
+	The allocated memory must be continuous, i.e. if 'p1' and 'p2' are two
+	pointers obtained from two consecutive calls to u_sbrk() the relation
+
+		p2 = p1 + incr
+
+	must hold.
+	Constant definitions can be found in the file <vmehr1/mmr.h>.
+
+
+	1.	Initialization
+		==============
+
+	To initialize the MMR, use the function:
+
+		int
+		m_init(typecnt)
+		int	typecnt;
+
+	This function must be called before any other MMR functions are used.
+	'typecnt' contains the number of different memory block types that we
+	want to use. Memory block types in the range 0 - (typecnt-1) can be
+	used.
+	M_ILPARA is returned if 'typecnt' is less than or equal to zero,
+	M_NOMEM if we failed to allocate memory (through u_sbrk()), or 0 if
+	everything went OK.
+
+
+	2.	Allocate Memory
+		===============
+
+	To allocate a block of memory, use the function:
+
+		char *
+		m_alloc(size, type, id)
+		long	size;
+		int	type;
+		int	id;
+
+	'size' is the number of bytes to allocate, 'type' indicates the type
+	of the memory block (e.g. a window status structure), and 'id' is an
+	identification to be used to refer to the memory block (e.g. a window
+	number).
+	A pointer to the memory block is returned or NULL if it failed to
+	allocate the memory block.
+
+
+	3.	Free Memory of the Same Type
+		============================
+
+	To free all memory blocks of the same type, use the function:
+
+		m_tfree(type)
+		int	type;
+
+	All blocks of type 'type' are freed.
+
+
+	4.	Free Memory of the Same Type and Identification
+		===============================================
+
+	To free all memory blocks of the same type and with the same
+	identification, use the function:
+
+		m_free(type, id)
+		int	type;
+		int	id;
+
+	All blocks of type 'type' and with the identification 'id' are freed.
+
+
+	5.	Free One Memory Block
+		=====================
+
+	To free one memory block, use the function:
+
+		m_free1(pnt)
+		char	*pnt;
+
+	The memory block pointed to by 'pnt' is freed. 'pnt' MUST has been
+	received from an earlier call to m_alloc(), m_find(), or m_fnext().
+	Note that m_compress() MUST NOT has been called in between.
+
+
+	6.	Move Memory Blocks
+		==================
+
+	To change the type and identification of all memory blocks of the same
+	type and identification, use the function:
+
+		m_move(stype, sid, dtype, did)
+		int	stype;
+		int	sid;
+		int	dtype;
+		int	did;
+
+	This function will change the type and identification of all memory
+	blocks of type 'stype' and identification 'sid' so they get the new
+	type 'dtype' and identification 'did'.
+
+
+	7.	Move One Memory Block
+		=====================
+
+	To change the type and identification of one memory block, use the
+	function:
+
+		m_move1(pnt, dtype, did)
+		char	*pnt;
+		int	dtype;
+		int	did;
+
+	This function will change the type and identification of the memory
+	block pointed to by 'pnt' to 'dtype' and 'did' respectively. 'pnt'
+	MUST has been received from an earlier call to m_alloc(), m_find(),
+	or m_fnext(). Note that m_compress() MUST NOT has been called in
+	between.
+
+
+	8.	Find Memory Block with Identification
+		=====================================
+
+	To find a memory block of a certain type and identification, use the
+	function:
+
+		char *
+		m_find(type, id)
+		int	type;
+		int	id;
+
+	The first memory block of type 'type' and with identification 'id' is
+	found. "First" does not mean the first allocated block, instead it is
+	up to the MMR to decide which is the first block.
+	A pointer to the memory block is returned or NULL if no such block
+	exist.
+
+
+	9.	Find Next Memory Block with Identification
+		==========================================
+
+	To find the next memory block of the same type and with the same
+	identification as that used in the last call to m_find(), use the
+	function:
+
+		char *
+		m_fnext(pnt)
+		char	*pnt;
+
+	'pnt' MUST has been received from an earlier call to m_find() or
+	m_fnext().
+	A pointer to the memory block is returned or NULL if no more such
+	block exist.
+	Note that m_compress() MUST NOT has been called in between.
+
+
+	10.	Find Memory Block
+		=================
+
+	To find a memory block of a certain type, use the function:
+
+		char *
+		m_fall(type)
+		int	type;
+
+	The first memory block of type 'type' is found.
+	A pointer to the memory block is returned or NULL if no such block
+	exist.
+
+
+	11.	Find Next Memory Block
+		======================
+
+	To find the next memory block of the same type as that used in the
+	last call to m_fall(), use the function:
+
+		char *
+		m_fanext(pnt)
+		char	*pnt;
+
+	'pnt' MUST has been received from an earlier call to m_fall() or
+	m_fanext().
+	A pointer to the memory block is returned or NULL if no more such
+	block exist.
+	Note that m_compress() MUST NOT has been called in between.
+
+
+	12.	Status
+		======
+
+	The function
+
+		m_stat(ap, fp)
+		long	*ap;
+		long	*fp;
+
+	returns the total size of allocated memory (through u_sbrk()) and the
+	size of the free list.
+	The total allocated size is put at the location pointed to by 'ap' and
+	the size of the free list is put at the location pointed to by 'fp'.
+
+
+	13.	Compress Memory
+		===============
+
+	To compress memory so that all allocated memory becomes continuous,
+	use the function:
+
+		m_compress()
+
+	If appropriate, memory may be released to an other resource through
+	u_sbrk().

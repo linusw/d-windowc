@@ -1,0 +1,3 @@
+dpc $1
+NAME=`basename $1 .dp`
+dpl $NAME.do -o $NAME

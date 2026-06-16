@@ -1,0 +1,1150 @@
+#################################################################
+#                                                               #
+#     Installation script for the D-WindowC window handler.     #
+#                                                               #
+#################################################################
+DEBUG=
+ROOTPATH=
+
+D=$ROOTPATH/usr/lib/DWindowC
+INCL=$ROOTPATH/usr/include/dwinc
+
+HNDMOD=0700
+BINMOD=0711
+SCRIPTMOD=0700
+FONTMOD=0644
+ETCMOD=0644
+PROFMOD=0755
+INCLMOD=0644
+LIBMOD=0644
+MENUMOD=0644
+SRCMOD=0644
+
+ROOTGRP=0
+ROOTOWN=root
+BINGRP=bin
+BINOWN=bin
+
+MKDIR="$DEBUG mkdir"
+MV="$DEBUG mv"
+RM="$DEBUG rm"
+LN="$DEBUG ln"
+CHMOD="$DEBUG chmod"
+CHGRP="$DEBUG chgrp"
+CHOWN="$DEBUG chown"
+ECHO="$DEBUG echo"
+READ="read"
+WSHPP="$DEBUG $D/bin/wshpp -q"
+TOUCH="$DEBUG touch"
+WORKSTATION=$D/etc/workstation
+
+OWNNAME=install.dwinc
+
+#
+# The D-WindowC handler part.
+#
+if test -d $ROOTPATH/etc
+then
+	:
+else
+	$MKDIR $ROOTPATH/etc
+fi
+if test -d $ROOTPATH/dev
+then
+	:
+else
+	$MKDIR $ROOTPATH/dev
+fi
+if test -d $ROOTPATH/usr
+then
+	:
+else
+	$MKDIR $ROOTPATH/usr
+fi
+if test -d $ROOTPATH/usr/include
+then
+	:
+else
+	$MKDIR $ROOTPATH/usr/include
+fi
+if test -d $ROOTPATH/usr/lib
+then
+	:
+else
+	$MKDIR $ROOTPATH/usr/lib
+fi
+if test -d $INCL
+then
+	:
+else
+	$MKDIR $INCL
+fi
+if test -d $D
+then
+	:
+else
+	$MKDIR $D
+fi
+if test -d $D/hnd
+then
+	:
+else
+	$MKDIR $D/hnd
+fi
+if test -d $D/bin
+then
+	:
+else
+	$MKDIR $D/bin
+fi
+if test -d $D/fonts
+then
+	:
+else
+	$MKDIR $D/fonts
+fi
+if test -d $D/fonts/b
+then
+	:
+else
+	$MKDIR $D/fonts/b
+fi
+if test -d $D/etc
+then
+	:
+else
+	$MKDIR $D/etc
+fi
+if test -d $D/demo
+then
+	:
+else
+	$MKDIR $D/demo
+fi
+
+FILE=$D/hnd/DWindowC
+$MV DWindowC $FILE
+$CHMOD $HNDMOD $FILE
+$CHGRP $ROOTGRP $FILE
+$CHOWN $ROOTOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/hnd/loghnd
+$MV loghnd $FILE
+$CHMOD $BINMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/bin/wsh
+$MV wsh $FILE
+$CHMOD $BINMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/bin/wshpp
+$MV wshpp $FILE
+$CHMOD $BINMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/bin/tactivate
+$MV tactivate $FILE
+$CHMOD $BINMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/bin/wactivate
+$MV wactivate $FILE
+$CHMOD $BINMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/bin/wopen
+$MV wopen $FILE
+$CHMOD $BINMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/bin/walter
+$MV walter $FILE
+$CHMOD $BINMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/bin/whead
+$MV whead $FILE
+$CHMOD $BINMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/bin/wicon
+$MV wicon $FILE
+$CHMOD $BINMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/bin/wtop
+$MV wtop $FILE
+$CHMOD $BINMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/bin/rmicon
+$MV rmicon $FILE
+$CHMOD $BINMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/bin/wcolmap
+$MV wcolmap $FILE
+$CHMOD $BINMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/bin/wfontmap
+$MV wfontmap $FILE
+$CHMOD $BINMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/bin/wstat
+$MV wstat $FILE
+$CHMOD $BINMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/bin/wlog
+$MV wlog $FILE
+$CHMOD $BINMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/bin/wfnkey
+$MV wfnkey $FILE
+$CHMOD $BINMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/bin/wszrel
+$MV wszrel $FILE
+$CHMOD $BINMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/bin/sparam
+$MV sparam $FILE
+$CHMOD $BINMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/etc/workstation
+$MV workstation $FILE
+$CHMOD $SCRIPTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/etc/fud
+$MV fud $FILE
+$CHMOD $BINMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0000
+$MV f0000 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0001
+$MV f0001 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0002
+$MV f0002 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0003
+$MV f0003 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0004
+$MV f0004 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0005
+$MV f0005 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0006
+$MV f0006 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0007
+$MV f0007 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0008
+$MV f0008 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0009
+$MV f0009 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0010
+$MV f0010 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0011
+$MV f0011 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0012
+$MV f0012 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0013
+$MV f0013 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0014
+$MV f0014 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0015
+$MV f0015 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0016
+$MV f0016 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0017
+$MV f0017 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0018
+$MV f0018 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0019
+$MV f0019 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0020
+$MV f0020 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0021
+$MV f0021 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0022
+$MV f0022 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0023
+$MV f0023 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0024
+$MV f0024 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0025
+$MV f0025 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0026
+$MV f0026 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0027
+$MV f0027 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0028
+$MV f0028 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0029
+$MV f0029 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0030
+$MV f0030 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0031
+$MV f0031 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0032
+$MV f0032 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0033
+$MV f0033 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0034
+$MV f0034 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0200
+$MV f0200 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0201
+$MV f0201 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0202
+$MV f0202 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0203
+$MV f0203 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0204
+$MV f0204 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0205
+$MV f0205 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0206
+$MV f0206 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0207
+$MV f0207 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0208
+$MV f0208 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0209
+$MV f0209 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0210
+$MV f0210 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0211
+$MV f0211 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0212
+$MV f0212 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0213
+$MV f0213 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0214
+$MV f0214 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0215
+$MV f0215 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0216
+$MV f0216 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0217
+$MV f0217 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0218
+$MV f0218 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0219
+$MV f0219 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0220
+$MV f0220 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0221
+$MV f0221 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0222
+$MV f0222 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0223
+$MV f0223 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0224
+$MV f0224 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0225
+$MV f0225 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0226
+$MV f0226 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0227
+$MV f0227 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0228
+$MV f0228 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0229
+$MV f0229 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0230
+$MV f0230 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0231
+$MV f0231 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0232
+$MV f0232 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0233
+$MV f0233 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0234
+$MV f0234 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0235
+$MV f0235 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0236
+$MV f0236 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0237
+$MV f0237 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0238
+$MV f0238 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0239
+$MV f0239 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0240
+$MV f0240 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0241
+$MV f0241 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0242
+$MV f0242 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0243
+$MV f0243 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0244
+$MV f0244 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0245
+$MV f0245 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0246
+$MV f0246 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0247
+$MV f0247 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0248
+$MV f0248 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0249
+$MV f0249 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/etc/profile
+$MV profile $FILE
+$CHMOD $PROFMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/etc/simple.wsh
+$MV simple.wsh $FILE
+$CHMOD $ETCMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/etc/diab.wsh
+$MV diab.wsh $FILE
+$CHMOD $ETCMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE2=$FILE
+FILE=$ROOTPATH/etc/windowmenu
+$WSHPP $FILE2 -o $FILE
+$CHMOD $MENUMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$INCL/dwinc.h
+$MV dwinc.h $FILE
+$CHMOD $INCLMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$INCL/adm3a.h
+$MV adm3a.h $FILE
+$CHMOD $INCLMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$INCL/vg100io.h
+$MV vg100io.h $FILE
+$CHMOD $INCLMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$ROOTPATH/usr/lib/libdwinc.a
+$MV libdwinc.a $FILE
+$CHMOD $LIBMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$ROOTPATH/usr/lib/llib-ldwinc
+$MV llib-ldwinc $FILE
+$CHMOD $LIBMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$ROOTPATH/usr/lib/llib-ldwinc.ln
+$MV llib-ldwinc.ln $FILE
+$CHMOD $LIBMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/demo/lines
+$MV lines $FILE
+$CHMOD $BINMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/demo/hilbert
+$MV hilbert $FILE
+$CHMOD $BINMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/demo/panda
+$MV panda $FILE
+$CHMOD $BINMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/demo/diab
+$MV diab $FILE
+$CHMOD $BINMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/demo/panel
+$MV panel $FILE
+$CHMOD $BINMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/demo/sierpinski
+$MV sierpinski $FILE
+$CHMOD $BINMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+
+$CHMOD 0755 $D/hnd
+$CHGRP $BINGRP $D/hnd
+$CHOWN $BINOWN $D/hnd
+
+$CHMOD 0755 $D/bin
+$CHGRP $BINGRP $D/bin
+$CHOWN $BINOWN $D/bin
+
+$CHMOD 0755 $D/fonts/b
+$CHGRP $BINGRP $D/fonts/b
+$CHOWN $BINOWN $D/fonts/b
+
+$CHMOD 0755 $D/fonts
+$CHGRP $BINGRP $D/fonts
+$CHOWN $BINOWN $D/fonts
+
+$CHMOD 0755 $D/etc
+$CHGRP $BINGRP $D/etc
+$CHOWN $BINOWN $D/etc
+
+$CHMOD 0755 $D/demo
+$CHGRP $BINGRP $D/demo
+$CHOWN $BINOWN $D/demo
+
+$CHMOD 0755 $D
+$CHGRP $BINGRP $D
+$CHOWN $BINOWN $D
+
+$CHMOD 0755 $INCL
+$CHGRP $BINGRP $INCL
+$CHOWN $BINOWN $INCL
+
+#
+# The VME-HR1 library etc. part.
+#
+if test -d $ROOTPATH/usr/include/vmehr1
+then
+	:
+else
+	$MKDIR $ROOTPATH/usr/include/vmehr1
+fi
+if test -d $ROOTPATH/usr/lib/vmehr1
+then
+	:
+else
+	$MKDIR $ROOTPATH/usr/lib/vmehr1
+fi
+if test -d $ROOTPATH/usr/lib/vmehr1/src
+then
+	:
+else
+	$MKDIR $ROOTPATH/usr/lib/vmehr1/src
+fi
+
+FILE=$ROOTPATH/usr/lib/libgcard.a
+$MV libgcard.a $FILE
+$CHMOD $LIBMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$ROOTPATH/usr/include/vmehr1/grphcard.h
+$MV grphcard.h $FILE
+$CHMOD $INCLMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$ROOTPATH/usr/lib/libtvdi.a
+$MV libtvdi.a $FILE
+$CHMOD $LIBMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$ROOTPATH/usr/include/vmehr1/tvdi.h
+$MV tvdi.h $FILE
+$CHMOD $INCLMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$ROOTPATH/usr/include/vmehr1/tvdidraw.h
+$MV tvdidraw.h $FILE
+$CHMOD $INCLMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$ROOTPATH/usr/lib/libmmr.a
+$MV libmmr.a $FILE
+$CHMOD $LIBMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$ROOTPATH/usr/include/vmehr1/mmr.h
+$MV mmr.h $FILE
+$CHMOD $INCLMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$ROOTPATH/usr/lib/vmehr1/src/gdemo.c
+$MV gdemo.c $FILE
+$CHMOD $SRCMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$ROOTPATH/etc/sparam
+$LN $D/bin/sparam $FILE
+$ECHO Installed $FILE.
+
+
+$CHMOD 0755 $ROOTPATH/usr/include/vmehr1
+$CHGRP $BINGRP $ROOTPATH/usr/include/vmehr1
+$CHOWN $BINOWN $ROOTPATH/usr/include/vmehr1
+
+$CHMOD 0755 $ROOTPATH/usr/lib/vmehr1/src
+$CHGRP $BINGRP $ROOTPATH/usr/lib/vmehr1/src
+$CHOWN $BINOWN $ROOTPATH/usr/lib/vmehr1/src
+
+$CHMOD 0755 $ROOTPATH/usr/lib/vmehr1
+$CHGRP $BINGRP $ROOTPATH/usr/lib/vmehr1
+$CHOWN $BINOWN $ROOTPATH/usr/lib/vmehr1
+
+#
+# Install the desired workstations.
+#
+$ECHO "Install work-station 1? (y/n) \c"
+$READ ANS
+if test $ANS
+then
+	if test $ANS = y
+	then
+		$WORKSTATION 1
+	fi
+fi
+
+$ECHO "Install work-station 2? (y/n) \c"
+$READ ANS
+if test $ANS
+then
+	if test $ANS = y
+	then
+		$WORKSTATION 2
+	fi
+fi
+
+$ECHO "Install work-station 3? (y/n) \c"
+$READ ANS
+if test $ANS
+then
+	if test $ANS = y
+	then
+		$WORKSTATION 3
+	fi
+fi
+
+#
+# Remove the files used for installation.
+#
+$RM $OWNNAME monitortype
+
+#
+# Tell the installer how to make the workstations running.
+#
+$ECHO 'Execute the command "telinit Q" or reboot the machine to make the'
+$ECHO 'workstations running.'

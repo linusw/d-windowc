@@ -1,0 +1,36 @@
+Filesystem size 600 (2048 byte) blocks, 1200 kbytes
+dd: 1+0 records in
+dd: 1+0 records out
+ln:  files are identical (modo/progs/wmux and newdist/usr/lib/DWindowC/bin/wmux)
+ln:  files are identical (modo/progs/dnix and newdist/dnix)
+tar: blockfactor = 1
+x ./boot, 55603 bytes, 109 tape blocks
+x ./dnix, 294152 bytes, 575 tape blocks
+x ./sas/bootpar, 23604 bytes, 47 tape blocks
+x ./etc/fsck, 34360 bytes, 68 tape blocks
+x ./etc/init, 27531 bytes, 54 tape blocks
+x ./etc/inittabdc2, 156 bytes, 1 tape blocks
+x ./dev/dwh0/param, 53 bytes, 1 tape blocks
+x ./dev/dwh1/param, 53 bytes, 1 tape blocks
+x ./dev/tty00, 0 bytes, 0 tape blocks
+x ./dev/tty01, 0 bytes, 0 tape blocks
+x ./dev/tty02, 0 bytes, 0 tape blocks
+x ./dev/tty03, 0 bytes, 0 tape blocks
+x ./dev/tty04, 0 bytes, 0 tape blocks
+x ./dev/tty05, 0 bytes, 0 tape blocks
+x ./dev/tty06, 0 bytes, 0 tape blocks
+x ./dev/tty07, 0 bytes, 0 tape blocks
+x ./dev/nvram, 0 bytes, 0 tape blocks
+x ./dev/mouse0, 0 bytes, 0 tape blocks
+x ./dev/mouse1, 0 bytes, 0 tape blocks
+x ./usr/lib/DWindowC/hnd/DWindowDC, 206141 bytes, 403 tape blocks
+x ./usr/lib/DWindowC/bin/wmux, 36060 bytes, 71 tape blocks
+x ./usr/lib/DWindowC/bin/b3150, 3688 bytes, 8 tape blocks
+x ./usr/lib/DWindowC/bin/sparam, 2468 bytes, 5 tape blocks
+x ./usr/lib/DWindowC/fonts/b/f0000, 2348 bytes, 5 tape blocks
+x ./usr/lib/DWindowC/fonts/b/f0004, 4652 bytes, 10 tape blocks
+x ./usr/lib/DWindowC/fonts/b/f0005, 9260 bytes, 19 tape blocks
+x ./usr/lib/DWindowC/fonts/b/f0006, 9260 bytes, 19 tape blocks
+x ./usr/lib/DWindowC/fonts/b/f0007, 9260 bytes, 19 tape blocks
+x ./usr/lib/DWindowC/fonts/b/f0008, 18476 bytes, 37 tape blocks
+x ./usr/lib/DWindowC/etc/workstation, 1195 bytes, 3 tape blocks

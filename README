@@ -1,0 +1,38 @@
+This file describes how to compile all this software for different CPU's.
+
+All the object files for a particular target machine can be removed by setting
+the environment variables as described below and entering the command:
+
+	make cleanup
+
+To compile everything, set the environment variables described below
+appropriately and enter the command:
+
+	make
+
+The setting of the CPU, CPU2, MACHINE, and MACHINE2 environment variables for
+different computers shall be as follows:
+
+		DS90-10/11	DS90-20/21	DS90-30/31	NS32
+		======================================================
+CPU		m68k		m68k		m68k		ns32
+CPU2		m68010		m68020		m68030		ns32
+MACHINE		ds90m10		ds90m20		ds90m20		ds90mns
+MACHINE2	ds90m10		ds90m20		ds90m30		ds90mns
+
+The following environment variables must also be defined:
+
+HOSTMACHINE	The name of the host machine (ds90m10 or ds90m20).
+CCOMP		The name of the C compiler.
+ASSEMBLER	The name of the assembler.
+ARCHIVE		The name of the archive (ar) program.
+YACCNM		The name of the YACC program.
+
+The environment variable ECFLAGS is used as argument to all the C compiler
+commands. This can be used if some extra options needs to be given to the
+C compiler.
+
+The Comp.m68010, Comp.m68020, and Comp.ns32 scripts contains the necessary
+commands to compile everything and the Env.m68010, Env.m68020, and Env.ns32
+scripts contains the necessary commands to set all the environment variables
+appropriately.

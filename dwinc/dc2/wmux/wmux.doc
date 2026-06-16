@@ -1,0 +1,196 @@
+WMUX - Window Multiplexor				VO.01 87-02-09
+=========================
+
+WMUX startas genom kommandot wmux <tty-device> <mountfile>.
+<tty-device> {r path name p} den tty port d{r v{rddatorn finns som
+WMUX arbetar mot.
+<mountfile> {r path name f|nster hanterarens mountfile.
+
+Ex.  tty-port nummer 3, mountfile = /dev/dwh0
+	wmux /dev/tty03 /dev/dwh0
+
+
+Kommandoformat f|r kommunikation mellan v{rd-dator och WMUX:
+------------------------------------------------------------
+
+	+-----------+
+     0  ! CMD     c !			byte 0 - 9	header.
+	+--       --+			byte 10 - y	data eller parametrar.
+	!         c !
+	+--       --+
+	!         c !			CMD : kommando 		   4 - byte's.
+	+--       --+
+	!         c !			WND : f|nster nummer	   2-byte's.
+	+-----------+
+     4  ! WND     x !			LEN : antal byte's i DATA  4-byte's.
+	+--       --+
+	!         x !			DATA: terminal data eller parametrar.
+	+-----------+
+     6  ! LEN     z !
+	+--       --+
+	!         z !
+	+--       --+
+	!         z !
+	+--       --+
+	!         z !
+	+-----------+
+	+-----------+
+    10  ! DATA      !
+	!           !
+	!           !
+	!           !
+     y  !           !
+	+-----------+
+
+
+ccccxxzzzzz<parameter lista>
+
+cccc   :  CMD, 4 ascii tecken som identifierar kommandot.
+          'A' - 'Z' {r till}tna.
+xx     :  WND, 2 ascii siffror. Bildar ett decimalt tal mellan 00 och 99.
+zzzz   :  LEN, 4 ascii siffror. Bildar ett decimalt tal meffan 0000 och 9999.
+<parameter lista>  :
+          Inneh}ller parametrar till f|nster hanterar kommandot cccc.
+          Varje enskild parameter avslutas med ett "space".
+          Eller om det {r ett write kommando inneh}ller <parameter lista>
+          data till f|nstret xx.
+          Totala antalet byte's i <parameter lista> anges i zzzz.
+
+
+Kommandon till WMUX kan delas in i tv} grupper :
+
+	1.  Terminal data (ascii-tecken och escape sekvenser).
+	2.  F|nster hanterar kommandon.
+
+
+Grupp 1 Terminal Data
+=====================
+
+Skriv data till f|nster :
+------------------------
+syntax :  WRITxxzzzz<data>
+WRIT   :  Kommandot write, skriv data till f|nster.
+xx     :  F|nster nummer (som erh}lligts fr}n ett tidigare open kommando).
+zzzz   :  L{ngd av <data>.
+
+
+
+Grupp 2 F|nster Hanterar Kommandon.
+===================================
+
+\ppna ett nytt f|nster :
+------------------------
+syntax :  OPEN00zzzz<parameter lista>
+OPEN   :  Open window.
+00     :  Saknar betydelse, s{tts till t.ex 00.
+zzzz   :  L{ngd av <parameter lista>.
+
+<parameter lista> ska inneh}lla 23 element som talar om storlek, placering
+typ av terminal emulering m m. Se DWindowC.doc section 6.3.
+
+Ett f|nster nummer (eller error (f|nster nummer = "--")) returneras p}
+formatet :
+<OPENxx0000>    d{r xx {r f|nster nummret som skall anv{ndas vid referens
+till f|nstret.
+
+Ex.  |ppna ett Datacolor f|nster med storlek 300 x 200 pixels
+<OPEN00005950 50 300 200 0 0 300 200 1 0 0 2 0 2 0 0 3074 5 0 0 0 0 0 >
+F|nster nummret 00 saknar betydelse.
+L{ngden av <parameter lista> {r 59 (LEN = 0059), observera att {ven den
+sista parametern avslutas med space.
+Se DWindowC.doc section 6.3 f|r betydelse av de enskilda parametrarna.
+
+
+Ta bort ett f|nster :
+---------------------
+syntax : CLOSxx0000
+CLOS   : Close window.
+xx     : F|nster nummer (fr}n tidigare OPEN kommando).
+Ingen <parameter lista>
+
+
+Alternera storlek och placering av f|nster :
+--------------------------------------------
+syntax :  ALTRxxzzzz<parameter lista>
+ALTR   :  Alternate window.
+xx     :  F|nster nummer.
+zzzz   :  L{ngd av <parameter lista>.
+
+<parameter lista> ska inneh}lla 6 parametrar (se DWindowC.doc section 6.4) f|r
+ny storlek och placering.
+
+
+Rubrik text :
+------------
+syntax :  HEADxxzzzz<parameter lista>
+HEAD   :  Insert header.
+xx     :  F|nster nummer.
+zzzz   :  L{ngd av <parameter lista>.
+
+<parameter lista> ska inneh}lla 3 parametrar (se DWindowC.doc section 6.7).
+Ex  Skriv rubriken DATACOLOR i f|nster 3, anv{nd font 0 (standard font) och
+nollst{ll inverterings flaggorna.
+<HEAD030014DATACOLOR 0 0 >
+
+
+Input - output control :
+-----------------------
+syntax :  IOCTxxzzzz<parameter lista>
+IOCT   :  i/o control.
+xx     :  F|nster nummer.
+zzzz   :  L{ngd av <parameter lista>.
+
+<parameter lista> inneh}ller parametrar f|r UNIX system call ioctl() (se UNIX
+dokumentation TTY ( M )). Parametrarna skickas i ordningen c_iflag, c_oflag,
+c_cflag, c_lflag, c_line, c_cc[NCC].
+
+F|r Datacolor f|nster s{tts default v{rden vid |ppnandet av f|nstret och d{rf|r
+b|r IOCT normalt inte anv{ndas.
+
+
+L{s data fr}n f|nster :
+-----------------------
+syntax :  READxx0000
+READ   :  Read file.
+xx     :  F|nster nummer.
+
+L{gger ut en l{sbest{llning p} angivet f|nster.
+Returnerar l{sta tecken p} formatet :
+<WRITxxzzzz<DATA>>
+xx     :  Data fr}n f|nster xx.
+zzzz   :  L{ngd av <DATA>.
+
+
+Flytta f|nster till h|gsta niv} :
+---------------------------------
+syntax :  LEVZxx0000
+LEVZ   :  Move window to level zero.
+xx     :  F|nster nummer.
+
+
+
+
+DATACOLOR I  versus  DATACOLOR II
+=================================
+
+Funktioner som inte supportas i DC II.
+--------------------------------------
+Samtliga dessa kommandon med parametrar kan ges till DC II, men de f|rbises
+utan }tgard.
+Inom parantes anges oktal kod f|r datacolor kommando.
+
+SCALE (245),
+IOPAGE (260), VIDEOPAGE(261),
+FGPAGE (262), BGPAGE (263),
+MIX (270),
+FLASH (271).
+
+I MODE (360) supportas inte mode :
+X640, X320, X512, X256, INTERLACE, NO INTERLACE, DOTTING, NO DOTTING,
+AUTONEWLINE, NO AUTONEWL, TRANSPARANCY, NO TRANSP.
+
+I CURS (361) supportas inte :
+CURTRACK, CURLINE, CURHYST, CURLOCK.
+
+I CIRCLE (341) dras alla cirklar alltid moturs.
+I DASHLINE (343) kan summan av FGcount och BGcount maximalt bli 16 pixels.

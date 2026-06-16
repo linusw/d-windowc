@@ -1,0 +1,199 @@
+##############################################################
+#                                                            #
+#     Installation script for the DataColor II terminal.     #
+#                                                            #
+##############################################################
+DEBUG=
+ROOTPATH=/mf0
+
+D=$ROOTPATH/usr/lib/DWindowC
+ETC=$ROOTPATH/etc
+
+HNDMOD=0700
+BINMOD=0711
+SCRIPTMOD=0700
+FONTMOD=0644
+ETCMOD=0644
+
+ROOTGRP=0
+ROOTOWN=root
+BINGRP=bin
+BINOWN=bin
+ETCGRP=bin
+ETCOWN=bin
+
+MKDIR="$DEBUG mkdir"
+MV="$DEBUG mv"
+RM="$DEBUG rm"
+CHMOD="$DEBUG chmod"
+CHGRP="$DEBUG chgrp"
+CHOWN="$DEBUG chown"
+ECHO="$DEBUG echo"
+READ="read"
+WORKSTATION=./workstation
+
+OWNNAME=install.dc2
+
+
+if test -d $ROOTPATH/etc
+then
+	:
+else
+	$MKDIR $ROOTPATH/etc
+fi
+if test -d $ROOTPATH/dev
+then
+	:
+else
+	$MKDIR $ROOTPATH/dev
+fi
+if test -d $ROOTPATH/usr
+then
+	:
+else
+	$MKDIR $ROOTPATH/usr
+fi
+if test -d $ROOTPATH/usr/lib
+then
+	:
+else
+	$MKDIR $ROOTPATH/usr/lib
+fi
+if test -d $D
+then
+	:
+else
+	$MKDIR $D
+fi
+if test -d $D/hnd
+then
+	:
+else
+	$MKDIR $D/hnd
+fi
+if test -d $D/bin
+then
+	:
+else
+	$MKDIR $D/bin
+fi
+if test -d $D/fonts
+then
+	:
+else
+	$MKDIR $D/fonts
+fi
+if test -d $D/fonts/b
+then
+	:
+else
+	$MKDIR $D/fonts/b
+fi
+if test -d $D/etc
+then
+	:
+else
+	$MKDIR $D/etc
+fi
+
+FILE=$D/hnd/DWindowDC
+$MV DWindowDC $FILE
+$CHMOD $HNDMOD $FILE
+$CHGRP $ROOTGRP $FILE
+$CHOWN $ROOTOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/bin/wmux
+$MV wmux $FILE
+$CHMOD $BINMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$ETC/init
+$MV init $FILE
+$CHMOD $BINMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$ETC/inittabdc2
+$MV inittabdc2 $FILE
+$CHMOD $ETCMOD $FILE
+$CHGRP $ETCGRP $FILE
+$CHOWN $ETCOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/bin/b3150
+$MV b3150 $FILE
+$CHMOD $BINMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/bin/sparam
+$MV sparam $FILE
+$CHMOD $BINMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$D/fonts/b/f0000
+$MV f0000 $FILE
+$CHMOD $FONTMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+
+$CHMOD 0755 $D/hnd
+$CHGRP $BINGRP $D/hnd
+$CHOWN $BINOWN $D/hnd
+
+$CHMOD 0755 $D/bin
+$CHGRP $BINGRP $D/bin
+$CHOWN $BINOWN $D/bin
+
+$CHMOD 0755 $D/fonts/b
+$CHGRP $BINGRP $D/fonts/b
+$CHOWN $BINOWN $D/fonts/b
+
+$CHMOD 0755 $D/fonts
+$CHGRP $BINGRP $D/fonts
+$CHOWN $BINOWN $D/fonts
+
+$CHMOD 0755 $D/etc
+$CHGRP $BINGRP $D/etc
+$CHOWN $BINOWN $D/etc
+
+$CHMOD 0755 $D
+$CHGRP $BINGRP $D
+$CHOWN $BINOWN $D
+
+#
+# Install the desired workstations.
+#
+$ECHO "Install work-station 1? (y/n) \c"
+$READ ANS
+if test $ANS
+then
+	if test $ANS = y
+	then
+		$WORKSTATION 1
+	fi
+fi
+
+$ECHO "Install work-station 2? (y/n) \c"
+$READ ANS
+if test $ANS
+then
+	if test $ANS = y
+	then
+		$WORKSTATION 2
+	fi
+fi
+
+#
+# Remove the files used for installation.
+#
+$RM $WORKSTATION $OWNNAME monitortype

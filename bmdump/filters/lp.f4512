@@ -1,0 +1,21 @@
+:
+# lp interface for raw line printer
+#
+
+stty cs8 -opost -parenb <&1
+copies=$4
+# echo "\014\c"
+shift; shift; shift; shift; shift
+files="$*"
+i=1
+while [ $i -le $copies ]
+do
+	for file in $files
+	do
+		cat "$file" 2>&1
+		echo "\014\c"
+	done
+	i=`expr $i + 1`
+done
+# echo "\014\c"
+exit 0

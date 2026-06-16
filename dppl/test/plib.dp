@@ -1,0 +1,82 @@
+picture
+clock(xc, yc, xr, yr)
+describe	xc: "X coordinate for center: ", constant, 0.5;
+describe	yc: "Y coordinate for center: ", constant, 0.5;
+describe	xr: "X radius: ", constant, 0.4;
+describe	yr: "Y radius: ", constant, 0.4;
+begin
+	local	i;
+
+	xr := 0.9 * xr;
+	yr := 0.9 * yr;
+	circle(xc, yc, xr, yr);
+	for (i := 0.0 ; i < 2.0 * PI - 0.1 ; i := i + 2.0 * PI / 12.0) begin
+		_line(0.95 * xr * cos(i) + xc, 0.95 * yr * sin(i) + yc,
+		      xr * cos(i) + xc, yr * sin(i) + yc);
+	end
+end
+
+local ellipse
+circle(xc, yc, xr, yr)
+begin
+	xc, yc;
+	xr, yr;
+	2 / 256 + 0.0005;
+end
+
+local line
+_line(xs, ys, xe, ye)
+begin
+	xs, ys;
+	xe, ye;
+	2 / 256 + 0.0005;
+end
+
+picture
+tank(level)
+begin
+	local	col;
+
+	if (level >= 1.0) begin
+		col := 5 / 256 + 0.0005;
+	end
+	else begin
+		col := 3 / 256 + 0.0005;
+	end
+	lside(0.1, 0.1, 0.1, 0.8);
+	rside(0.9, 0.1, 0.9, 0.8);
+	dside(0.1, 0.1, 0.9, 0.1);
+	lbox(0.1, 0.1, 0.9, 0.8 * level, col);
+end
+
+local line
+lside(x1, y1, x2, y2)
+begin
+	x1:-, y1;
+	x2:-, y2;
+	6 / 256 + 0.0005;
+end
+
+local line
+rside(x1, y1, x2, y2)
+begin
+	x1:+, y1;
+	x2:+, y2;
+	6 / 256 + 0.0005;
+end
+
+local line
+dside(x1, y1, x2, y2)
+begin
+	x1:-, y1:-;
+	x2:+, y2:-;
+	6 / 256 + 0.0005;
+end
+
+local fillbox
+lbox(x1, y1, x2, y2, col)
+begin
+	x1, y1;
+	x2, y2;
+	col;
+end

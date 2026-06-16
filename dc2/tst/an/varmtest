@@ -1,0 +1,17 @@
+while true
+do
+ ./x r
+ sleep 3
+ ./x b4
+ ./x smalltiger
+ sleep 30
+ ./x r
+ sleep 3
+ ./x palett.map
+ ./x mc
+ sleep 30
+ date
+ date >>log-time
+done
+
+

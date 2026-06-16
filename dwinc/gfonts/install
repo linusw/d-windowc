@@ -1,0 +1,9 @@
+#
+# This script installs the different graphic symbol fonts in the correct
+# directory.
+#
+
+CP="copy -m"
+FD=/usr/lib/DWindowCfont/g
+
+$CP gstandard $FD/f0000

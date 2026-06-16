@@ -1,0 +1,151 @@
+#########################################################
+#                                                       #
+#     Installation script for the VME-HR1 software.     #
+#                                                       #
+#########################################################
+DEBUG=
+ROOTPATH=
+
+BINMOD=0711
+INCLMOD=0644
+LIBMOD=0644
+SRCMOD=0644
+
+BINGRP=bin
+BINOWN=bin
+
+MKDIR="$DEBUG mkdir"
+MV="$DEBUG mv"
+RM="$DEBUG rm"
+CHMOD="$DEBUG chmod"
+CHGRP="$DEBUG chgrp"
+CHOWN="$DEBUG chown"
+ECHO="$DEBUG echo"
+
+OWNNAME=install.vmehr1
+
+
+if test -d $ROOTPATH/etc
+then
+	:
+else
+	$MKDIR $ROOTPATH/etc
+fi
+if test -d $ROOTPATH/usr
+then
+	:
+else
+	$MKDIR $ROOTPATH/usr
+fi
+if test -d $ROOTPATH/usr/include
+then
+	:
+else
+	$MKDIR $ROOTPATH/usr/include
+fi
+if test -d $ROOTPATH/usr/lib
+then
+	:
+else
+	$MKDIR $ROOTPATH/usr/lib
+fi
+
+if test -d $ROOTPATH/usr/include/vmehr1
+then
+	:
+else
+	$MKDIR $ROOTPATH/usr/include/vmehr1
+fi
+if test -d $ROOTPATH/usr/lib/vmehr1
+then
+	:
+else
+	$MKDIR $ROOTPATH/usr/lib/vmehr1
+fi
+if test -d $ROOTPATH/usr/lib/vmehr1/src
+then
+	:
+else
+	$MKDIR $ROOTPATH/usr/lib/vmehr1/src
+fi
+
+FILE=$ROOTPATH/usr/lib/libgcard.a
+$MV libgcard.a $FILE
+$CHMOD $LIBMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$ROOTPATH/usr/include/vmehr1/grphcard.h
+$MV grphcard.h $FILE
+$CHMOD $INCLMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$ROOTPATH/usr/lib/libtvdi.a
+$MV libtvdi.a $FILE
+$CHMOD $LIBMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$ROOTPATH/usr/include/vmehr1/tvdi.h
+$MV tvdi.h $FILE
+$CHMOD $INCLMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$ROOTPATH/usr/include/vmehr1/tvdidraw.h
+$MV tvdidraw.h $FILE
+$CHMOD $INCLMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$ROOTPATH/usr/lib/libmmr.a
+$MV libmmr.a $FILE
+$CHMOD $LIBMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$ROOTPATH/usr/include/vmehr1/mmr.h
+$MV mmr.h $FILE
+$CHMOD $INCLMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$ROOTPATH/usr/lib/vmehr1/src/gdemo.c
+$MV gdemo.c $FILE
+$CHMOD $SRCMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+FILE=$ROOTPATH/etc/sparam
+$MV sparam $FILE
+$CHMOD $BINMOD $FILE
+$CHGRP $BINGRP $FILE
+$CHOWN $BINOWN $FILE
+$ECHO Installed $FILE.
+
+
+$CHMOD 0755 $ROOTPATH/usr/include/vmehr1
+$CHGRP $BINGRP $ROOTPATH/usr/include/vmehr1
+$CHOWN $BINOWN $ROOTPATH/usr/include/vmehr1
+
+$CHMOD 0755 $ROOTPATH/usr/lib/vmehr1/src
+$CHGRP $BINGRP $ROOTPATH/usr/lib/vmehr1/src
+$CHOWN $BINOWN $ROOTPATH/usr/lib/vmehr1/src
+
+$CHMOD 0755 $ROOTPATH/usr/lib/vmehr1
+$CHGRP $BINGRP $ROOTPATH/usr/lib/vmehr1
+$CHOWN $BINOWN $ROOTPATH/usr/lib/vmehr1
+
+#
+# Remove the files used for installation.
+#
+$RM $OWNNAME

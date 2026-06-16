@@ -1,0 +1,271 @@
+#
+# Makefile to take care of compilation etc. for the D-WindowC window handler.
+#
+
+INCLUDE = ../../include
+I1 = $(INCLUDE)/dwinc
+I2 = ../../../wdi/include
+DNIX = $(INCLUDE)/dnix
+IG = ../../../grphcard/include/vmehr1
+IB = ../../../bmdump/include
+H = ../h
+WL = ../../../wdi/lib/obj.$(MACHINE)
+GL = ../../../grphcard/lib/obj.$(MACHINE2)
+
+LIB = obj.$(MACHINE)/libDWindowC.a
+
+OBJECTS = $(LIB)(main.o) \
+	  $(LIB)(requests.o) \
+	  $(LIB)(rqstsupport.o) \
+	  $(LIB)(vt100_1.o) \
+	  $(LIB)(vt100_2.o) \
+	  $(LIB)(tek4105.o) \
+	  $(LIB)(tek4105p.o) \
+	  $(LIB)(tek4105a1.o) \
+	  $(LIB)(tek4105a2.o) \
+	  $(LIB)(tek4105s.o) \
+	  $(LIB)(tek4105ansi.o) \
+	  $(LIB)(adm3a.o) \
+	  $(LIB)(termsupport.o) \
+	  $(LIB)(keyboard.o) \
+	  $(LIB)(usersupplied.o)
+
+TARGET = obj.$(MACHINE2)/DWindowC
+
+
+CC = $(CCOMP)
+DFLAGS =
+CFLAGS = $(ECFLAGS) $(DFLAGS) -I$(IM) -I$(I1) -I$(I2) -I$(IG) -I$(IB) -I$(DNIX) -O
+AR = $(ARCHIVE)
+ARFLAGS = r
+LD = $(CC)
+LDFLAGS = -n -u _u_sbrk
+LIBES = $(GL)/libgcard.a $(WL)/libwdi.a $(LIBMMR)
+RM = rm -f
+
+
+.DEFAULT:
+	@echo "\"$<\" is missing."
+
+
+#
+# Change built in rules.
+#
+
+.c.a:
+	$(CC) -c $(CFLAGS) $*.c
+	$(AR) $(ARFLAGS) $@ $%
+	$(RM) $%
+
+.PRECIOUS: $(LIB)
+
+
+#
+# Compile and link the window handler.
+#
+
+$(TARGET):	$(LIB) \
+		$(GL)/libgcard.a \
+		$(WL)/libwdi.a \
+		$(LIBMMR)
+	$(LD) $(LDFLAGS) $(LIB) $(LIBES) -o $@
+
+$(LIB):	$(OBJECTS)
+
+$(LIB)(main.o):	main.c \
+		$(DNIX)/flash.h \
+		$H/config.h \
+		$H/keyboard.h \
+		$H/terminal.h \
+		$(IM)/mmr.h \
+		$(I2)/wdi.h \
+		$(I2)/wdidraw.h \
+		$(I1)/adm3a.h \
+		$(IG)/grphcard.h \
+		$H/defs.h \
+		$H/version.h \
+		$H/termtypes.h \
+		$H/structs.h \
+		$H/globals.h \
+		$H/dnixmacros.h \
+		$H/undefs.h
+
+$(LIB)(requests.o):	requests.c \
+			$H/terminal.h \
+			$(IM)/mmr.h \
+			$(I2)/wdi.h \
+			$(I2)/wdidraw.h \
+			$(IG)/grphcard.h \
+			$(IB)/bmapdump.h \
+			$H/defs.h \
+			$H/termtypes.h \
+			$H/structs.h \
+			$H/globals.h \
+			$H/dnixmacros.h \
+			$H/undefs.h
+
+$(LIB)(rqstsupport.o):	rqstsupport.c \
+			$H/terminal.h \
+			$(IM)/mmr.h \
+			$(I2)/wdi.h \
+			$(I2)/wdidraw.h \
+			$(IG)/grphcard.h \
+			$(IB)/bmapdump.h \
+			$H/keyboard.h \
+			$H/defs.h \
+			$H/termtypes.h \
+			$H/structs.h \
+			$H/globals.h \
+			$H/dnixmacros.h
+
+$(LIB)(vt100_1.o):	vt100_1.c \
+			$H/terminal.h \
+			$(IM)/mmr.h \
+			$(I2)/wdi.h \
+			$(I2)/wdidraw.h \
+			$(IG)/grphcard.h \
+			$H/config.h \
+			$H/vg100defs.h \
+			$H/defs.h \
+			$H/termtypes.h \
+			$H/structs.h \
+			$H/globals.h
+
+$(LIB)(vt100_2.o):	vt100_2.c \
+			$H/terminal.h \
+			$(IM)/mmr.h \
+			$(I2)/wdi.h \
+			$(I2)/wdidraw.h \
+			$(IG)/grphcard.h \
+			$H/keyboard.h \
+			$H/vg100defs.h \
+			$H/defs.h \
+			$H/termtypes.h \
+			$H/structs.h \
+			$H/globals.h
+
+$(LIB)(tek4105.o):	tek4105.c \
+			$H/terminal.h \
+			$(IM)/mmr.h \
+			$(I2)/wdi.h \
+			$(I2)/wdidraw.h \
+			$(IG)/grphcard.h \
+			$H/tektronix.h \
+			$H/keyboard.h \
+			$H/defs.h \
+			$H/termtypes.h \
+			$H/structs.h \
+			$H/globals.h
+
+$(LIB)(tek4105p.o):	tek4105p.c \
+			$H/terminal.h \
+			$(IM)/mmr.h \
+			$(I2)/wdi.h \
+			$(I2)/wdidraw.h \
+			$H/tektronix.h \
+			$H/defs.h \
+			$H/termtypes.h \
+			$H/structs.h
+
+$(LIB)(tek4105a1.o):	tek4105a1.c \
+			$H/terminal.h \
+			$(IM)/mmr.h \
+			$(I2)/wdi.h \
+			$(I2)/wdidraw.h \
+			$(IG)/grphcard.h \
+			$H/tektronix.h \
+			$H/defs.h \
+			$H/termtypes.h \
+			$H/structs.h \
+			$H/globals.h
+
+$(LIB)(tek4105a2.o):	tek4105a2.c \
+			$H/terminal.h \
+			$(IM)/mmr.h \
+			$(I2)/wdi.h \
+			$(I2)/wdidraw.h \
+			$(IG)/grphcard.h \
+			$H/tektronix.h \
+			$H/defs.h \
+			$H/termtypes.h \
+			$H/structs.h \
+			$H/globals.h
+
+$(LIB)(tek4105s.o):	tek4105s.c \
+			$H/terminal.h \
+			$(IM)/mmr.h \
+			$(I2)/wdi.h \
+			$(I2)/wdidraw.h \
+			$(IG)/grphcard.h \
+			$H/tektronix.h \
+			$H/defs.h \
+			$H/termtypes.h \
+			$H/structs.h \
+			$H/globals.h
+
+$(LIB)(tek4105ansi.o):	tek4105ansi.c \
+			$H/terminal.h \
+			$(I2)/wdi.h \
+			$(I2)/wdidraw.h \
+			$(IG)/grphcard.h \
+			$H/tektronix.h \
+			$H/defs.h \
+			$H/termtypes.h \
+			$H/structs.h
+
+$(LIB)(adm3a.o):	adm3a.c \
+			$H/terminal.h \
+			$(I2)/wdi.h \
+			$(I2)/wdidraw.h \
+			$(IG)/grphcard.h \
+			$(I1)/adm3a.h \
+			$H/adm3adefs.h \
+			$H/keyboard.h \
+			$H/defs.h \
+			$H/termtypes.h \
+			$H/structs.h \
+			$H/globals.h
+
+$(LIB)(termsupport.o):	termsupport.c \
+			$(DNIX)/flash.h \
+			$H/terminal.h \
+			$(IM)/mmr.h \
+			$(I2)/wdi.h \
+			$(I2)/wdidraw.h \
+			$(IG)/grphcard.h \
+			$H/config.h \
+			$H/defs.h \
+			$H/termtypes.h \
+			$H/structs.h \
+			$H/globals.h
+
+$(LIB)(keyboard.o):	keyboard.c \
+			$H/terminal.h \
+			$(I2)/wdi.h \
+			$(I2)/wdidraw.h \
+			$(IG)/grphcard.h \
+			$H/keyboard.h \
+			$H/defs.h \
+			$H/termtypes.h \
+			$H/structs.h \
+			$H/globals.h
+
+$(LIB)(usersupplied.o):	usersupplied.c \
+			$H/terminal.h \
+			$(IM)/mmr.h \
+			$(I2)/wdi.h \
+			$(I2)/wdidraw.h \
+			$(IG)/grphcard.h \
+			$H/config.h \
+			$H/defs.h \
+			$H/termtypes.h \
+			$H/structs.h \
+			$H/globals.h
+
+
+#
+# Remove all object files.
+#
+
+cleanup:
+	$(RM) $(TARGET) $(LIB)

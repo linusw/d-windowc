@@ -1,0 +1,71 @@
+DEBUG=
+
+D=dist.$MACHINE2
+
+H=../../dwinc/hnd/c
+WMUX=../../dwinc/dc2/wmux
+WINIT=../../dwinc/dc2/init
+HC=../../dwinc/dc2/hardcopy
+G=../../grphcard/cmds
+FABC=../../dwinc/fonts/abc1600
+
+RMR="$DEBUG rm -r"
+MKDIR="$DEBUG mkdir"
+CP="$DEBUG copy -m"
+STRIP="$DEBUG strip"
+ECHO="$DEBUG echo"
+
+if test -d $D
+then
+	$RMR $D
+fi
+$MKDIR $D
+
+$ECHO "Enter monitor type (default cm2073a): \c"
+read MON
+if test -z "$MON"
+then
+	MON=cm2073a
+fi
+$ECHO $MON > $D/monitortype
+
+FILE=$D/DWindowDC
+$CP $H/obj.$MACHINE2/DWindowDC $FILE
+$STRIP $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/wmux
+$CP $WMUX/obj.$MACHINE/wmux $FILE
+$STRIP $FILE
+$ECHO Copied $FILE
+
+FILE=$D/init
+$CP $WINIT/obj.$MACHINE/init $FILE
+$STRIP $FILE
+$ECHO Copied $FILE
+
+FILE=$D/inittabdc2
+$CP $WINIT/obj.$MACHINE/inittabdc2 $FILE
+$ECHO Copied $FILE
+
+FILE=$D/b3150
+$CP $HC/obj.$MACHINE/b3150 $FILE
+$STRIP $FILE
+$ECHO Copied $FILE
+
+FILE=$D/sparam
+$CP $G/obj.$MACHINE/sparam $FILE
+$STRIP $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0000
+$CP $FABC/swe9x14bold $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/install.dc2
+$CP ./install.dc2 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/workstation
+$CP ./workstation $FILE
+$ECHO Copied $FILE

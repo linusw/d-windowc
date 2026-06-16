@@ -1,0 +1,590 @@
+DEBUG=
+
+D=dist.$MACHINE2
+
+H=../../dwinc/hnd/c
+L=../../loghnd
+U=../../dwinc/utilities
+C=../../dwinc/cmds
+S=../../dwinc/wsh
+G=../../grphcard/cmds
+FABC=../../dwinc/fonts/abc1600
+FX=../../dwinc/fonts/x10r4
+FNEW=../../dwinc/fonts/new
+DEMO=../../dwinc/demo
+I=../../dwinc/include/dwinc
+LIB=../../dwinc/lib/lib
+PROFDIR=../etc
+GRLIB=../../grphcard/lib
+GRINCL=../../grphcard/include/vmehr1
+TVDILIB=../../tvdi/lib
+TVDIINCL=../../tvdi/include/vmehr1
+TVDIDEMO=../../tvdi/demo
+MMRLIB=../../mmr/lib
+MMRINCL=../../mmr/include/vmehr1
+
+RMR="$DEBUG rm -r"
+MKDIR="$DEBUG mkdir"
+CP="$DEBUG copy -m"
+STRIP="$DEBUG strip"
+ECHO="$DEBUG echo"
+
+if test -d $D
+then
+	$RMR $D
+fi
+$MKDIR $D
+
+$ECHO "Enter monitor type (default cm2073a): \c"
+read MON
+if test -z "$MON"
+then
+	MON=cm2073a
+fi
+$ECHO $MON > $D/monitortype
+
+FILE=$D/DWindowC
+$CP $H/obj.$MACHINE2/DWindowC $FILE
+$STRIP $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/loghnd
+$CP $L/obj.$MACHINE/loghnd $FILE
+$STRIP $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/wsh
+$CP $S/wsh/obj.$MACHINE/wsh $FILE
+$STRIP $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/wshpp
+$CP $S/wshpp/obj.$MACHINE/wshpp $FILE
+$STRIP $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/tactivate
+$CP $C/obj.$MACHINE/tactivate $FILE
+$STRIP $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/wactivate
+$CP $C/obj.$MACHINE/wactivate $FILE
+$STRIP $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/wopen
+$CP $C/obj.$MACHINE/wopen $FILE
+$STRIP $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/walter
+$CP $C/obj.$MACHINE/walter $FILE
+$STRIP $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/whead
+$CP $C/obj.$MACHINE/whead $FILE
+$STRIP $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/wicon
+$CP $C/obj.$MACHINE/wicon $FILE
+$STRIP $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/wtop
+$CP $C/obj.$MACHINE/wtop $FILE
+$STRIP $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/rmicon
+$CP $C/obj.$MACHINE/rmicon $FILE
+$STRIP $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/wcolmap
+$CP $C/obj.$MACHINE/wcolmap $FILE
+$STRIP $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/wfontmap
+$CP $C/obj.$MACHINE/wfontmap $FILE
+$STRIP $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/wstat
+$CP $C/obj.$MACHINE/wstat $FILE
+$STRIP $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/wlog
+$CP $C/obj.$MACHINE/wlog $FILE
+$STRIP $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/wfnkey
+$CP $C/obj.$MACHINE/wfnkey $FILE
+$STRIP $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/wszrel
+$CP $C/obj.$MACHINE/wszrel $FILE
+$STRIP $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/sparam
+$CP $G/obj.$MACHINE/sparam $FILE
+$STRIP $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0000
+$CP $FABC/usa9x14bold $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0001
+$CP $FABC/usa6x10 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0002
+$CP $FABC/swe6x10 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0003
+$CP $FABC/usa6x12 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0004
+$CP $FABC/swe6x12 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0005
+$CP $FABC/usa9x14bold $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0006
+$CP $FABC/swe9x14bold $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0007
+$CP $FABC/usa9x16bold $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0008
+$CP $FABC/swe9x16bold $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0009
+$CP $FABC/usa11x21bold $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0010
+$CP $FABC/swe11x21bold $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0011
+$CP $FABC/usa12x26bold $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0012
+$CP $FABC/swe12x26bold $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0013
+$CP $FNEW/usa.03x07 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0014
+$CP $FNEW/usa.04x07 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0015
+$CP $FNEW/usa.05x09 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0016
+$CP $FNEW/usa.06x11 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0017
+$CP $FNEW/usa.07x13 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0018
+$CP $FNEW/usa.08x14 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0019
+$CP $FNEW/usa.09x16 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0020
+$CP $FNEW/usa.10x18 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0021
+$CP $FNEW/usa.12x21 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0022
+$CP $FNEW/usa.14x26 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0023
+$CP $FNEW/usa.16x28 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0024
+$CP $FNEW/usa.18x32 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0025
+$CP $FNEW/usa.20x36 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0026
+$CP $FNEW/usa.24x43 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0027
+$CP $FNEW/usa.28x50 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0028
+$CP $FNEW/elite.usa $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0029
+$CP $FNEW/elite $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0030
+$CP $FNEW/highspeed.usa $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0031
+$CP $FNEW/highspeed $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0032
+$CP $FNEW/toshiba.usa $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0033
+$CP $FNEW/toshiba $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0034
+$CP $FNEW/greek2 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0200
+$CP $FX/6x10 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0201
+$CP $FX/6x13 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0202
+$CP $FX/8x13 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0203
+$CP $FX/9x15 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0204
+$CP $FX/accord $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0205
+$CP $FX/accordb $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0206
+$CP $FX/cmi5 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0207
+$CP $FX/cmr7 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0208
+$CP $FX/cmsy7 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0209
+$CP $FX/cor $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0210
+$CP $FX/ctl25 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0211
+$CP $FX/cyr30 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0212
+$CP $FX/delgat $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0213
+$CP $FX/dotx1 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0214
+$CP $FX/doty4 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0215
+$CP $FX/doty5 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0216
+$CP $FX/germ35 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0217
+$CP $FX/helv10 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0218
+$CP $FX/helv10b $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0219
+$CP $FX/helv12 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0220
+$CP $FX/helv12b $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0221
+$CP $FX/helv12i $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0222
+$CP $FX/ice34 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0223
+$CP $FX/kata30 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0224
+$CP $FX/kilter $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0225
+$CP $FX/kilter10 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0226
+$CP $FX/kilter28 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0227
+$CP $FX/kilter28b $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0228
+$CP $FX/kilterb $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0229
+$CP $FX/kiltercrn $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0230
+$CP $FX/kilterd $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0231
+$CP $FX/kilterdb $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0232
+$CP $FX/micr25 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0233
+$CP $FX/nil2 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0234
+$CP $FX/nonb44 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0235
+$CP $FX/noni44 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0236
+$CP $FX/oldeng $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0237
+$CP $FX/rune32 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0238
+$CP $FX/sbdi40 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0239
+$CP $FX/sbdr40 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0240
+$CP $FX/timrom10 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0241
+$CP $FX/timrom10b $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0242
+$CP $FX/timrom10i $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0243
+$CP $FX/timrom12 $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0244
+$CP $FX/timrom12b $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0245
+$CP $FX/timrom12i $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0246
+$CP $FX/vstadoc $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0247
+$CP $FX/vtbold $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0248
+$CP $FX/vtdwidth $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/f0249
+$CP $FX/vtsingle $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/profile
+$CP $PROFDIR/profile $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/simple.wsh
+$CP $S/wsh_menu/simple.wsh $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/diab.wsh
+$CP $S/wsh_menu/diab.wsh $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/dwinc.h
+$CP $I/dwinc.h $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/adm3a.h
+$CP $I/adm3a.h $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/vg100io.h
+$CP $I/vg100io.h $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/libdwinc.a
+$CP $LIB/obj.$MACHINE/libdwinc.a $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/llib-ldwinc
+$CP $LIB/llib-ldwinc.c $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/llib-ldwinc.ln
+$CP $LIB/llib-ldwinc.ln $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/lines
+$CP $DEMO/lines/obj.$MACHINE/lines $FILE
+$STRIP $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/hilbert
+$CP $DEMO/hilbert/obj.$MACHINE/hilbert $FILE
+$STRIP $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/panda
+$CP $DEMO/panda/obj.$MACHINE/panda $FILE
+$STRIP $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/diab
+$CP $DEMO/diab/obj.$MACHINE/diab $FILE
+$STRIP $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/panel
+$CP $DEMO/panel/obj.$MACHINE/panel $FILE
+$STRIP $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/sierpinski
+$CP $DEMO/sierpinski/obj.$MACHINE/sierpinski $FILE
+$STRIP $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/libgcard.a
+$CP $GRLIB/obj.$MACHINE2/libgcard.a $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/grphcard.h
+$CP $GRINCL/grphcard.h $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/libtvdi.a
+$CP $TVDILIB/obj.$MACHINE/libtvdi.a $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/tvdi.h
+$CP $TVDIINCL/tvdi.h $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/tvdidraw.h
+$CP $TVDIINCL/tvdidraw.h $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/gdemo.c
+$CP $TVDIDEMO/gdemo.c $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/libmmr.a
+$CP $MMRLIB/obj.$MACHINE/libmmr.a $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/mmr.h
+$CP $MMRINCL/mmr.h $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/fud
+$CP ../fud/obj.$MACHINE/fud $FILE
+$STRIP $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/workstation
+$CP ./workstation $FILE
+$ECHO Copied $FILE
+
+FILE=$D/install.dwinc
+$CP ./install.dwinc $FILE
+$ECHO Copied $FILE.

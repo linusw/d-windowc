@@ -1,0 +1,11 @@
+#
+#  First Workstation
+#
+nice -8 /usr/lib/DWindowC/hnd/DWindowDC -F -b9600 -k46 -d40 /dev/dwh0 /dev/tty03 /dev/mouse0
+nice -16 /usr/lib/DWindowC/bin/wmux /dev/tty02 /dev/dwh0 /dev/tty04
+#
+#  Second Workstation
+#
+nice -8 /usr/lib/DWindowC/hnd/DWindowDC -F -b9600 -k46 -d40 /dev/dwh1 /dev/tty00 /dev/mouse1
+nice -16 /usr/lib/DWindowC/bin/wmux /dev/tty01 /dev/dwh1 /dev/tty04
+

@@ -1,0 +1,258 @@
+	Name
+		wopen - Opens a window with the status of a terminal.
+
+	Syntax
+		wopen [-ABCFKLMOSTW] [-x <n>[ <n>]] [-y <n>[ <n>]]
+		      [-w <n>[ <n>]] [-h <n>[ <n>]] [-b <border>] [-f <n>]
+		      [-c <n> <n>[ <n> <n>[ <n>]]] [-t <term>] [-i chmsv]
+		      [-s <sig><n>] [<command>]
+
+	Description
+		This command opens a window and executes the specified command.
+		The standard input, output, and error output for the command
+		refers to the window. The window is set up as controlling
+		terminal and the command will be the father of a new process
+		group. This means that the window will behave approximately as
+		an external terminal.
+		Capital letter options are used to toggle a number of flags,
+		i.e. specifying an option twice is equivalent to not specifying
+		the option at all. The capital letter options are (the default
+		value is shown inside paranthesis):
+
+		  A - The whole virtual screen must be visible, i.e. the window
+		      must be of the same size as the virtual screen. (Reset)
+
+		  B - Save the bitmap contents of the virtual screen, i.e. the
+		      window handler internally holds a bitmap copy of the
+		      contents of the virtual screen and automatically updates
+		      the contents of the window when, for example, an obscured
+		      part becomes visible. The 'T' flag is cleared. (Reset)
+
+		  C - The alpha cursor is enabled (visible). (Set)
+
+		  F - The size of the virtual screen, the size of the window,
+		      and the origin of the window are supposed to be given in
+		      units of character boxes instead of pixels. In this case
+		      the origin of the window shall be specified relative the
+		      upper left corner of the virtual screen. (Set)
+
+		  K - Input from the keyboard is ignored by the window. However
+		      icons still work. (Reset)
+
+		  L - The window will be locked on the top level. (Reset)
+
+		  M - The window must not be moved or changed size. (Reset)
+
+		  O - The window must not be overlapped by another window.
+		      (Reset)
+
+		  S - Special window. A special window will be added on the
+		      lowest level (i.e. below all other windows). Special
+		      windows are always on lower levels than non-special
+		      windows and their levels does not change when the level
+		      of other windows are changed.
+
+		  T - Save the text contents of the virtual screen, i.e. the
+		      window handler internally holds a copy of the character
+		      contents of the virtual screen and automatically
+		      rewrites the necessary characters when, for example, an
+		      obscured part becomes visible.
+		      This flag must be set if it shall be possible to copy
+		      text from this window to another window using the mouse.
+		      This flag is ignored by Tektronix 4105 emulating windows.
+		      Some of the escape sequences for a VG100 emulating
+		      window does not work if this flag is set. See the
+		      documentation for the VG100 emulator.
+		      The 'B' flag is cleared. (Set)
+
+		  W - Normally the wopen command terminates when <command> has
+		      been executed. When this flag is set, wopen waits until
+		      <command> terminates. (Reset)
+
+		The remaining options are:
+
+		  x - The first parameter is the x coordinate of the lower
+		      left corner of the virtual screen relative to the lower
+		      left corner of the screen. The coordinate is expressed in
+		      units of pixels. If the lower left corner is to the left
+		      of the left side of the screen, this value is negative.
+		      The second parameter is the x coordinate of the window
+		      relative the virtual screen. If the 'F' flag is set this
+		      coordinate indicates the position of the upper left
+		      corner of the window (excluding the border) relative the
+		      upper left corner of the virtual screen in units of
+		      characters. If the 'F' flag is reset this coordinate
+		      indicates the position of the lower left corner of the
+		      window (excluding the border) relative the lower left
+		      corner of the virtual screen in units of pixels.
+		      If just the first parameter is specified, the second
+		      parameter is set to 0. The default values are 50 and 0,
+		      respectively.
+
+		  y - The first parameter is the y coordinate of the lower
+		      left corner of the virtual screen relative to the lower
+		      left corner of the screen. The coordinate is expressed in
+		      units of pixels. If the lower left corner is below the
+		      lower side of the screen, this value is negative.
+		      The second parameter is the y coordinate of the window
+		      relative the virtual screen. If the 'F' flag is set this
+		      coordinate indicates the position of the upper left
+		      corner of the window (excluding the border) relative the
+		      upper left corner of the virtual screen in units of
+		      characters. If the 'F' flag is reset this coordinate
+		      indicates the position of the lower left corner of the
+		      window (excluding the border) relative the lower left
+		      corner of the virtual screen in units of pixels.
+		      If just the first parameter is specified, the second
+		      parameter is set to 0. The default values are 50 and 0,
+		      respectively.
+
+		  w - The first parameter is the width of the virtual screen
+		      and the second parameter is the width of the window.
+		      If the 'F' flag is set the width shall be specified in
+		      units of characters, otherwise pixels.
+		      If the second parameter is not specified it is set equal
+		      to the first parameter. The default values are 80 for
+		      both parameters.
+
+		  h - The first parameter is the height of the virtual screen
+		      and the second parameter is the height of the window.
+		      If the 'F' flag is set the height shall be specified in
+		      units of characters, otherwise pixels.
+		      If the second parameter is not specified it is set equal
+		      to the first parameter. The default values are 24 for
+		      both parameters.
+
+		  b - The type of window border. <border> can be one of the
+		      following:
+
+		        no   - No border.
+
+		        sl   - Single line border.
+
+			dl   - Double lines border.
+
+			dsss - The left side is a double lines border and the
+			       rest of the sides are single line borders.
+
+			sdss - The right side is a double lines border and the
+			       rest of the sides are single line borders.
+
+			ssds - The upper side is a double lines border and the
+			       rest of the sides are single line borders.
+
+			sssd - The lower side is a double lines border and the
+			       rest of the sides are single line borders.
+
+			ddss - The left and right sides are double lines
+			       borders and the upper and lower sides are
+			       single line borders.
+
+			dsds - The left and upper sides are double lines
+			       borders and the right and lower sides are
+			       single line borders.
+
+			dssd - The left and lower sides are double lines
+			       borders and the right and upper sides are
+			       single line borders.
+
+			sdds - The right and upper sides are double lines
+			       borders and the left and lower sides are
+			       single line borders.
+
+			sdsd - The right and lower sides are double lines
+			       borders and the left and upper sides are
+			       single line borders.
+
+			ssdd - The upper and lower sides are double lines
+			       borders and the left and right sides are
+			       single line borders.
+
+			ddds - The lower side is a single line border and
+			       the rest are double lines borders.
+
+			ddsd - The upper side is a single line border and
+			       the rest are double lines borders.
+
+			dsdd - The right side is a single line border and
+			       the rest are double lines borders.
+
+			sddd - The left side is a single line border and
+			       the rest are double lines borders.
+
+		      The default value is double lines border (dl).
+
+		  f - The (initial) font generator. Valid values are 0 - 9999.
+		      The default is font generator 0.
+
+		  c - The window and border colours.
+		      The first two parameters are the border background and
+		      foreground colours, respectively. The third and fourth
+		      parameters are the window background and foreground
+		      colours, respectively. The fifth parameter is a mask to
+		      be used when constructing the alpha cursor.
+		      If the third and fourth parameters are not specified,
+		      they are set equal to the first and second parameter,
+		      respectively, and if the fifth parameter is not
+		      specified, the alpha cursor is constructed by exchanging
+		      the foreground and background window colours.
+		      The default values are 1, 0, 1, and 0, respectively.
+
+		  t - The terminal type which the window shall emulate. The
+		      following alternatives exists:
+
+			vg100 - VG100/VT100 emulation.
+			vt100 - VG100/VT100 emulation.
+			vg200 - VG200/VT200 emulation.
+			vt200 - VG200/VT200 emulation.
+			t4105 - Tektronix 4105 emulation.
+			t4010 - Tektronix 4010 emulation.
+			adm   - Lear Siegler ADM-3A emulation.
+			adm3a - Lear Siegler ADM-3A emulation.
+
+		      The default is VG100/VT100 emulation.
+
+		  i - This option is used to control which border icon boxes
+		      that shall be present. Sub-options are used to toggle if
+		      an icon box shall be present or not, i.e. specifying a
+		      sub-option twice is equivalent to not specifying the
+		      sub-option at all. The sub-options are (the default
+		      value is shown inside paranthesis):
+
+			h - Horizontal scroll boxes and indicator. (Set)
+			v - Vertical scroll boxes and indicator. (Set)
+			c - Close box. (Reset)
+			s - Size box. (Set)
+			m - Move box. (Set)
+
+		  s - This option is used to specify which signals that the
+		      window handler shall send to the "windows" process group
+		      when some special things occurs. All the signals are by
+		      default set to 0, i.e. no signals are sent. <sig> can
+		      be one of the follwing:
+
+			c - The signal to be sent when the close box is
+			    activated by pointing to it and pressing the left
+			    mouse button.
+
+			a - The signal to be sent when the window has changed
+			    in such a way that the whole or some part of it
+			    has to be redrawn.
+
+			t - The signal to be sent when the window moves to the
+			    top level (level 0).
+
+			n - The signal to be sent when the window leaves the
+			    top level.
+
+		Everything after the last option is taken as the command to be
+		executed. If no <command> is specified, a Shell (sh) is
+		executed.
+
+	See Also
+		The documentation for the D-WindowC window handler.
+
+	Notes
+		This command uses the standard input to find out which file
+		the window handler is mounted on. This means that this command
+		must be executed from a window.

@@ -1,0 +1,56 @@
+/* Exempel: En tank */
+
+picture
+root(level)
+begin
+	tank(level), 0.23, 0.05, 0.54, 0.9;
+end
+
+local picture
+tank(level)
+begin
+	local	col;
+
+	if (level >= 1.0) begin
+		col := 5 / 256 + 0.0005;
+	end
+	else begin
+		col := 3 / 256 + 0.0005;
+	end
+	lside(0, 0, 0, 0.8);
+	rside(1, 0, 1, 0.8);
+	dside(0, 0, 1, 0);
+	lbox(0, 0, 1, 0.8 * level, col);
+end
+
+local line
+lside(x1, y1, x2, y2)
+begin
+	x1:-, y1;
+	x2:-, y2;
+	1 / 256 + 0.0005;
+end
+
+local line
+rside(x1, y1, x2, y2)
+begin
+	x1:+, y1;
+	x2:+, y2;
+	1 / 256 + 0.0005;
+end
+
+local line
+dside(x1, y1, x2, y2)
+begin
+	x1:-, y1:-;
+	x2:+, y2:-;
+	1 / 256 + 0.0005;
+end
+
+local fillbox
+lbox(x1, y1, x2, y2, col)
+begin
+	x1, y1;
+	x2, y2;
+	col;
+end

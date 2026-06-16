@@ -1,0 +1,20 @@
+	Name
+		tactivate - Activates the terminal state of the window handler.
+
+	Syntax
+		tactivate [<command>]
+
+	Description
+		This command activates the terminal state of the window handler
+		(from the sleep state). The command <command> is then executed
+		with the terminal as standard input, output, and error output.
+		If no <command> is specified, a Shell (sh) is executed.
+		The window handler goes back to the sleep state when the
+		<command> terminates.
+
+	See Also
+		The documentation for the D-WindowC window handler.
+
+	Notes
+		This command uses the WINMNT environment variable in order to
+		find the name of the window handler mount file.

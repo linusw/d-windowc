@@ -1,0 +1,22 @@
+DIST=newdist
+SRC=sca/progs
+MNT=mnt
+/etc/format -r15 /dev/mf0
+/etc/mkfs /dev/mf0
+dd if=sector0 of=/dev/mf0
+/etc/mount /dev/mf0 $MNT
+ln $SRC/DWindowDC $DIST/usr/lib/DWindowC/hnd
+ln $SRC/wmux $DIST/usr/lib/DWindowC/bin
+ln $SRC/dnix $DIST/dnix
+cd $MNT
+(cd ../$DIST; tar cfsS - .) | tar xvfsS -
+cd ..
+copy -v sca/param/param $MNT/dev/dwh0
+copy -v sca/param/param $MNT/dev/dwh1
+copy -v sca/fonts/f00* $MNT/usr/lib/DWindowC/fonts/b
+chgrp bin $MNT/usr/lib/DWindowC/fonts/b/*
+chown bin $MNT/usr/lib/DWindowC/fonts/b/*
+mkdir $MNT/usr/lib/DWindowC/symbols
+copy -v sca/symbols/sg? $MNT/usr/lib/DWindowC/symbols
+/etc/umount /dev/mf0
+

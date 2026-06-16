@@ -1,0 +1,104 @@
+	Name
+		wicon - Sets up an icon in a window.
+
+	Syntax
+		wicon [-efilpqrsz] [-Q] [-x <n>] [-y <n>] [-w <n>] [-h <n>]
+		      [-m <n>] [<sequence>]
+
+	Description
+		This command is used to set up an icon in a window.
+		Some options are used to toggle a number of flags, i.e.
+		specifying an option twice is equivalent to not specifying
+		the option at all. They are (the default values are shown
+		inside paranthesis):
+
+		  e - The character sequence is put on the keyboard buffer
+		      when the mouse pointer enters the icon area. The area
+		      does not has to be visible for this to happen.
+		      The 'p' and 'r' flags are ignored if this flag is set.
+		      (Reset)
+
+		  f - The origin and the size of the icon are supposed to be
+		      given in units of characters instead of pixels. In this
+		      case the origin of the icon shall be specified relative
+		      the upper left corner of the virtual screen. (Reset)
+
+		  i - Invert the icon when the mouse pointer points to it.
+		      This is done by exchanging the foreground and background
+		      colours of the window. (Reset)
+
+		  l - The character sequence is put on the keyboard buffer
+		      when the mouse pointer leaves the icon area. The area
+		      does not has to be visible for this to happen.
+		      The 'p' and 'r' flags are ignored if this flag is set.
+		      (Reset)
+
+		  p - The character sequence is put on the keyboard buffer
+		      when the left mouse button is pressed (and the mouse
+		      pointer points into the icon area). (Set)
+
+		  q - The character sequence is put on the keyboard buffer
+		      only if there is a pending read request to the window.
+
+		  r - The character sequence is put on the keyboard buffer
+		      when the left mouse button is released (and the mouse
+		      pointer points into the icon area). (Reset)
+
+		  s - If any of the 'e' or 'l' flags are set, it is checked if
+		      the mouse pointer already is inside or outside the icon
+		      area when it is set up, and if so the character sequence
+		      is immediately put on the keyboard buffer. (Reset)
+
+		  z - The icon is active only if the corresponding window is
+		      on the top level. (Reset)
+
+		Normally the wicon command displays the icon identification
+		number returned by the window handler. The 'Q' option is used
+		to suppress this. The icon identification number can, for
+		example, be used to remove a single icon (see the rmicon
+		command).
+		The remaining options are:
+
+		  x - If the 'f' flag is set this option specifies the x
+		      coordinate of the upper left corner of the icon relative
+		      the upper left corner of the window in units of
+		      characters. Otherwise it specifies the x coordinate of
+		      the lower left corner of the icon relative the lower
+		      left corner of the virtual screen in units of pixels.
+		      The default value is 0.
+
+		  y - If the 'f' flag is set this option specifies the y
+		      coordinate of the upper left corner of the icon relative
+		      the upper left corner of the window in units of
+		      characters. Otherwise it specifies the y coordinate of
+		      the lower left corner of the icon relative the lower
+		      left corner of the virtual screen in units of pixels.
+		      The default value is 0.
+
+		  w - This option specifies the width of the icon, depending
+		      on the state of the 'f' flag, in units of pixels or
+		      characters. The default value is 10.
+
+		  h - This option specifies the height of the icon, depending
+		      on the state of the 'f' flag, in units of pixels or
+		      characters. The default value is 10.
+
+		  m - This option specifies a mask which tells the window
+		      handler how to invert the icon. This value is significant
+		      only if the 'i' flag is reset. If the icon shall not be
+		      inverted, the 'i' flag shall be reset and this option
+		      set to 0. The default value is 0.
+
+		<sequence> is the character sequence to be put on the keyboard
+		buffer for the window when the icon is activated. A <sequence>
+		starting with a '-' character can be specified by repeating
+		the first '-' character once.
+
+	See Also
+		The documentation for the D-WindowC window handler.
+		The documentation for the rmicon command.
+
+	Notes
+		This command sets up the icon using the standard input, i.e.
+		the standard input must refer to the window which shall contain
+		the icon.

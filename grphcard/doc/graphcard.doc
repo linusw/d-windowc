@@ -1,0 +1,248 @@
+	GRAPHIC CARD SUPPORT LIBRARY
+	============================
+
+	1986-10-13
+	Peter Andersson
+	Dataindustrier DIAB AB
+
+
+
+	1.	Introduction
+		============
+
+	The Graphic Card Support Library contains functions to initialize the
+	VME-HR1 graphic card and perform functions which are not handled by
+	graphic processor (ACRTC) of the card.
+
+
+	2.	Function Descriptions
+		=====================
+
+	The structure declarations below can be found in the
+	<vmehr1/grphcard.h> header file.
+
+
+	2.1	Reading Screen Parameters
+		=========================
+
+	The data needed to initialize the graphic card (including the ACRTC)
+	depends on the monitor used. This function reads a file containing
+	these parameters. The parameter file can be created by the 'sparam'
+	program. See the documentation for this command for a description of
+	the format of the parameter file.
+	The function is:
+
+		int
+		gc_rdpar(fd, edp)
+		int		fd;
+		struct	extdata	*edp;
+
+	'fd' is the file descriptor for the parameter file (it must be opened
+	for reading before calling this function) and the 'extdata' structure
+	looks like:
+
+		struct extdata {
+			unsigned short	ed_hsr;
+			unsigned short	ed_hdr;
+			unsigned short	ed_vsr;
+			unsigned short	ed_vdr;
+			unsigned short	ed_rsm;
+			unsigned short	ed_xorg;
+			unsigned short	ed_yorg;
+			unsigned short	ed_xsiz;
+			unsigned short	ed_ysiz;
+		};
+
+	The meaning of the structure members are:
+
+	  ed_hsr	The value of the HSR register of the ACRTC (see the
+			Hitachi HD63484 ACRTC Advanced CRT Controller User's
+			Manual).
+	  ed_hdr	The value of the HDR register of the ACRTC.
+	  ed_vsr	The value of the VSR register of the ACRTC.
+	  ed_vdr	The value of the VDR register of the ACRTC.
+	  ed_rsm	The raster scan mode of the ACRTC.
+	  ed_xorg	The initial x pixel coordinate for the upper left
+			corner visible on the screen relative the upper left
+			corner of the frame buffer (video memory).
+	  ed_yorg	The initial y pixel coordinate for the upper left
+			corner visible on the screen relative the upper left
+			corner of the frame buffer (video memory).
+	  ed_xsiz	The width in units of pixels of the visible area of
+			the frame buffer.
+	  ed_ysiz	The height in units of pixels of the visible area of
+			the frame buffer.
+
+	This function returns a non-zero value if the format of the parameter
+	file was illegal, otherwise a value of zero is returned.
+
+
+	2.2	Obtaining I/O Port Addresses
+		============================
+
+	To obtain the addresses to the ACRTC I/O ports, use the function:
+
+		int
+		gc_addr(gcno, ap)
+		int		gcno;
+		struct	acrtcp	*ap;
+
+	'gcno' is the graphic card number (greater than or equal to zero) and
+	'ap' is a pointer to a structure receiving the addresses to the I/O
+	ports:
+
+		struct	acrtcp {
+			unsigned short	*ap_aregp;
+			unsigned short	*ap_sregp;
+			unsigned short	*ap_cwregp;
+			unsigned short	*ap_crregp;
+			unsigned short	*ap_drdp;
+			unsigned short	*ap_dstatp;
+		};
+
+	The meaning of the structure members are:
+
+	  ap_aregp	The address to the address register of the ACRTC.
+	  ap_sregp	The address to the status register of the ACRTC.
+	  ap_cwregp	The address used when writing to the command register
+			(e.g. the write FIFO) of the ACRTC.
+	  ap_crregp	The address used when reading the command register
+			(e.g. the read FIFO) of the ACRTC.
+	  ap_drdp	The address to the port used when reading the frame
+			buffer using "DMA read".
+	  ap_dstatp	The address to the "DMA read" status flags.
+
+	This function returns a non-zero value if it fails to access the I/O
+	ports (this happens if the effective user id. of the process is not 0,
+	i.e. super user), otherwise it returns a zero value.
+	Note that this function must be called before calling any of the
+	functions described below.
+
+
+	2.3	Initializing the Graphic Card
+		=============================
+
+	The graphic card is initialized by calling the function:
+
+		int
+		gc_init(edp, paldp)
+		struct	 extdata *edp;
+		unsigned char	 *paldp;
+
+	'edp' is a pointer to a structure containing screen parameters,
+	preferably obtained from the gc_rdpar() function. The 'extdata'
+	structure was described in section 2.1.
+	'paldp' points to an array containing the initial setting of the
+	palette. This array consists of 3*256 elements containing the RGB
+	intensities for all the colour indices. The first three elements
+	contains the red, green, and blue intensities, in the specified order,
+	for colour index 0. The next three elements contains the intensities
+	for colour index 1, and so forth. The intensities can be in the range
+	0 - 255.
+	This function returns the number of colours which can be displayed
+	simultaneously on the screen, i.e. 16 or 256.
+	The following things are performed by this function:
+
+	  - The ACRTC is initialized. The graphic origin is set to the pixel
+	    coordinate 0,767 relative the upper left corner of the frame
+	    buffer.
+	  - The palette is set up using the supplied table. Only the 3*16
+	    first elements are used if only 16 colours are supported.
+	  - The green LED on the card is turned on.
+
+	Note that the gc_addr() function must has been called before calling
+	this function.
+
+
+	2.4	Change Palette Table
+		====================
+
+	To change the palette table, use the function:
+
+		gc_tpal(paldp)
+		unsigned char	*paldp;
+
+	'paldp' is a pointer to the new palette table which shall be of the
+	same format as the table used when calling gc_init().
+	Only the first 3*16 elements of the table are used if only 16 colours
+	are supported.
+	Note that the gc_init() function must has been called before calling
+	this function.
+
+
+	2.5	Modify Palette Table
+		====================
+
+	To modify the intensities for one colour index of the palette, use the
+	function:
+
+		gc_1pal(colno, red, grn, blu)
+		int	colno;
+		int	red;
+		int	grn;
+		int	blu;
+
+	'colno' is the colour index to modify the intensities for and it can
+	be in the range 0 - 255. 'red', 'grn', and 'blu' are the red, green,
+	and blue intensities, respectively, and they can be in the range
+	0 - 255.
+	No action is performed by this function if 'colno' is greater than
+	15 and only 16 colours are supported.
+	Note that the gc_init() function must has been called before calling
+	this function.
+
+
+	2.6	Panning
+		=======
+
+	To pan the screen, i.e. change the area visible on the screen, use
+	the function:
+
+		gc_pan1(x, y, edp)
+		int		x;
+		int		y;
+		struct	extdata	*edp;
+
+	This function pans the screen so the point x,y becomes the upper left
+	corner visible on the screen. 'x' and 'y' are pixel coordinates
+	relative the upper left corner of the frame buffer. The 'extdata'
+	structure was described in section 2.1.
+	This function adjusts the value of 'x' (by truncation) so it becomes
+	the first pixel in a word. No other checks are made.
+	The 'ed_xorg' and 'ed_yorg' members of the 'extdata' structure are
+	updated by this function.
+	Note that the gc_init() function must has been called before calling
+	this function.
+
+
+	2.7	Pan if not Visible
+		==================
+
+	To pan the screen if a specified point is not visible on the screen,
+	use the function:
+
+		gc_pan2(x, y, edp)
+		int		x;
+		int		y;
+		struct	extdata	*edp;
+
+	This function checks if the point x,y is visible on the screen and if
+	not pans the screen the shortest possible way so the point becomes
+	visible. Otherwise no action is performed. 'x' and 'y' are pixel
+	coordinates relative the upper left corner of the frame buffer.
+	The 'extdata' structure was described in section 2.1. This function
+	uses the 'ed_xorg', 'ed_yorg', 'ed_xsiz', and 'ed_ysiz' members of
+	this structure to determine if panning is necessary and if so also
+	updates 'ed_xorg' and 'ed_yorg'.
+	Note that the gc_init() function must has been called before calling
+	this function.
+
+
+	2.8	Clear LED's
+		===========
+
+	The function:
+
+		gc_cleds()
+
+	clears the LED's on the graphic card.

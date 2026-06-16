@@ -1,0 +1,33 @@
+	Name
+		wstat - Displays the status for a window.
+
+	Syntax
+		wstat
+
+	Description
+		This command displays the status for a window. The following
+		things are displayed:
+
+		  - The position and size of the virtual screen.
+		  - The position and size of the window.
+		  - The border colours.
+		  - The window colours.
+		  - The window invert mask.
+		  - The border type.
+		  - The font generator number.
+		  - The set border boxes flags.
+		  - The set window flags.
+		  - The terminal type.
+		  - The terminal flags.
+		  - The close box signal.
+		  - The window change signal.
+		  - The move to top level signal.
+		  - The move from top level signal.
+
+	See Also
+		The documentation for the D-WindowC window handler.
+
+	Notes
+		This command obtains the status using the standard input, i.e.
+		the standard input must refer to the window whose status is
+		desired.

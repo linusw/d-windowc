@@ -1,0 +1,2 @@
+nice -8 /usr/lib/DWindowC/hnd/DWindowDC -F -b9600 -k46 /dev/dwh0 /dev/tty03 /dev/mouse0
+nice -16 /usr/lib/DWindowC/bin/wmux /dev/tty02 /dev/dwh0 /dev/tty04

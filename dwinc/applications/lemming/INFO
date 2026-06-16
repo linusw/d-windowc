@@ -1,0 +1,22 @@
+LEMMING is a complete interactive graphics editor which resembles PIC in
+providing lines, boxes, circles, and text in various sizes and
+emphases (bold, centered, dotted, etc). The implemtation has been proven
+on the DEC GPX systems, SUN, and Ikonas Framebuffer. The code is completely
+self-contained, and provides an extensive set of internal fonts.
+
+Lemming makes no assumptions about the system hardware except that there
+is (1) a mouse or tablet with at least one button and (2) there is a bitmap
+display (at least one bit deep). The additional code (lemik.c) is a
+representative Unix driver for use with an Ikonas framebuffer.
+
+
+I am allowing complete public distribution and second party redistribution
+of the software on an experimental, non-profit basis.  I maintain a
+copyright against unauthorized sale or distribution for commercial or
+product applications.
+
+	Alan Paeth (awpaeth@watmath)
+	c/o Computer Graphics Lab MC6080
+	University of Waterloo
+	Waterloo, Ontario N2L 3E5
+	CANADA

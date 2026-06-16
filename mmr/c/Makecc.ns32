@@ -1,0 +1,127 @@
+#
+# Makefile to compile the MMR library. NS32000 version.
+#
+
+I = ../include/vmehr1
+H = ../h
+L = ../lib
+A = asm_ns32
+
+TARGET = $L/obj.$(MACHINE)/libmmr.a
+
+DFLAGS = -DASM
+CFLAGS = $(ECFLAGS) -O -I$I $(DFLAGS) $(ANSIFLAGS)
+ARFLAGS = r
+
+AS = $(ASSEMBLER)
+CC = $(CCOMP)
+AR = $(ARCHIVE)
+RM = rm -f
+
+
+.PRECIOUS: $(TARGET)
+
+lib:	$(TARGET)(init.o) \
+	$(TARGET)(alloc.o) \
+	$(TARGET)(free.o) \
+	$(TARGET)(tfree.o) \
+	$(TARGET)(free1.o) \
+	$(TARGET)(move.o) \
+	$(TARGET)(move1.o) \
+	$(TARGET)(find.o) \
+	$(TARGET)(fnext.o) \
+	$(TARGET)(fall.o) \
+	$(TARGET)(fanext.o) \
+	$(TARGET)(stat.o) \
+	$(TARGET)(compress.o) \
+	$(TARGET)(wrdcpy_ns32.o)
+
+
+#
+# Change built in rules.
+#
+.c.a:
+	$(CC) -c $(CFLAGS) $*.c
+	$(AR) $(ARFLAGS) $@ $%
+	$(RM) $%
+
+
+$(TARGET)(init.o):	init.c \
+			$I/mmr.h \
+			$H/defs.h \
+			$H/types.h \
+			$H/globals.h
+
+$(TARGET)(alloc.o):	alloc.c \
+			$I/mmr.h \
+			$H/defs.h \
+			$H/types.h \
+			$H/globals.h
+
+$(TARGET)(free.o):	free.c \
+			$I/mmr.h \
+			$H/defs.h \
+			$H/types.h \
+			$H/globals.h
+
+$(TARGET)(tfree.o):	tfree.c \
+			$I/mmr.h \
+			$H/defs.h \
+			$H/types.h \
+			$H/globals.h
+
+$(TARGET)(free1.o):	free1.c \
+			$I/mmr.h \
+			$H/defs.h \
+			$H/types.h \
+			$H/globals.h
+
+$(TARGET)(move.o):	move.c \
+			$I/mmr.h \
+			$H/defs.h \
+			$H/types.h \
+			$H/globals.h
+
+$(TARGET)(move1.o):	move1.c \
+			$I/mmr.h \
+			$H/defs.h \
+			$H/types.h \
+			$H/globals.h
+
+$(TARGET)(find.o):	find.c \
+			$I/mmr.h \
+			$H/defs.h \
+			$H/types.h \
+			$H/globals.h
+
+$(TARGET)(fnext.o):	fnext.c \
+			$I/mmr.h \
+			$H/defs.h \
+			$H/types.h
+
+$(TARGET)(fall.o):	fall.c \
+			$I/mmr.h \
+			$H/defs.h \
+			$H/types.h \
+			$H/globals.h
+
+$(TARGET)(fanext.o):	fanext.c \
+			$I/mmr.h \
+			$H/defs.h \
+			$H/types.h
+
+$(TARGET)(stat.o):	stat.c \
+			$I/mmr.h \
+			$H/types.h \
+			$H/globals.h
+
+$(TARGET)(compress.o):	compress.c \
+			$I/mmr.h \
+			$H/defs.h \
+			$H/types.h \
+			$H/globals.h
+
+$(TARGET)(wrdcpy_ns32.o): $A/wrdcpy_ns32.s
+	$(AS) -o $% $A/wrdcpy_ns32.s
+	$(AR) $(ARFLAGS) $@ $%
+	$(RM) $%

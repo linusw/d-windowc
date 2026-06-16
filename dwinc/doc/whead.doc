@@ -1,0 +1,24 @@
+	Name
+		whead - Inserts a header in the border of a window.
+
+	Syntax
+		whead [-it] [-f <n>] [<head>]
+
+	Description
+		This command inserts the header <head> in the border of a
+		window. The old header is removed.
+		If the 'i' option is specified, the header is inverted and if
+		the 't' option is specified, the header is inverted when the
+		window is on the top level. The 'f' option specifies the font
+		to be used to write the header. Font 0 is used by default.
+		If no <head> is specified, the old header is just removed.
+		A header starting with a '-' character can be specified by
+		repeating the first '-' character once.
+
+	See Also
+		The documentation for the D-WindowC window handler.
+
+	Notes
+		This command inserts the header using the standard input, i.e.
+		the standard input must refer to the window whose header shall
+		be affected.

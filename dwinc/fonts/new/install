@@ -1,0 +1,29 @@
+#
+# This script installs the different character fonts in the correct directory.
+#
+
+CP="copy -m"
+FD=/usr/lib/DWindowC/fonts/b
+
+$CP usa.03x07     $FD/f0013
+$CP usa.04x07     $FD/f0014
+$CP usa.05x09     $FD/f0015
+$CP usa.06x11     $FD/f0016
+$CP usa.07x13     $FD/f0017
+$CP usa.08x14     $FD/f0018
+$CP usa.09x16     $FD/f0019
+$CP usa.10x18     $FD/f0020
+$CP usa.12x21     $FD/f0021
+$CP usa.14x26     $FD/f0022
+$CP usa.16x28     $FD/f0023
+$CP usa.18x32     $FD/f0024
+$CP usa.20x36     $FD/f0025
+$CP usa.24x43     $FD/f0026
+$CP usa.28x50     $FD/f0027
+$CP elite.usa     $FD/f0028
+$CP elite         $FD/f0029
+$CP highspeed.usa $FD/f0030
+$CP highspeed     $FD/f0031
+$CP toshiba.usa   $FD/f0032
+$CP toshiba       $FD/f0033
+$CP greek2        $FD/f0034

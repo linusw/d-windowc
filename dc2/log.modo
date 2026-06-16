@@ -1,0 +1,87 @@
+total 544
+-rw-------   1 root     bin         55603 Sep  1  1989 boot
+drwxrwxr-x   4 root     sys           240 Jun 18 11:38 dev
+-rwx------   1 root     bin        214908 Sep 14  1989 dnix
+drwxrwxr-x   2 root     sys            80 Jun 18 11:38 etc
+drwxrwxrwx   2 root     root         2048 Jun 18 11:37 lost+found
+drwxrwxr-x   2 root     sys            48 Jun 18 11:37 sas
+drwxrwxr-x   2 root     sys            32 Jun 18 11:39 tmp
+drwxrwxr-x   3 root     sys            48 Jun 18 11:38 usr
+
+/mf0/dev:
+total 2
+drwx------   2 root     root           48 Jun 18 11:38 dwh0
+drwx------   2 root     root           48 Jun 18 11:38 dwh1
+crw-------   1 root     root       16,  0 Jul  8  1988 mouse0
+crw-------   1 root     root       16,  1 Jul  8  1988 mouse1
+crw-------   1 root     root        3,  7 Jul  8  1988 nvram
+crw-------   1 root     root        1,  0 Jul  8  1988 tty00
+crw-------   1 root     root        1,  1 Jul  8  1988 tty01
+crw-------   1 root     root        1,  2 Jul  8  1988 tty02
+crw-------   1 root     root        1,  3 Jul  8  1988 tty03
+crw-------   1 root     root        1,  4 Jul  8  1988 tty04
+crw-------   1 root     root        1,  5 Jul  8  1988 tty05
+crw-------   1 root     root        1,  6 Jul  8  1988 tty06
+crw-------   1 root     root        1,  7 Jul  8  1988 tty07
+
+/mf0/dev/dwh0:
+total 1
+-rw-------   1 root     root           53 Jul  8  1988 param
+
+/mf0/dev/dwh1:
+total 1
+-rw-------   1 root     root           53 Jul  8  1988 param
+
+/mf0/etc:
+total 125
+-rwx--x--x   1 bin      bin         34360 Jul  8  1988 fsck
+-rwxrwxr-x   1 root     sys         27531 May 23 07:26 init
+-rw-r--r--   1 root     sys           156 May 23 07:23 inittabdc2
+
+/mf0/lost+found:
+/mf0/sas:
+total 48
+-rwx--x--x   1 root     root        23604 May 23 09:25 bootpar
+
+/mf0/tmp:
+/mf0/usr:
+total 1
+drwxrwxr-x   3 root     sys            48 Jun 18 11:38 lib
+
+/mf0/usr/lib:
+total 1
+drwxrwxr-x   6 bin      bin            96 Jun 18 11:39 DWindowC
+
+/mf0/usr/lib/DWindowC:
+total 4
+drwxrwxr-x   2 bin      bin            80 Jun 18 11:38 bin
+drwxrwxr-x   2 bin      bin            48 Jun 18 11:39 etc
+drwxrwxr-x   3 bin      bin            48 Jun 18 11:38 fonts
+drwxrwxr-x   2 bin      bin            48 Jun 18 11:38 hnd
+
+/mf0/usr/lib/DWindowC/bin:
+total 85
+-rwx--x--x   1 bin      bin          3688 Jul  8  1988 b3150
+-rwx--x--x   1 bin      bin          2468 Jul  8  1988 sparam
+-rwxrwxr-x   1 bin      bin         36052 Jun 18 11:19 wmux
+
+/mf0/usr/lib/DWindowC/etc:
+total 3
+-rwx------   1 bin      bin          1195 Jul  8  1988 workstation
+
+/mf0/usr/lib/DWindowC/fonts:
+total 1
+drwxrwxr-x   2 bin      bin           128 Jun 18 11:39 b
+
+/mf0/usr/lib/DWindowC/fonts/b:
+total 113
+-rw-r--r--   1 bin      bin          2348 Jul  8  1988 f0000
+-rw-r--r--   1 bin      bin          4652 Jul  8  1988 f0004
+-rw-r--r--   1 bin      bin          9260 Jul  8  1988 f0005
+-rw-r--r--   1 bin      bin          9260 Jul  8  1988 f0006
+-rw-r--r--   1 bin      bin          9260 Jul  8  1988 f0007
+-rw-r--r--   1 bin      bin         18476 Jul  8  1988 f0008
+
+/mf0/usr/lib/DWindowC/hnd:
+total 408
+-rwx------   1 bin      root       206125 Jun 18 11:18 DWindowDC

@@ -1,0 +1,20 @@
+	Name
+		wcolmap - Change the colour map table for a window.
+
+	Syntax
+		wcolmap [<index> <new> [<index> <new> [ ... ]]]
+
+	Description
+		This command changes the colour map table for a window. <index>
+		and <new> are a pair of decimal numbers which says that colour
+		index <index> shall be mapped to colour index <new>. If no
+		decimal number pairs are present, the colour map table is set
+		up to the default, i.e. no colour mapping is done.
+
+	See Also
+		The documentation for the D-WindowC window handler.
+
+	Notes
+		This command changes the colour map table using the standard
+		input, i.e. the standard input must refer to the window whose
+		colour map table shall be changed.

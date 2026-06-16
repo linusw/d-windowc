@@ -1,0 +1,145 @@
+	1987-08-03
+
+	D-WindowC Software Installation
+	===============================
+
+
+	1.	System Software Installation
+		============================
+
+	The D-WindowC software is delivered on a number of diskettes. Follow
+	the steps below in order to install the software:
+
+	1)  Create a temporary directory and make it the current directory
+	    (i.e. "cd" to it).
+
+	2)  Read the contents of the diskettes into the temporary directory
+	    using the tar command:
+
+		tar xvf /dev/mf0
+
+	    Read the diskettes in consecutive order starting with diskette 1.
+
+	3)  The installation procedure will modify the following system files:
+
+		/etc/inittab
+		/etc/gettydefs
+
+	    Make backup copies of these files in case anything goes wrong.
+
+	4)  Make sure you are super user (root) and positioned in the
+	    temporary directory created under 1). Start the installation
+	    procedure by entering the command:
+
+		./install.dwinc
+
+	    This will create all necessary directories and then move all the
+	    files to their appropriate places.
+
+	    Then you will get the question:
+
+		Install work-station 1? (y/n)
+
+	    Note that it is important that you have a graphic card with I/O
+	    space base address corresponding to the 1:st module installed in
+	    the computer (see section 4.2 of the VME-HR Graphics User Manual)
+	    if you answer "y" to this question.
+
+	    If you answer "y", you will get the question:
+
+		Enter the full pathname for the keyboard device for
+		workstation 1:
+
+	    Enter the device which the keyboard belonging to workstation 1
+	    is connected to (e.g. /dev/tty05). Note that this TTY device must
+	    not be enabled, i.e. no /etc/getty shall be started in
+	    /etc/inittab. E.g. if /dev/tty05 is used, find the line in
+	    /etc/inittab which looks something like:
+
+		t5:2:XX:nice -16 /etc/getty tty05 9600
+
+	    If XX is "off" nothing has to be changed and if XX is "respawn"
+	    change it to "off". This can be done before step 8) below.
+
+	    The same procedure is then repeated for workstation 2 and 3. If
+	    one or both of these are installed, it is important that you have
+	    a graphic card with I/O space base address corresponding to the
+	    2:nd and 3:rd modules, respectively, installed in the computer.
+
+	5)  For each workstation installed, check that the following files
+	    have been created.
+
+	    Workstation 1:
+
+		/dev/mouse0		(character special file)
+		/dev/dwh0		(directory)
+		/dev/dwh0/param		(regular file)
+
+	    Workstation 2:
+
+		/dev/mouse1		(character special file)
+		/dev/dwh1		(directory)
+		/dev/dwh1/param		(regular file)
+
+	    Workstation 3:
+
+		/dev/mouse2		(character special file)
+		/dev/dwh2		(directory)
+		/dev/dwh2/param		(regular file)
+
+	6)  If any of workstations 1, 2, or 3 were installed, check that the
+	    following line has been added to the /etc/gettydefs file:
+
+		window# B9600 HUPCL PARENB CS7 OPOST ONLCR # B9600 SANE IXANY
+		TAB3 ECHOE #Window Login: #window
+
+	7)  For each installed workstation, check that the following two
+	    lines has been added to the /etc/inittab file.
+
+	    Workstation 1:
+
+		dw0:2:respawn:nice -8 /usr/lib/DWindowC/hnd/DWindowC -F -k 46
+		/dev/dwh0 <kbd1> /dev/mouse0 >/dev/console 2>/dev/console
+
+		wt0:2:respawn:nice -16 /etc/getty dwh0 window
+
+	    Workstation 2:
+
+		dw1:2:respawn:nice -8 /usr/lib/DWindowC/hnd/DWindowC -F -k 46
+		/dev/dwh1 <kbd2> /dev/mouse1 >/dev/console 2>/dev/console
+
+		wt1:2:respawn:nice -16 /etc/getty dwh1 window
+
+	    Workstation 3:
+
+		dw2:2:respawn:nice -8 /usr/lib/DWindowC/hnd/DWindowC -F -k 46
+		/dev/dwh2 <kbd3> /dev/mouse2 >/dev/console 2>/dev/console
+
+		wt2:2:respawn:nice -16 /etc/getty dwh2 window
+
+	    <kbd1>, <kbd2>, and <kbd3> are the keyboard devices mentioned
+	    under step 4).
+	    
+	8)  Enter the command
+
+		telinit Q
+
+	    and a login prompt will appear on all installed workstations.
+
+
+	2.	Adding a New User
+		=================
+
+	The following steps shall be taken when adding a new user.
+
+	1)  If necessary, create the user using the /etc/mkuser command.
+
+	2)  Login as the new user on a terminal or one of the workstations and
+	    issue the command:
+
+		cp /usr/lib/DWindowC/etc/profile .profile
+
+	3)  Logout.
+
+	4)  Login as the new user on one of the installed workstations and
+	    the window menues should appear.

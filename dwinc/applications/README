@@ -1,0 +1,4 @@
+This directory contains various programs which have been ported to run
+under the D-WindowC window handler.
+There are also some directories which contain escape sequence dumps for
+different terminals.

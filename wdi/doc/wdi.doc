@@ -1,0 +1,2099 @@
+	WDI SPECIFICATION
+	=================
+
+	1985-10-25
+	Peter Andersson
+	Dataindustrier DIAB AB
+
+
+
+	0.	Introduction
+		============
+
+	The WDI is a library of functions which can handle multiple windows
+	and virtual bitmaps.
+	The WDI is divided into three parts:
+
+	  -  Window Control (section 1)
+	     Administration of the windows, etc.
+
+	  -  Write to Windows (section 2)
+	     Write symbols and draw graphics in windows.
+
+	  -  Utility Functions (section 3)
+	     Other functions which may be useful by the program using the WDI.
+
+	The WDI also uses some functions which must be supplied by the user.
+	These are listed in section 4.
+
+
+	1.	Window Control
+		==============
+
+	When several windows are present on the screen each of them is thought
+	of as being at a certain level. The window on the top is at level 0
+	and it receives all the input from the keyboard. All the other windows
+	are at lower levels; the window one step from the top is at level 1
+	and so forth.
+	To switch to another window (i.e. attach the input from the keyboard
+	to another window), that window must be put at level 0. When this is
+	done, all windows previously at higher levels than the new level 0
+	window are moved one level down. The level 0 window can also be moved
+	to the bottom, making all other windows moving one level up.
+	It is always possible to write to a particular window, even if it is
+	not the level zero window.
+
+
+	1.1	Initialize
+		==========
+
+	To initialize the WDI, use the function:
+
+		v_init(cfp)
+		config	*cfp;
+
+	The config structure looks like:
+
+		typedef struct {
+			rsize	cf_scsz;
+			int	cf_rorg;
+			int	cf_corg;
+			int	cf_mwidth;
+			int	cf_bppix;
+			long	cf_colrs;
+			point	cf_msav;
+			srect	cf_wrk;
+			pix_d	cf_brdw;
+			pix_d	cf_sbsz;
+			pix_d	cf_lbsz;
+			point	cf_mpos;
+			struct {
+				word	*cf_clos;
+				word	*cf_move;
+				word	*cf_size;
+				word	*cf_uscr;
+				word	*cf_dscr;
+				word	*cf_lscr;
+				word	*cf_rscr;
+			} cf_bxs;
+			struct {
+				word	*cf_areg;
+				word	*cf_sreg;
+				word	*cf_creg;
+				word	*cf_drd;
+				word	*cf_dstat;
+			} cf_regs;
+		} config;
+
+	The meanings of the structure members are:
+
+	  cf_scsz	The size of the visible part of the frame buffer, i.e.
+			the screen, in units of pixels.
+
+	  cf_rorg	The row number counted from the upper side of the frame
+			buffer for the origin. The first row is row 0.
+
+	  cf_corg	The number of words from the left side of the frame
+			buffer to the origin. The origin must be on a word
+			boundary.
+
+	  cf_mwidth	The width in units of words of one row in the frame
+			buffer.
+
+	  cf_bppix	Number of bits per pixel (1, 2, 4, 8, or 16).
+
+	  cf_colrs	Number of colours (2, 4, 8, 16, 32, 64, 128, 256, 512,
+			1024, 2048, 4096, 8192, 16384, 32768, or 65536).
+
+	  cf_msav	The lower left pixel coordinate of the area used to
+			save the contents under the mouse pointer. The size
+			must be 32x32 pixels.
+
+	  cf_wrk	A work area to be used when writing in windows. The
+			left side of the work area must start on a word
+			boundary and the horizontal size must be a whole
+			number of words.
+
+	  cf_brdw	The distance between the lines in a double lines
+			border.
+
+	  cf_sbsz	The size of the short side of a border box. It must
+			be less than 'cf_brdw'.
+
+	  cf_lbsz	The size of the long side of a border box (used for
+			the scroll boxes).
+
+	  cf_mpos	The initial position of the mouse pointer.
+
+	  cf_clos	A pointer to the bitmap for the close box. The sides
+			of the box are supposed to be 'cf_sbsz'.
+			The least significant bit in the first word is the
+			lower left pixel of the box. The words of the bitmap
+			must be ordered columnwise, so if the width of the box
+			is greater than 16, the pixels 17 - 32 shall be at
+			position  cf_clos + cf_sbsz  and upwards.
+			Note that the box bitmaps are NOT copied to an internal
+			data area, so these bitmaps must not be used for other
+			purposes after the initialization.
+
+	  cf_move	A pointer to the bitmap for the move box. The sides of
+			the box are supposed to be 'cf_sbsz'.
+
+	  cf_size	A pointer to the bitmap for the size box. The sides of
+			the box are supposed to be 'cf_sbsz'.
+
+	  cf_uscr	A pointer to the bitmap for the scroll up box. The
+			horizontal side is supposed to be 'cf_sbsz' pixels
+			wide and the vertical side 'cf_lbsz' pixels wide.
+
+	  cf_dscr	A pointer to the bitmap for the scroll down box. The
+			horizontal side is supposed to be 'cf_sbsz' pixels
+			wide and the vertical side 'cf_lbsz' pixels wide.
+
+	  cf_lscr	A pointer to the bitmap for the scroll left box. The
+			horizontal side is supposed to be 'cf_lbsz' pixels
+			wide and the vertical side 'cf_sbsz' pixels wide.
+
+	  cf_rscr	A pointer to the bitmap for the scroll right box. The
+			horizontal side is supposed to be 'cf_lbsz' pixels
+			wide and the vertical side 'cf_sbsz' pixels wide.
+
+	  cf_areg	The address of the address register of the ACRTC.
+
+	  cf_sreg	The address of the status register of the ACRTC.
+
+	  cf_creg	The address of the command register of the ACRTC.
+
+	  cf_drd	The address of the port used when reading the frame
+			buffer using DMA read.
+
+	  cf_dstat	The address of the DMA read status flags.
+
+	This function must be called before any other WDI functions are used.
+	Note that this function does not draw the background on the screen.
+	To do this the function v_drawbg() can be used. This is not necessary
+	if the program starts by opening a window which occupies the whole
+	screen (when the window is removed the background pattern is drawn).
+	The WDI uses the MMR and these routines must be initialized before the
+	WDI is initialized (see the file mmr.doc). This also means that the
+	program that uses the WDI must do all its memory allocation using the
+	MMR.
+
+
+	1.2	Open a Window
+		=============
+
+	To open a new window, use the function:
+
+		int
+		v_wopen(winp)
+		window	*winp;
+
+	The window structure looks like:
+
+		typedef	struct
+		{
+			srect	w_virt;
+			srect	w_wind;
+			col_t	w_bcolr;
+			col_t	w_fcolr;
+			col_t	w_cbcolr;
+			col_t	w_cfcolr;
+			col_t	w_invmsk;
+			short	w_border;
+			short	w_symbl;
+			word	w_boxes;
+			word	w_flags;
+		} window;
+
+	The meaning of the structure members are:
+
+	  w_virt	The size and location of the virtual screen.
+
+	  w_wind	The size and location of the window (relative the
+			virtual screen).
+
+	  w_bcolr	Background colour (for the border).
+
+	  w_fcolr	Foreground colour (for the border).
+
+	  w_cbcolr	Background colour inside the window (can be changed).
+
+	  w_cfcolr	Foreground colour inside the window (can be changed).
+
+	  w_invmsk	If the W_IEXBF flag is not set this mask is used to
+			construct the symbol cursor and the hair cross. The
+			bits corresponding to set bits in 'w_invmsk' are
+			inverted in all pixels occupied by the symbol cursor
+			and the hair cross.
+
+	  w_border	The type of the border:
+			NOBORDER - No border.
+			SLBORDER - Single line border.
+			DLBORDER - Double lines border.
+			DSSSBORD - The left side is a double lines border and 
+				   the rest of the sides are single line
+				   borders.
+			SDSSBORD - The right side is a double lines border and
+				   the rest of the sides are single line
+				   borders.
+			SSDSBORD - The upper side is a double lines border and
+				   the rest of the sides are single line
+				   borders.
+			SSSDBORD - The lower side is a double lines border and
+				   the rest of the sides are single line
+				   borders.
+			DDSSBORD - The left and right sides are double lines
+				   borders and the upper and lower sides are
+				   single line borders.
+			DSDSBORD - The left and upper sides are double lines
+				   borders and the right and lower sides are
+				   single line borders.
+			DSSDBORD - The left and lower sides are double lines
+				   borders and the right and upper sides are
+				   single line borders.
+			SDDSBORD - The right and upper sides are double lines
+				   borders and the left and lower sides are
+				   single line borders.
+			SDSDBORD - The right and lower sides are double lines
+				   borders and the left and upper sides are
+				   single line borders.
+			SSDDBORD - The upper and lower sides are double lines
+				   borders and the left and right sides are
+				   single line borders.
+			DDDSBORD - The lower side is a single line border and
+				   the rest are double lines borders.
+			DDSDBORD - The upper side is a single line border and
+				   the rest are double lines borders.
+			DSDDBORD - The right side is a single line border and
+				   the rest are double lines borders.
+			SDDDBORD - The left side is a single line border and
+				   the rest are double lines borders.
+
+	  w_symbl	The initial symbol set.
+
+	  w_boxes	Contains flags indicating which boxes shall be present
+			in the border:
+
+			BX_HSCR - Scroll left and right boxes and the
+				  horizontal visible indicator shall be
+				  present in the border.
+			BX_VSCR - Scroll up and down boxes and the vertical
+				  visible indicator shall be present in the
+				  border.
+			BX_CLOS - The close box shall be present in the
+				  border.
+			BX_SIZE - The size box shall be present in the border.
+			BX_MOVE - The move box shall be present in the border.
+
+	  w_flags	Contains some flags:
+
+			W_OVRLP  - The window (not including the border) is
+				   overlapped flag.
+			W_SBMAP  - Save the bitmap contents of the virtual
+				   screen (virtual bitmap).
+			W_STEXT  - Save the text contents of the virtual
+				   screen. Only one of W_SBMAP and W_STEXT
+				   may be set.
+				   This flag must be set if it shall be
+				   possible to copy text from this window to
+				   another window using the mouse.
+			W_TXTSZ  - The size of the virtual screen, the size of
+				   the window, and the origin of the window
+				   are supposed to be given in units of
+				   symbol boxes instead of pixels. In this
+				   case the origin of the window shall be
+				   specified relative the upper left corner
+				   of the virtual screen.
+			W_LOCK   - The window is locked on the highest level
+				   (level 0).
+			W_NOVER  - The window must not be overlapped by
+				   another window.
+			W_NOMOVE - The window must not be moved or change
+				   size.
+			W_ALLSCR - The window must be the whole virtual
+				   screen.
+			W_SPEC   - A special window will be added on the
+				   lowest level. Special windows are always
+				   on lower levels than non-special windows
+				   and their level does not change when the
+				   level of other windows are changed. They
+				   can for example be used as menu windows.
+			W_IKYBRD - Input from the keyboard are ignored by this
+				   window. May e.g. be used when the user
+				   shall be forced to use the mouse.
+			W_IEXBF  - The symbol cursor and the hair cross are
+				   constructed by swapping the current
+				   background and foreground colours.
+				   'w_invmsk' is not used.
+			W_CURON  - Symbol cursor visible flag.
+			W_BLNKON - Symbol cursor blink flag.
+
+			All these flags are single bits in the flags word.
+			Of these only the W_OVRLP flag is non-significant when
+			opening a window.
+			All the remaining bits should be zero to guarantee
+			compatibility with future versions.
+
+	The function returns a number which is used to refer to the window
+	or an error code (negative value):
+
+		wn       - (window number) we succeeded.
+		V_NOENT  - no more window entries exist, i.e. the maximal
+			   number of windows allowed have already been opened.
+		V_ILPARA - an illegal parameter was specified.
+		V_LORO   - the window can not be opened because of another
+			   window with the W_NOVER or W_LOCK flag set.
+		V_ALLSCR - the whole virtual screen is not visible
+			   and the W_ALLSCR flag is set.
+		V_NOMEM  - enough memory does not remain for the window's
+			   data areas.
+		V_NOSYMB - the specified initial symbol has not been defined.
+		V_SMALL  - the W_STEXT flag is set and the virtual screen is
+			   too small for any symbols of the specified symbol
+			   set to fit.
+
+
+	1.3	Get Next Window Number
+		======================
+
+	The function
+
+		int
+		v_nxtwn()
+
+	returns the window number for the next window to be opened (it is also
+	returned by v_wopen()). The window number is valid as long as any
+	windows are not closed.
+
+
+	1.4	Closing Windows
+		===============
+
+	To close a window, use the function:
+
+		v_wclose(wn)
+		int	wn;
+
+	This will cause the WDI to remove the window 'wn' from the screen.
+
+
+	1.5	Alter a Window
+		==============
+
+	To alter the size, position, etc. of a window, the function
+
+		int
+		v_walter(wn, winp)
+		int	wn;
+		window	*winp;
+
+	is used.
+	The window structure was described in the Open a Window section. On
+	entry to this function only the 'w_virt' and 'w_wind' members are
+	significant.
+	The return status is:
+
+		wn       - all is well.
+		V_NOTOPN - the window is not open.
+		V_ILPARA - an illegal parameter value was used.
+		V_LORO   - the window can not be altered because of another
+			   window with the W_NOVER flag set.
+		V_ALLSCR - the whole virtual screen will not be visible and
+			   the W_ALLSCR flag for the window is set.
+		V_NOMOVE - it is not allowed to change the location or the
+			   size of the window (the W_NOMOVE flag is set).
+
+
+	1.6	Move Window to Level Zero
+		=========================
+
+	The level zero window is the window that receives the keyboard input.
+	The function
+
+		int
+		v_wlevel(wn)
+		int	wn;
+
+	is used to move window 'wn' to the zero level. If the window already
+	is at the top (level zero) it is moved to the bottom instead.
+	The return status is:
+
+		wn       - everything is well.
+		V_NOTOPN - the window is not open.
+		V_SPEC   - the window can not be moved to the top because
+			   it is a special window.
+		V_LORO   - the level can not be changed because of another
+			   window with the W_LOCK or W_NOVER flags set.
+
+
+	1.7	Get Window Status
+		=================
+
+	To get the current status of a window, use the function
+
+		int
+		v_wstat(wn, winp)
+		int	wn;
+		window	*winp;
+
+	The window structure was described in the Open a Window section.
+	On exit all the members in the window structure are set to their
+	current values.
+
+		wn       - all is well.
+		V_NOTOPN - the window is not open.
+
+
+	1.8	Alter Window Flags
+		==================
+
+	To alter the flags in the 'w_flags' word for a window, use the
+	function:
+
+		int
+		v_wflags(wn, flags)
+		int	wn;
+		word	flags;
+
+	'flags' is the new flags for the window.
+	The following flags may be altered: W_LOCK, W_NOVER, W_NOMOVE,
+	W_ALLSCR, W_IKYBRD, W_CURON, and W_BLNKON.
+	The following flags are ignored: W_OVRLP, W_SBMAP, W_STEXT, W_SPEC,
+	and W_IEXBF.
+	The the bits not used in the flags word should be zero to guarantee
+	compatibility with future versions.
+
+		wn       - everything is OK.
+		V_NOTOPN - the window is not open.
+		V_ILPARA - the W_LOCK flag can not be set for a special
+			   window.
+		V_LORO   - the flags can not be altered in this way because
+			   the window is overlapped or it is not on the top
+			   level.
+		V_ALLSCR - the whole virtual screen is not visible and the
+			   W_ALLSCR flag was set.
+
+
+	1.9	Insert a Header in a Window Border
+		==================================
+
+	To insert a header in the border of a window, use the function
+
+		int
+		v_whead(wn, cp, sgn, flags)
+		int		wn;
+		unsigned char	*cp;
+		int		sgn;
+		word		flags;
+
+	'cp' is a pointer to the null-terminated header string, 'sgn' is the
+	symbol generator to be used when writing the header, and 'flags'
+	contains some flags:
+
+		H_INVHD  - Invert the window header (relative the window
+			   background).
+		H_INVTOP - Invert the top window header (relative H_INVHD).
+
+	The remaining bits should be zero to guarantee compatibility with
+	future versions.
+	If the string pointed to by 'cp' is longer than HDRSIZE symbols, only
+	the HDRSIZE first symbols are used.
+	The return status is:
+
+		wn       - Ok.
+		V_NOTOPN - The window is not open.
+		V_NOSYMB - The specified symbol generator is not defined.
+		V_FIT    - The height of the symbols is to large to fit in the
+			   border.
+
+
+	1.10	Icon Support
+		============
+
+	The WDI can automatically take care of decoding commands given by
+	first pointing to an icon, menu item, etc. and then pressing an
+	appropriate button on the mouse.
+	The function
+
+		int
+		v_wicon(wn, icp)
+		int	wn;
+		icon	*icp;
+
+	is used to specify that when the pointer points inside a specified
+	area in the window, a specified code sequence shall be put on the
+	keyboard input buffer for the window.
+	The icon structure looks like:
+
+		typedef	struct
+		{
+			srect	i_area;
+			char	i_seq[ISEQLEN];
+			col_t	i_invmsk;
+			word	i_flags;
+		} icon;
+
+	'i_area' is the area to be occupied by the icon.
+	'i_seq[]' is the sequence to be sent to the calling process (it can
+	be of zero length).
+	If the I_IEXBF flag is not set, 'i_invmsk' determines how the icon
+	shall be inverted when the mouse pointer points to it. Those bits
+	which are set in 'i_invmsk' are inverted in all pixels occupied by the
+	icon. If the icon shall not be inverted, set 'i_invmsk' to zero and
+	clear the I_IEXBF flag.
+	'i_flags' contains some flags indicating the type of icon and some
+	attributes:
+
+		I_BEGIN  - Send the sequence when the mouse pointer points to
+			   the area and the "begin command" is given.
+		I_END    - Send the sequence when the mouse pointer points to
+			   the area and the "end command" is given.
+		I_IEXBF  - When the mouse pointer points to the icon, invert
+			   it by exchanging the current background and fore-
+			   ground colours. 'i_invmsk' is of no significance.
+		I_ENTER  - The sequence is sent when the mouse pointer moves
+			   into the area. The area does not have to be
+			   visible. 'i_invmsk' and I_IEXBF are ignored.
+		I_LEAVE  - As I_ENTER but the sequence is sent when we leave
+			   the area.
+		I_RQST   - The sequence is sent only if a user supplied
+			   function returns a non-zero value (see section 4).
+		I_SETCK  - When I_ENTER and/or I_LEAVE is set, it is checked
+			   if the mouse pointer is inside or outside,
+			   respectively, the specified area, and if so the
+			   sequence is sent immediately.
+		I_LZERO  - The sequence is sent only if it is the level zero
+			   window.
+		I_TXTSZ  - The origin and the size of the icon are supposed
+			   to be given in units of symbol boxes instead of
+			   pixels. In this case the origin of the icon shall
+			   be specified relative the upper left corner of the
+			   virtual screen.
+
+	The remaining bits should be zero to guarantee compatibility with
+	future versions.
+	Note that if no one of I_BEGIN, I_END, I_ENTER, or I_LEAVE is
+	given, I_BEGIN is assumed. I_ENTER and I_LEAVE overrides I_BEGIN and
+	I_END.
+	An icon identification number is returned (greater than or equal to
+	zero) if no errors. The identification can later be used to remove the
+	icon (see the v_rm1icon() function).
+	If any errors a (negative) error code is returned:
+
+		V_NOTOPN - the window is not open.
+		V_NOMEM  - no memory left.
+		V_ILPARA - any of the input parameters are illegal.
+		V_ONICON - the icon will come above another icon in the same
+			   window.
+
+
+	1.11	Remove All Icon's
+		=================
+
+	To remove all set up icon's for a window, use the function:
+
+		int
+		v_rmicon(wn)
+		int	wn;
+
+	The return status is:
+
+		wn       - Ok.
+		V_NOTOPN - the window is not open.
+
+
+	1.12	Remove One Icon
+		===============
+
+	To remove one icon use the function:
+
+		int
+		v_rm1icon(wn, id)
+		int	wn;
+		int	id;
+
+	'id' is the identification number obtained when the icon was set up.
+	The return status is:
+
+		id       - Ok.
+		V_ILPARA - Illegal parameter.
+		V_NOTOPN - The specified window is not open.
+		V_NOTDEF - It does not exist an icon with the specified id.
+			   for this window.
+
+
+	1.13	Window Level Change Actions
+		===========================
+
+	To set up functions to be called by the WDI when a window moves to the
+	top level or moves from the top level, use the function:
+
+		int
+		v_levact(wn, tfp, ntfp)
+		int	wn;
+		int	(*tfp)();
+		int	(*ntfp)();
+
+	'wn' is the window number, 'tfp' is a pointer to the function to call
+	when window 'wn' moves to the top level, and 'ntfp' is a pointer to
+	the function to call when window 'wn' moves from the top level.
+	If 'tfp' or 'ntfp' are set to null pointers, no call will be made.
+	After a window has been opened, both 'tfp' and 'ntfp' can be
+	considered to be null pointers.
+	The WDI calls the specified functions with the window number as
+	argument.
+	The return status is:
+
+		wn       - Ok.
+		V_NOTOPN - The specified window is not open.
+
+
+	1.14	Window Change Action
+		====================
+
+	To set up a function to be called by the WDI when a particular window
+	changes in any way (i.e. is moved or an obscured part becomes
+	visible), use the function:
+
+		int
+		v_chact(wn, cfp)
+		int	wn;
+		int	(*cfp)();
+
+	'wn' is the window number and 'cfp' is a pointer to the funtion to
+	call when window 'wn' changes. If 'cfp' is the null pointer, no call
+	will be made. After a window has been opened, 'cfp' can be considered
+	to be the null pointer.
+	The WDI calls the specified function with the window number as
+	argument.
+	The return status is:
+
+		wn       - Ok.
+		V_NOTOPN - The specified window is not open.
+
+
+	1.15	Window Close Box Action
+		=======================
+
+	To set up a function to be called by the WDI when the Close border
+	box of a particular window has been used, use the function:
+
+		int
+		v_clact(wn, cfp)
+		int	wn;
+		int	(*cfp)();
+
+	'wn' is the window number and 'cfp' is a pointer to the funtion to
+	call when the Close border box of window 'wn' has been used. If 'cfp'
+	is the null pointer, no call will be made. After a window has been
+	opened, 'cfp' can be considered to be the null pointer.
+	The WDI calls the specified function with the window number as
+	argument.
+	The return status is:
+
+		wn       - Ok.
+		V_NOTOPN - The specified window is not open.
+
+
+	1.16	Alter the Background Pattern
+		============================
+
+	To alter the pattern of the background (and also redraw the
+	background), use the function
+
+		v_bground(bpp, bcol, fcol, ccol)
+		word	*bpp;
+		col_t	bcol;
+		col_t	fcol;
+		col_t	ccol;
+
+	'bpp' is a pointer to an array containing the bit pattern of an
+	16x16 pixels area which will be repeated all over the background.
+	The least significant bit in the first word of the array is displayed
+	down to the left.
+	'bcol' is the colour to be used when a bit in the bit pattern is
+	cleared and 'fcol' when a bit is set. 'ccol' is used to draw window
+	contours in the background.
+
+
+	1.17	Draw Background
+		===============
+
+	To draw the background pattern on the parts of the screen which are
+	not occupied by any window, use the function:
+
+		v_drawbg()
+
+	This function is only necessary to use once (after initialization).
+
+
+	1.18	Change Mouse Pointer
+		====================
+
+	To change the layout of the mouse pointer, use the function
+
+		int
+		v_mpnt(wn, mpp)
+		int	wn;
+		mouse	*mpp;
+
+	'wn' is the window for which the mouse pointer shall be changed. If
+	it is MAXWINS the global mouse pointer is changed.
+	The mouse structure looks like:
+
+		typedef	struct
+		{
+			size	m_size;
+			point	m_point;
+			dword	m_bg[32];
+			dword	m_fg[32];
+			short	m_bcolr;
+			short	m_fcolr;
+		} mouse;
+
+	'm_size' is the size of the pointer, 'm_point' the pointing pixel of
+	the mouse pointer, 'm_bg[]' specifies which pixels shall contain the
+	background colour, 'm_fg[]' specifies which pixels shall contain the
+	foreground colour, 'm_bcolr' is the background colour for the mouse
+	pointer, and 'm_fcolr' is the foreground colour.
+	The return status is:
+
+		wn       - Ok.
+		V_ILPARA - An illegal value was specified.
+		V_NOTOPN - The window is not open.
+
+
+	1.19	Restore Mouse Pointer for a Window
+		==================================
+
+	To restore the mouse pointer for a window to be the same as the global
+	mouse pointer, use the function:
+
+		int
+		v_mpglbl(wn)
+		int	wn;
+
+	The return status is:
+
+		wn       - Ok.
+		V_NOTOPN - The window is not open.
+
+
+	1.20	Move Mouse Pointer Inside a Window
+		==================================
+
+	To change the position of the mouse pointer inside a window, use the
+	function:
+
+		int
+		v_mvmous(wn, xp, yp)
+		int	wn;
+		int	*xp;
+		int	*yp;
+
+	'wn' is the window number and 'xp' and 'yp' points to the new mouse
+	position relative the lower left corner of the virtual screen.
+	The pointer is only moved if all of the following things are
+	fulfilled:
+
+	  - The window is the top level window.
+	  - The old position is inside the window or inside the window border.
+	  - The new position is inside the window.
+
+	If the move was successful, the integers pointed to by 'xp' and 'yp'
+	receives the absolute coordinate for the new position on the screen.
+
+	The return status:
+		wn	 - Ok.
+		V_NOTOPN - The window is not open.
+		V_ILPARA - One or more of the above rules was not fulfilled.
+
+
+	1.21	Enable Mouse Pointer
+		====================
+
+	To enable the mouse pointer (show it on the screen and make it work),
+	use the function:
+
+		v_mpenble()
+
+	The mouse pointer is disabled by default.
+
+
+	1.22	Disable Mouse Pointer
+		=====================
+
+	To disable the mouse pointer, use the function:
+
+		v_mpdisble()
+
+
+	1.23	Restore Screen
+		==============
+
+	To restore the screen, i.e. redraw it, call the function:
+
+		v_restore()
+
+
+	1.24	Get the Level of a Window
+		=========================
+
+	To get the level of a window, use the function:
+
+		int
+		v_wtol(wn)
+		int	wn;
+
+	The level is returned or an error code:
+
+		V_ILPARA - The window number is illegal.
+		V_NOTOPN - The window is not open.
+
+
+	1.25	Get Number of Open Windows
+		==========================
+
+	To find out how many windows that are open, use the function
+
+		int
+		v_opncnt()
+
+
+	1.26	Mouse Change
+		============
+
+	When a change to the mouse (or similar device) has occured the
+	function:
+
+		v_mousch(type, x, y)
+		int	type;
+		int	x;
+		int	y;
+
+	should be called to inform the WDI.
+	'type' is the type of change:
+
+		M_MOVE   - The mouse has moved.
+		M_CMDBEG - "Command Begin" has been given.
+		M_CMDEND - "Command End" has been given.
+		M_CMDLEV - "Level Command" has been given.
+		M_CPBEG  - "Copy Begin" has been given.
+		M_CPEND  - "Copy End" has been given.
+
+	If another type is specified, no action is performed by the WDI except
+	that the change is reported to the top level window.
+	'x' and 'y' are the new coordinate in case the 'type' is M_MOVE,
+	otherwise they are non-significant.
+
+
+	1.27	Keyboard Input
+		==============
+
+	When something has been entered from the keyboard, the function:
+
+		v_kbputs(cp, len)
+		char	*cp;
+		int	len;
+
+	should be called to inform the WDI.
+	'cp' is a pointer to a string containing the keyboard entry and
+	'len' is the length of the entry.
+
+
+	1.28	Define a Symbol Generator
+		=========================
+
+	To define a new symbol generator, use the function:
+
+		int
+		v_defsgen(sghp)
+		symbghd	*sghp;
+
+	The structure symbghd looks like:
+
+		typedef	struct {
+			rsize	sh_fbs;
+			short	sh_min;
+			short	sh_max;
+		} symbghd;
+
+	Where 'sh_fbs' is the size of the font box, 'sh_min' is the code for
+	the first symbol in the generator, and 'sh_max' is the code for the
+	last symbol in the generator. The symbol codes can be in the range
+	0 - 255.
+	The function allocates memory to hold the symbol generator and clears
+	all the fontboxes.
+	A symbol generator number is returned (to be used when refering to the
+	generator in the future) or an error code:
+
+		V_ILPARA - Illegal parameter.
+		V_NOMEM  - Failed to allocate memory.
+
+
+	1.29	Alter Symbols
+		=============
+
+	To alter the symbol bitmaps for a range of symbols, use the function:
+
+		int
+		v_defsymb(sgn, mincode, maxcode, sbpp)
+		int	sgn;
+		int	mincode;
+		int	maxcode;
+		word	*sbpp;
+
+	'sgn' is the symbol generator number, 'mincode' is the first symbol
+	code to alter the symbol bitmap for, 'maxcode' the last last symbol,
+	and 'sbpp' a pointer to an array containing the bitmaps for all the
+	symbols in the given range.
+	The symbol bitmap must contain the bitmaps for the symbols in
+	consecutive order. The bitmap for each symbol must be stored word
+	columnwise, with the lower left pixel of the symbol as the least
+	significant bit in the first word. The width of each symbol bitmap
+	must be in units of whole words (i.e. if the width of the font box
+	is 17 pixels, the bitmap width is 32 pixels).
+	The return status is:
+
+		sgn      - Symbol generator number if Ok.
+		V_NOTDEF - The symbol generator is not defined.
+		V_ILPARA - Illegal parameter.
+
+
+	1.30	Free a Symbol Generator
+		=======================
+
+	To free a symbol generator, use the function:
+
+		int
+		v_freesgen(sgn)
+		int	sgn;
+
+	The return status is:
+
+		sgn      - Ok.
+		V_ILPARA - Illegal parameter.
+		V_USED   - The symbol generator is currently used by a window.
+
+
+	1.31	Get Pointer to Text Copy Buffer
+		===============================
+
+	When the WDI has called the u_cptxt() function (see section 4.5), a
+	pointer to the text is obtained by calling the function:
+
+		unsigned char *
+		v_gcptxt(wn)
+		int	wn;
+
+	'wn' is the window number for the destination window.
+	Note that if the MMR function m_compress() is called, the v_gcptxt()
+	function must be called again in order to obtain a new pointer because
+	the old pointer may become invalid after a call to m_compress().
+
+
+	1.32	Delete Text Copy Buffer
+		=======================
+
+	To inform the WDI that a text copy buffer is not needed any more, use
+	the function:
+
+		v_dcptxt(wn)
+		int	wn;
+
+	'wn' is the window number for the destination window.
+
+
+	1.33	Get Bitmap Status
+		=================
+
+	The function
+
+		int
+		v_bmstat(wn, wp, hp, bp)
+		int	wn;
+		int	*wp;
+		int	*hp;
+		int	*bp;
+
+	returns status about the bitmap for a window or the whole screen.
+	'wn' is the window number or MAXWINS if status for the whole screen is
+	requested, 'wp' and 'hp' points to the areas to obtain the pixel width
+	and height, respectively, of the virtual or physical screen, and 'bp'
+	points to the area to obtain the number of bits per pixel.
+	The return status is:
+
+		wn	 - Ok.
+		V_NOTOPN - The window is not open.
+
+
+	1.34	Get Bitmap Contents
+		===================
+
+	To read the bitmap contents for a virtual screen or the whole screen,
+	use the function
+
+		int
+		v_bmdump(wn, xorg, yorg, xsz, ysz, bp)
+		int		wn;
+		int		xorg;
+		int		yorg;
+		int		xsz;
+		int		ysz;
+		unsigned char	*bp;
+
+	'wn' is the window number or MAXWINS if a global bitmap is required.
+	'xorg' and 'yorg' is the coordinate for the lower left corner of the
+	area to read and 'xsz' and 'ysz' is the width and height of the area.
+	'bp' must point to a memory area big enough to receive the bitmap
+	contents for the requested area. Note that each pixel uses 1 byte
+	per pixel if the number of bits per pixel is less than or equal to
+	8 or 2 bytes per pixel if the number of bits per pixel is greater
+	than 8 and less than or equal to 16.
+	For windows which does not save the bitmap contents, obscured pixels
+	will have the value zero.
+	The requested area is automatically clipped against the virtual or
+	physical screen.
+	The return status is:
+
+		wn	 - Ok.
+		V_NOTOPN - The window is not open.
+		V_ILPARA - The width and/or height is less than or equal to
+			   zero.
+
+
+	1.35	Symbol Cursor Blink
+		===================
+
+	To make it possible to blink the symbol cursor in the top level window
+	the function
+
+		v_cblink()
+
+	can be called. Every call to this function will invert the area
+	occupied by the symbol cursor if the symbol cursor is visible and the
+	cursor blink for the window is enabled.
+	This function is probably called from an interrupt routine. The only
+	thing to consider is that a new interrupt must not cause this function
+	to be called again before it has been finished.
+
+
+	2.	Write to Windows
+		================
+
+	To write (symbols and/or graphics) to a window the following steps
+	are taken:
+
+	  1)  Prepare for drawing in the window using the v_pdraw() function.
+	  2)  Write and draw using the functions described below.
+	  3)  End drawing using the v_edraw() function.
+
+	Note that in step 2, the m_compress() function of the MMR must not be
+	used and only the v_wtol() Window Control function may be used.
+	All functions in this section (except v_pdraw() and v_edraw()) returns
+	DRW_OK if no error or DRW_ERR if error.
+
+
+	2.1	Prepare for Drawing
+		===================
+
+	To prepare for drawing in a window, the following function is used:
+
+		int
+		v_pdraw(wn)
+		int	wn;
+
+	The return status is:
+
+		wn       - Ok.
+		V_NOTOPN - The window is not open.
+
+
+	2.2	End Drawing
+		===========
+
+	To end drawing in a window, use the function:
+
+		v_edraw()
+
+
+	2.3	Write Symbols
+		=============
+
+	To write a string of symbols, use the function:
+
+		int
+		v_swrit(sp, len)
+		unsigned char	*sp;
+		int		len;
+
+	'sp' is a pointer to the string of symbols to write and 'len' the
+	number of symbols.
+	The first symbol are written at the current symbol cursor position,
+	then the x and y coordinates for the symbol cursor position are
+	updated according to the current symbol cursor increment. Then the
+	next symbol is written, etc.
+	The x and y symbol cursor increments for a window are initially set
+	to the width of the font box for the initial symbol generator and zero,
+	respectively. It can be changed using the v_sgincr() function.
+	It is allowed to write outside the virtual screen.
+	It is up to the caller to handle such things as newlines, etc.
+
+
+	2.4	Scroll
+		======
+
+	To scroll a part of the virtual screen (upwards or downwards) use the
+	function:
+
+		int
+		v_scroll(down, up, step)
+		int	down;
+		int	up;
+		int	step;
+
+	'down' is the lower pixel row of the area to scroll, 'up' is the upper
+	pixel row, and the absolute value of 'step' is the number of pixel
+	rows to scroll. If 'step' is positive a scroll up (normal scroll) is
+	done and if 'step' is negative a scroll down (reverse scroll) is done.
+	The left and right sides of the scrolled area are always the left and
+	right sides of the virtual screen.
+	If the window is a text window (i.e. the text contents of the window
+	is saved), the lower and upper sides and the amount to scroll is
+	rounded to whole symbol boxes.
+
+
+	2.5	Set Symbol Rotation
+		===================
+
+	To set the symbol rotation, use the function:
+
+		int
+		v_srot(rot)
+		int	rot;
+
+	'rot' indicates the amount (in degrees) the symbols shall be rotated
+	(counter-clockwise). Only 0, 90, 180, and 270 degrees rotation are
+	allowed.
+	The symbols are rotated around the lower left corner when written.
+	Initially the symbol rotation is set to zero degrees.
+	It is not allowed to change the symbol rotation for a text window
+	(i.e. a window where the text contents is saved by the WDI).
+
+
+	2.6	Move Symbol Cursor
+		==================
+
+	To move the symbol cursor, use the function:
+
+		int
+		v_mvscur(x, y)
+		pix_d	x;
+		pix_d	y;
+
+	The lower left side of the symbol cursor is moved to the pixel
+	position x,y. If the window is a text window (i.e. the text contents
+	of the window is saved), the position is rounded to the lower left
+	corner of the nearest symbol box position.
+
+
+	2.7	Get Symbol Cursor Position
+		==========================
+
+	To get the current symbol cursor position, use the function:
+
+		int
+		v_gscur(xp, yp)
+		int	*xp;
+		int	*yp;
+
+	'xp' is a pointer to an integer to receive the x coordinate and 'yp'
+	is a pointer to an integer to receive the y coordinate.
+
+
+	2.8	Alter Symbol Foreground and Background Colours
+		==============================================
+
+	To alter the symbol foreground and background colours use the function:
+
+		int
+		v_symcol(bcol, fcol)
+		col_t	bcol;
+		col_t	fcol;
+
+	'bcol' is the new background colour and 'fcol' is the new foreground
+	colour. Initially these are set to the current background and
+	foreground colours, respectively, for the window.
+
+
+	2.9	Alter Symbol Cursor Increment
+		=============================
+
+	To alter the symbol cursor increment, use the function:
+
+		int
+		v_sgincr(xincr, yincr)
+		pix_d	xincr;
+		pix_d	yincr;
+
+	'xincr' and 'yincr' are the increments in the x and y directions,
+	respectively. These values will be added to the symbol cursor position
+	after writing each symbol.
+	Note that a positive value of 'yincr' will move the cursor upwards.
+	It is not allowed to change the symbol cursor increment for a text
+	window.
+
+
+	2.10	Turn Symbol Cursor On
+		=====================
+
+	To turn the symbol cursor on, use the function:
+
+		int
+		v_scon()
+
+
+	2.11	Turn Symbol Cursor Off
+		======================
+
+	To turn the symbol cursor off, use the function:
+
+		int
+		v_scoff()
+
+
+	2.12	Turn Symbol Cursor Blink On
+		===========================
+
+	To turn the symbol cursor blink on, use the function:
+
+		int
+		v_onscbl()
+
+
+	2.13	Turn Symbol Cursor Blink Off
+		============================
+
+	To turn the symbol cursor blink off, use the function:
+
+		int
+		v_offscbl()
+
+
+	2.14	Enable Underline Symbol Attribute
+		=================================
+
+	To enable the underline symbol attribute, use the function:
+
+		int
+		v_ulon();
+
+
+	2.15	Disable Underline Symbol Attribute
+		==================================
+
+	To disable the underline symbol attribute, use the function:
+
+		int
+		v_uloff();
+
+
+	2.16	Change Symbol Generator
+		=======================
+
+	To change to a new symbol generator, use the function:
+
+		int
+		v_sgchange(sgn)
+		int	sgn;
+
+	If the symbol generator specified by 'sgn' is not defined, the old
+	symbol generator is kept.
+	It is not allowed to change symbol generator for a text window.
+
+
+	2.17	Get Mouse Position
+		==================
+
+	To get the current position of the mouse pointer (relative the lower
+	left corner of the virtual screen), use the function:
+
+		int
+		v_gmouse(xp, yp)
+		int	*xp;
+		int	*yp;
+
+	On return 'xp' and 'yp' will contain the current position of the mouse
+	pointer.
+
+
+	2.18	Enable Haircross Cursor
+		=======================
+
+	To replace the normal mouse pointer with a haircross cursor, use the
+	function:
+
+		int
+		v_hcross(x, y, xsize, ysize)
+		int	x;
+		int	y;
+		int	xsize;
+		int	ysize;
+
+	When the mouse pointer points into the area with lower left corner at
+	x,y, of width 'xsize', and of height 'ysize' in this window, it is
+	replaced by a haircross cursor. The haircross is disabled if 'xsize'
+	and/or 'ysize' are zero.
+
+
+	2.19	Dot
+		===
+
+		int
+		v_dot(x, y)
+		int	x;
+		int	y;
+
+	Manipulates the pixel at position x,y according to the current colours,
+	pattern, and modes.
+
+
+	2.20	Colour Dot
+		==========
+
+		int
+		v_cdot(x, y, col)
+		int	x;
+		int	y;
+		col_t	col;
+
+	Sets the pixel at position x,y to the colour 'col'.
+
+
+	2.21	Get Dot
+		=======
+
+		int
+		v_getdot(x, y, colp)
+		int	x;
+		int	y;
+		col_t	*colp;
+
+	This function gets the colour of the pixel at position x,y. The result
+	is put at the location pointed to by 'colp'. If the specified position
+	is outside the virtual screen, DRW_ERR is returned and the value at
+	'colp' is of no significance. If the specified pixel is not visible
+	and the bitmap is not saved for the window, the colour value is set
+	to zero.
+
+
+	2.22	Line
+		====
+
+		int
+		v_line(x1, y1, x2, y2)
+		int	x1;
+		int	y1;
+		int	x2;
+		int	y2;
+
+	Draws a line from the point x1,y1 to the point x2,y2 using the current
+	colours, pattern, and modes.
+
+
+	2.23	Colour Line
+		===========
+
+		int
+		v_cline(x1, y1, x2, y2, col)
+		int	x1;
+		int	y1;
+		int	x2;
+		int	y2;
+		col_t	col;
+
+	Draws a line from the point x1,y1 to the point x2,y2 using the colour
+	'col'.
+
+
+	2.24	Rectangle
+		=========
+
+		int
+		v_rect(x1, y1, x2, y2)
+		int	x1;
+		int	y1;
+		int	x2;
+		int	y2;
+
+	Draws a rectangle with one corner at x1,y1 and the opposite corner at
+	x2,y2 using the current colours, pattern, and modes.
+
+
+	2.25	Polyline
+		========
+
+		int
+		v_polyl(n, bp)
+		int	n;
+		pix_d	*bp;
+
+	Draws a polyline consisting of n-1 line segments. 'bp' points to
+	'n' coordinate pairs (i.e. the size of 'bp' is 2*n) describing the
+	corners of the polyline. The first two elements of 'bp' is the
+	starting position of the polyline. The polyline is drawn using the
+	current colours, pattern, and modes.
+
+
+	2.26	Polygon
+		=======
+
+		int
+		v_polyg(n, bp)
+		int	n;
+		pix_d	*bp;
+
+	Draws a polygon consisting of n-1 line segments plus a line from the
+	end of the last segment back to the starting point. 'bp' points to
+	'n' coordinate pairs (i.e. the size of 'bp' is 2*n) describing the
+	corners of the polygon. The first two elements of 'bp' is the starting
+	position of the polygon. The polygon is drawn using the current
+	colours, pattern, and modes.
+
+
+	2.27	Circle
+		======
+
+		int
+		v_circ(xc, yc, r)
+		int	xc;
+		int	yc;
+		int	r;
+
+	Draws a circle with the center at the point xc,yc and with the
+	absolute value of 'r' as radius. If 'r' is positive the circle is
+	drawn clockwise, otherwise counter-clockwise. The circle is drawn
+	using the current colours, pattern, and modes.
+
+
+	2.28	Filled Circle
+		=============
+
+		int
+		v_fcirc(xc, yc, r)
+		int	xc;
+		int	yc;
+		int	r;
+
+	Draws a filled circle with the center at the point xc,yc and of radius
+	'r'. The filled circle is drawn using the current colours, pattern,
+	and modes.
+
+
+	2.29	Ellipse
+		=======
+
+		int
+		v_ellip(xc, yc, a, b, dx)
+		int	xc;
+		int	yc;
+		int	a;
+		int	b;
+		int	dx;
+
+	Draws an ellipse with the center at the point xc,yc. The x radius is
+	the absolute value of 'dx' and a/b specifies the ratio between the
+	squared x and y radiuses, i.e. (dx/dy)**2. If 'dx' is positive the
+	ellipse is drawn clockwise, otherwise counter-clockwise.
+	The ellipse is drawn using the current colours, pattern, and modes.
+
+
+	2.30	Arc
+		===
+
+		int
+		v_arc(xc, yc, xs, ys, xe, ye, dir)
+		int	xc;
+		int	yc;
+		int	xs;
+		int	ys;
+		int	xe;
+		int	ye;
+		int	dir;
+
+	Draws an arc starting at the point xs,ys and ending at xe,ye. The
+	center of the arc is at xc,yc. The arc is drawn counter-clockwise if
+	'dir' is zero, otherwise clockwise.
+	The arc is drawn using the current colours, pattern, and modes.
+
+
+	2.31	Length Arc
+		==========
+
+		int
+		v_larc(xc, yc, xs, ys, len, xep, yep)
+		int	xc;
+		int	yc;
+		int	xs;
+		int	ys;
+		int	len;
+		int	*xep;
+		int	*yep;
+
+	Draws an arc starting at the point xs,ys and with center at xc,yc.
+	The absolute value of 'len' is the number of vertical and horizontal
+	pixel steps for the arc, i.e. a full circle is drawn when 'len' is 8
+	times the circle radius. The arc is drawn counter-clockwise if 'len'
+	is positive and clockwise if 'len' is negative. On exit the integers
+	pointed to by 'xep' and 'yep' have received the end point of the arc.
+	The arc is drawn using the current colours, pattern, and modes.
+	Note that this function is included for compatibility reasons. It is
+	much slower than the v_arc() function, which should be used instead.
+
+
+	2.32	Ellipse Arc
+		===========
+
+		int
+		v_earc(a, b, xc, yc, xs, ys, xe, ye, dir)
+		int	a;
+		int	b;
+		int	xc;
+		int	yc;
+		int	xs;
+		int	ys;
+		int	xe;
+		int	ye;
+		int	dir;
+
+	Draws an ellipse arc starting at the point xs,ys and ending at xe,ye.
+	The center of the ellipse arc is at xc,yc. a/b specifies the ratio
+	between the squared x and y radiuses, i.e. (dx/dy)**2. The arc is
+	drawn counter-clockwise if 'dir' is zero, otherwise clockwise.
+	The ellipse arc is drawn using the current colours, pattern, and
+	modes.
+
+
+	2.33	Filled Rectangle
+		================
+
+		int
+		v_fill(x1, y1, x2, y2)
+		int	x1;
+		int	y1;
+		int	x2;
+		int	y2;
+
+	Fills the rectangle with one corner at x1,y1 and the opposite corner
+	at x2,y2 using the current colours, pattern, and modes.
+
+
+	2.34	Colour Filled Rectangle
+		=======================
+
+		int
+		v_cfill(x1, y1, x2, y2, col)
+		int	x1;
+		int	y1;
+		int	x2;
+		int	y2;
+		col_t	col;
+
+	Fills the rectangle with one corner at x1,y1 and the opposite corner
+	at x2,y2 using the colour 'col'.
+
+
+	2.35	Paint
+		=====
+
+		int
+		v_paint(x, y, edgc, eflg)
+		int	x;
+		int	y;
+		col_t	edgc;
+		int	eflg;
+
+	Paints a closed area. x,y is a point inside the closed area to be
+	painted. If 'eflg' is zero the colour specified by 'edgc' is  the
+	boundary colour, otherwise all colours but 'edgc' are boundary
+	colours. The current background and foreground colours in the window
+	are always acting as boundary colours too.
+	The area is painted using the current colours and pattern. Note that
+	the paint is always performed using replace operation mode - WD_ORPL -
+	and the colour mode WD_C01 (see Set Colours). Also note that paint
+	overides the bitplanes set by v_bplanes(), the paint is always
+	performed in all bitplanes.
+
+
+	2.36	Polygon Fill
+		============
+
+		int
+		v_polyfill(fpp, bflag)
+		union	fpolydt	*fpp;
+		int		bflag;
+
+	This function performs a polygon fill consisting of one or more
+	polygons. 'fpp' points to the data for the polygon(s) and must be
+	organized as follows: The first element must contain the number of
+	polygons, then the polygons shall follow one by one. Each polygon
+	shall start with a count telling the number of corners in it, followed
+	by the corners. The last corner in each polygon MUST be the same as
+	the starting point. 'bflag' tells whether the polygon boundary shall
+	be filled or not. If 'bflag' is zero the boundary is filled, otherwise
+	it is not.
+	The areas of the polygon(s) which are filled are those which one must
+	cross an odd number of lines to reach (if starting from the outside of
+	he polygons).
+	The declaration of the 'fpolydt' union can be found in the header file
+	wdidraw.h.
+
+
+	2.37	Pixel Write
+		===========
+
+		int
+		v_pxwrt(xs, xe, y, colp)
+		int	xs;
+		int	xe;
+		int	y;
+		col_t	*colp;
+
+	This function is used to write an array of pixel data to a window.
+	The current graphic operation mode for the window is used when writing
+	the data.
+	The data is written on the pixel row specified by 'y', starting at
+	'xs' and ending at 'xe'. 'colp' points to the colour data array to be
+	written. The array is supposed to consist of ABS(xs - xe) + 1
+	elements, where ABS() is the absolute value.
+	Note that the colour data is written from right to left if 'xs' is
+	greater than 'xe'.
+
+
+	2.38	Clear All
+		=========
+
+		int
+		v_clrall()
+
+	Clears the whole virtual screen using the current background colour.
+	If the window is a text window, all symbols are replaced by spaces
+	(code 32 decimal).
+
+
+	2.39	Clear
+		=====
+
+		int
+		v_clear(left, right, down, up)
+		int	left;
+		int	right;
+		int	down;
+		int	up;
+
+	Clears the area with left side 'left', right side 'right', lower side
+	'down', and upper side 'up' using the current background colour.
+	If the window is a text window, the specified area is rounded to whole
+	symbol boxes and all symbols in the area is replaced by spaces (code
+	32 decimal).
+
+
+	2.40	Disable Drawing of the Last Point
+		=================================
+
+		int
+		v_offep()
+
+	When the functions v_line(), v_cline(), v_polyl(), v_arc(), and
+	v_earc() are used the end point are normally drawn (default when a
+	new window has been opened). This function disables the drawing of
+	the end point.
+
+
+	2.41	Enable Drawing of the Last Point
+		================================
+
+		int
+		v_onep()
+
+	This function enables the drawing of the end point when the functions
+	v_line(), v_cline(), v_polyl(), v_arc(), and v_earc() are used. See
+	the Disable Drawing of the Last Point section.
+
+
+	2.42	Set Bitplanes Mask
+		==================
+
+		int
+		v_bplanes(mask)
+		col_t	mask;
+
+	This function is used to tell the WDI which bitplanes that shall be
+	affected when drawing in the window. All bitplanes where the
+	corresponding bit in 'mask' is zero, are left unaffected when drawing
+	in the window. In some cases this mask is ignored. These cases are
+	indicated in the description of the corresponding function.
+	When a window is opened, all bits in 'mask' are set.
+
+
+	2.43	Pattern
+		=======
+
+		int
+		v_pattern(start, n, bp)
+		int	start;
+		int	n;
+		word	*bp;
+
+	Loads the pattern in the array pointed to by 'bp' into the pattern
+	RAM starting at elemnt 'start'. 'n' is the number of elements in 'bp'
+	(start + n <= 16).
+
+
+	2.44	Set Pattern Area
+		================
+
+		int
+		v_sparea(psx, psy, pex, pey)
+		int	psx;
+		int	psy;
+		int	pex;
+		int	pey;
+
+	Sets up the starting (psx,psy) and ending (pex,pey) points of the
+	pattern used for drawing.
+	The current pattern pointer is set to psx,psy.
+	The following relations must hold:
+
+		0 <= psx <= pex <= 15
+		0 <= psy <= pey <= 15
+
+
+	2.45	Set Current Pattern Pointer
+		===========================
+
+		int
+		v_scpp(ppx, ppy)
+		int	ppx;
+		int	ppy;
+
+	Sets the current pattern pointer to ppx,ppy.
+	The following relations must hold:
+
+		psx <= ppx <= pex
+		psy <= ppy <= pey
+
+
+	2.46	Set Operation Mode
+		==================
+
+		int
+		v_sopmod(opm)
+		int	opm;
+
+	This function sets the (graphic) operation mode when drawing and
+	writing symbols in the window. The following operation modes can
+	be set:
+
+		WD_ORPL		Replace mode.
+		WD_OOR		OR mode.
+		WD_OAND		AND mode.
+		WD_OEOR		EOR (Exclusive OR) mode.
+		WD_OCEQ		Conditional replace, replace if the old
+				contents is equal to the Comparision Colour
+				(overides the bitplanes mask).
+		WD_OCNE		Conditional replace, replace if the old
+				contents is not equal to the Comparision Colour
+				(overides the bitplanes mask).
+		WD_OCLT		Conditional replace, replace if the old
+				contents is less than the Comparision Colour
+				(overrides the bitplanes mask).
+		WD_OCGT		Conditional replace, replace if the old
+				contents is greater than the Comparision
+				Colour (overrides the bitplanes mask).
+
+	The definition of these constants can be found in the header file
+	wdidraw.h.
+
+
+	2.47	Set Colour Mode
+		===============
+
+		int
+		v_scolmod(colm)
+		int	colm;
+
+	This function sets the colour mode when drawing and writing symbols
+	in the window. The following colour modes can be set:
+
+		WD_C01	If the corresponding bit in the patterm RAM is zero,
+			use the background colour and if the bit is one, use
+			the foreground colour.
+		WD_C1	If the corresponding bit in the pattern RAM is one,
+			use the foreground colour, otherwise do not change
+			the pixel.
+		WD_C0	If the corresponding bit in the pattern RAM is zero,
+			use the background colour, otherwise do not change
+			the pixel.
+		WD_CPR	Use the pattern RAM contents as colour data.
+
+	The definition of these constants can be found in the header file
+	wdidraw.h.
+
+
+	2.48	Set Modes
+		=========
+
+		int
+		v_smodes(opm, col)
+		int	opm;
+		int	col;
+
+	Sets both the operation mode ('opm') and colour mode ('col') for
+	drawing in the window. See Set Operation Mode and Set Colour Mode.
+
+
+	2.49	Set Background Colour
+		=====================
+
+		int
+		v_sbcolr(bcol)
+		col_t	bcol;
+
+	Sets the background colour for the window, i.e. the colour used when
+	a bit in the pattern RAM is zero. Note that this colour is not used
+	when writing symbols (see Alter Symbol Foreground and Background
+	Colours).
+
+
+	2.50	Set Foreground Colour
+		=====================
+
+		int
+		v_sfcolr(fcol)
+		col_t	fcol;
+
+	Sets the foreground colour for the window, i.e. the colour used when
+	a bit in the pattern RAM is one. Note that this colour is not used
+	when writing symbols (see Alter Symbol Foreground and Background
+	Colours).
+
+
+	2.51	Set Colours
+		===========
+
+		int
+		v_scolrs(bcol, fcol)
+		col_t	bcol;
+		col_t	fcol;
+
+	Sets both the background colour ('bcol') and the foreground colour
+	('fcol') for the window.
+
+
+	2.52	Set the Invert Mask
+		===================
+
+		int
+		v_invmsk(imsk)
+		col_t	imsk;
+
+	Sets the invert mask for the window (see Open a Window).
+
+
+	2.53	Set the Comparision Colour
+		==========================
+
+		int
+		v_sccmp(ccmp)
+		col_t	ccmp;
+
+	Sets the comparision colour for the window. This is used by some of
+	the operation modes (see Set Operation Mode). Initially the
+	Comparision colour is set to the background colour of the window.
+
+
+	2.54	Set Clipping Area
+		=================
+
+		int
+		v_scarea(x, y, xsize, ysize)
+		int	x;
+		int	y;
+		int	xsize;
+		int	ysize;
+
+	Sets the clipping area to the rectangle with lower left corner at
+	x,y and of width 'xsize' and height 'ysize'.
+	If 'xsize' equals zero the whole width of the virtual screen is set
+	to the clipping area and if 'ysize' equals zero the whole height of
+	the virtual screen is set to the clipping area.
+	Initially the clipping area is set to the whole virtual screen.
+
+
+	3.	Utility Functions
+		=================
+
+	The following are functions of general interest which may be used
+	by programs using the WDI library.
+
+
+	3.1	Memory Copy
+		===========
+
+	To copy a block of memory from one area to another, use the function:
+
+		v_cpmem(sp, dp, size)
+		char	*sp;
+		char	*dp;
+		int	size;
+
+	'sp' is a pointer to the start of the source and 'dp' is a pointer to
+	the start of the destination. 'size' is the number of bytes to copy.
+
+
+	4.	User Supplied Functions
+		=======================
+
+	The program which uses the WDI must supply a number of functions as
+	described below.
+
+
+	4.1	Put Characters on Keyboard Buffer
+		=================================
+
+	When there are characters to put on the keyboard buffer for a window
+	(input from the keyboard or icon report sequence) the WDI calls the
+	function:
+
+		u_inchar(wn, cp, len, flag)
+		int	wn;
+		char	*cp;
+		int	len;
+		int	flag;
+
+	'wn' is the number of the window, 'cp' a pointer to the start of a
+	string containing the characters, 'len' the length of the string, and
+	'flag' indicates if the characters comes from the keyboard or an icon
+	(zero if keyboard, non-zero if icon).
+
+
+	4.2	Mouse Change Reports
+		====================
+
+	Mouse changes are reported to the top level window by calling the
+	function:
+
+		u_mrep(wn, x, y, type)
+		int	wn;
+		int	x;
+		int	y;
+		int	type;
+
+	'wn' is the number of the window, 'x' and 'y' the current position of
+	the mouse pointer (relative the lower left corner of the virtual
+	screen), and 'type' indicates the type of change (see section the
+	section Mouse Change).
+
+
+	4.3	Wait for Mouse Change
+		=====================
+
+	When the WDI has to wait for a mouse change to occur it calls the
+	function:
+
+		int
+		u_wmous(xp, yp)
+		int	*xp;
+		int	*yp;
+
+	When the mouse has changed in some way, the integers pointed to by
+	'xp' and 'yp' shall be updated with the position of the mouse and
+	the type of change shall be returned (see the section Mouse Change).
+	If the type is not M_MOVE the values in the integers pointed to by
+	'xp' and 'yp' are not used.
+	Note that a mouse change reported by this function, shall NOT be
+	reported by calling the v_mousch() function.
+
+
+	4.4	Send Icon Report Sequence Check
+		===============================
+
+	When the I_RQST flag for an icon is set and the icon has been used,
+	the WDI calls the following function to decide if the report shall
+	be sent or not:
+
+		int
+		u_siconck(wn)
+		int	wn;
+
+	'wn' is the window number for the window containing the icon.
+	The sequence is sent if the returned value is non-zero.
+
+
+	4.5	Text Copying
+		============
+
+	When text shall be copied from one window to another the WDI calls
+	the function:
+
+		u_cptxt(wn, cols, rows)
+		int	wn;
+		int	cols;
+		int	rows;
+
+	to inform the user that text shall be copied to the window 'wn'.
+	The size of the text is 'cols' columns and 'rows' rows.
+	The v_cptxt() function is used to access the text and the v_dcptxt()
+	function is used to inform the WDI that the text copy buffer is not
+	needed any longer.
+
+
+	5.	Functions Automatically Supported by the WDI
+		============================================
+
+	The WDI automatically moves a pointer around the screen when the
+	mouse is moved (if the mouse is enabled).
+
+	If the mouse pointer points to an icon, the icon area is inverted if
+	this shall be done, and if "Command Begin" is given from the mouse,
+	the specified sequence is put on the keyboard buffer for the window.
+
+	If the mouse pointer points to a marked area in the lower right
+	corner of the window border and "Command Begin" is given from the
+	mouse, the size of the window can be changed by moving the mouse
+	around. The operation is suspended when "Command End" is given from
+	the mouse.
+
+	To move a window (including the virtual screen) around, put the
+	pointer on the mark at the upper right corner of the border, issue a
+	"Command Begin" from the mouse and move the window by moving the
+	mouse. To stop the operation, issue a "Command End".
+
+	To change the part of the virtual screen which is visible in the
+	window put the pointer on one of the four scroll arrows and issue a
+	"Command Begin" from the mouse.
+	An alternative is to put the mouse pointer on the horizontal or the
+	vertical visible indicator, issue a "Command Begin", and drag the
+	indicator to the desired location. The window is scrolled when a
+	"Command End" is issued.
+
+	If the pointer is put on the mark at the upper left corner of the
+	border (close box) and a "Command Begin" is issued from the mouse,
+	a user specified function may be called (see Window Close Box Action).
+
+	To copy a region (a rectangle) of text from one window to another, put
+	the mouse pointer at the character in one of the corners of the
+	rectangle, issue a "Copy Begin" and move the mouse pointer to the
+	opposite corner of the rectangle and issue a "Copy End" command.
+	The marked region is now indicated by four lines surrounding it.
+	To abort the copy operation, issue any command except "Copy Begin",
+	otherwise move the mouse pointer to the destination window and issue
+	another "Copy Begin", causing the marked region to be copied.
+
+	To make a window the top level window, put the mouse pointer on the
+	window and issue a "Level Command" from the mouse. If the window
+	already is the top level window, the window is moved to the bottom
+	instead. If the pointer is pointing to the background or a special
+	window, the top level window is put at the bottom.

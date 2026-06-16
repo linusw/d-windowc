@@ -1,0 +1,58 @@
+#
+# This script installs the different XV10.R4 character fonts in the correct
+# directory.
+#
+
+CP="copy -m"
+FD=/usr/lib/DWindowC/fonts/b
+
+$CP 6x10      $FD/f0200
+$CP 6x13      $FD/f0201
+$CP 8x13      $FD/f0202
+$CP 9x15      $FD/f0203
+$CP accord    $FD/f0204
+$CP accordb   $FD/f0205
+$CP cmi5      $FD/f0206
+$CP cmr7      $FD/f0207
+$CP cmsy7     $FD/f0208
+$CP cor       $FD/f0209
+$CP ctl25     $FD/f0210
+$CP cyr30     $FD/f0211
+$CP delgat    $FD/f0212
+$CP dotx1     $FD/f0213
+$CP doty4     $FD/f0214
+$CP doty5     $FD/f0215
+$CP germ35    $FD/f0216
+$CP helv10    $FD/f0217
+$CP helv10b   $FD/f0218
+$CP helv12    $FD/f0219
+$CP helv12b   $FD/f0220
+$CP helv12i   $FD/f0221
+$CP ice34     $FD/f0222
+$CP kata30    $FD/f0223
+$CP kilter    $FD/f0224
+$CP kilter10  $FD/f0225
+$CP kilter28  $FD/f0226
+$CP kilter28b $FD/f0227
+$CP kilterb   $FD/f0228
+$CP kiltercrn $FD/f0229
+$CP kilterd   $FD/f0230
+$CP kilterdb  $FD/f0231
+$CP micr25    $FD/f0232
+$CP nil2      $FD/f0233
+$CP nonb44    $FD/f0234
+$CP noni44    $FD/f0235
+$CP oldeng    $FD/f0236
+$CP rune32    $FD/f0237
+$CP sbdi40    $FD/f0238
+$CP sbdr40    $FD/f0239
+$CP timrom10  $FD/f0240
+$CP timrom10b $FD/f0241
+$CP timrom10i $FD/f0242
+$CP timrom12  $FD/f0243
+$CP timrom12b $FD/f0244
+$CP timrom12i $FD/f0245
+$CP vstadoc   $FD/f0246
+$CP vtbold    $FD/f0247
+$CP vtdwidth  $FD/f0248
+$CP vtsingle  $FD/f0249

@@ -1,0 +1,1394 @@
+	THE D-WindowC WINDOW SHELL PREPROCESSOR - WSHPP
+
+
+	1.	INTRODUCTION
+		============
+
+	WSHPP is a preprocessor for the window shell - WSH. As input it takes
+	a text file describing the menu's and other things to be used to start
+	programs, open pull down menus, etc. when using the D-WindowC window
+	handler. The output is in a compact binary format which the window
+	shell can handle efficiently.
+	WSHPP can also produce single data structures to be used by other
+	programs when creating windows, setting up icons, etc.
+
+
+	2.	COMMAND SYNTAX
+		==============
+
+	The syntax of WSHPP is:
+
+	  wshpp [-n] [-q] [<infile>] [-o <outfile>]
+		[-x <struc> <outfile> [-x <struc> <outfile> [...]]]
+
+	<infile> is the input text file. If it is not specified, the standard
+	input is used instead.
+	The '-o' option specifies the filename of the WSH data output file.
+	The '-x' option with its two following arguments specifies a single
+	structure to be output to a file (see part 4).
+	If no '-x' or '-o' options are given, the WSH data is written to the
+	file .windowmenu, which is the file WSH reads by default. No WSH data
+	file is generated if no '-o' and one or more '-x' options are
+	specified.
+	All or some of the outfiles may be replaced by a dash (-), in which
+	case the corresponding data is written to the standard output (all
+	messages displayed by WSHPP are written to the standard error output).
+	This is intended to be used together with pipes.
+	The '-n' option is used if no output file at all shall be generated.
+	Normally WSHPP displays a message on the standard error output
+	when a file has been written. This message is suppressed by the '-q'
+	option.
+	All error messages displayed by WSHPP are by default in english.
+	However if the environment variable LANGUAGE is set to 'swedish', all
+	error messages are displayed in swedish instead.
+
+
+	3.	THE FORMAT OF THE INPUT FILE
+		============================
+
+	The input file consists of "pseudo" instructions and descriptions of
+	data items and action items.
+
+	There is one "pseudo" instruction:
+
+	  constant	Assigns a value to a constant.
+
+	The data items are:
+
+	  window	Data for a window.
+	  alter		Alteration data for a window.
+	  flags		Window flags data.
+	  header	Data for a window header.
+	  icon		Data for an icon.
+	  pointer	Data for the layout of a mouse pointer.
+	  background	Data for a background pattern.
+	  colormap	Colour map table data.
+	  fontmap	Font map table data.
+	  palette	Palette table data.
+	  string	A character string.
+	  directory	A directory pathname.
+	  command	A command (the file name and the arguments).
+	  environ	Environment strings used to modify the environment.
+	  sleep		Sleep time.
+	  filemask	File creation mask.
+	  ignore	Signals to ignore.
+	  priority	Priority increment.
+
+	The action items are:
+
+	  init		Describes what to do on initialization.
+	  menu		Describes a menu window.
+	  choice	Describes a choice which can be made from a menu
+			window.
+	  action	Describes the action when a certain choice has been
+			chosen.
+	  terminal	Describes a terminal window, i.e. a window running
+			a program.
+	  error		Describes what action to take if a fatal error occurs.
+
+	The data and action items can be given in any order.
+
+
+	3.1	Pseudo Instructions
+		===================
+
+	The only "pseudo" instruction is the 'constant' instruction which is
+	used to assign a value to a constant. The syntax is:
+
+	  constant <name> : <expression>
+
+	<name> is the name of the constant. It must start with a capital
+	letter or an underscore character (_) and the following characters
+	must be capital letters, decimal digits, or the underscore character.
+	The first 31 characters of the name are significant.
+	<expression> is an arithmetic expression (see section 3.4.2) which
+	is the value to be assigned to the constant. Note that a possible
+	refered constant in <expression> must already has been defined.
+	An exmaple:
+
+	  constant WHITE : 1
+
+	To "undefine" a constant, do not specify any expression, i.e.
+
+	  constant WHITE :
+
+	If a constant is being redefined a warning is issued.
+	Some predefined constants exists. These are listed in Appendix A.
+
+
+	3.2	Data Items
+		==========
+
+	The description of a data item consists of its name, which is the name
+	of the item followed by a label. The label consists of capital
+	letters, decimal digits, and the underscore character (_) and the
+	first 31 characters of the label are significant. The first character
+	in the label may be any of these characters.
+	A colon separates the name from the data. The data either consists of:
+
+	  (i)	one string (string, directory),
+	  (ii)	several strings separated by commas (environ, command), or
+	  (iii)	keywords (with corresponding values) and flags (window, alter,
+		flags, header, icon, pointer, background, colormap, fontmap,
+		palette, sleep, filemask, ignore, priority).
+
+	The string in (i) is the rest of the line after the first colon. The
+	strings in (ii) are those between the first colon and a comma or a
+	newline, between two commas, or between a comma and a newline.
+	Data items in (iii) consists of 4-letter keywords, optionally followed
+	by a value, separated by colons. If it is a numerical value, the
+	keyword shall be followed by a '#' character and an arithmetic
+	expression. The format of the expressions is described in section
+	3.4.2. If the value is a string, the keyword shall be followed by an
+	'=' character and the string terminated by a colon or a newline.
+	A flag consists of just a keyword and if it is present the flag is
+	set, otherwise it is reset. See section 3.4.3 for a more detailed
+	description of the format of strings.
+	A line can be continued on the next line by ending the line with a
+	backslash.
+
+
+	3.2.1	Window
+		======
+
+	The window data item gives the data for a window. The following
+	numerical values may be specified (i.e. the keyword shall be followed
+	by a '#' character and an arithmetic expression):
+
+	  vxor		The x coordinate of the lower left corner of the
+			virtual screen relative the lower left corner of the
+			screen.
+
+	  vyor		The y coordinate of the lower left corner of the
+			virtual screen relative the lower left corner of the
+			screen.
+
+	  vxsz		The horizontal size in units of pixels of the virtual
+			screen.
+
+	  vysz		The vertical size in units of pixels of the virtual
+			screen.
+
+	  wxor		The x coordinate of the lower left corner of the
+			window relative the lower left corner of the virtual
+			screen.
+
+	  wyor		The y coordinate of the lower left corner of the
+			window relative the lower left corner of the virtual
+			screen.
+
+	  wxsz		The horizontal size in units of pixels of the window.
+
+	  wysz		The vertical size in units of pixels of the window.
+
+	  bbcl		The border background colour.
+
+	  bfcl		The border foreground colour.
+
+	  wbcl		The (initial) window background colour.
+
+	  wfcl		The (initial) window foreground colour.
+
+	  imsk		If the 'exbf' flag is not specified this value is used
+			to construct the alpha cursor and the haircross mouse
+			cursor. The bits corresponding to set bits in 'imsk'
+			are inverted in all pixels occupied by the alpha
+			cursor and the haircross mouse cursor.
+
+	  bord		The type of the window border.
+			The different types are (N = No border, S = Single
+			line border, D = Double lines border):
+
+			  Border	Left	Right	Upper	Lower
+			   type		side	side	side	side
+			=============================================
+			  NOBORDER	 N	  N	  N	  N
+			  SLBORDER	 S	  S	  S	  S
+			  DLBORDER	 D	  D	  D	  D
+			  DSSSBORD	 D	  S	  S	  S
+			  SDSSBORD	 S	  D	  S	  S
+			  SSDSBORD	 S	  S	  D	  S
+			  SSSDBORD	 S	  S	  S	  D
+			  DDSSBORD	 D	  D	  S	  S
+			  DSDSBORD	 D	  S	  D	  S
+			  DSSDBORD	 D	  S	  S	  D
+			  SDDSBORD	 S	  D	  D	  S
+			  SDSDBORD	 S	  D	  S	  D
+			  SSDDBORD	 S	  S	  D	  D
+			  DDDSBORD	 D	  D	  D	  S
+			  DDSDBORD	 D	  D	  S	  D
+			  DSDDBORD	 D	  S	  D	  D
+			  SDDDBORD	 S	  D	  D	  D
+
+	  symb		The initial alpha font for the window.
+
+	  ttyp		Terminal type, i.e. which terminal type the window
+			shall emulate. The following alternatives exists:
+
+			  T_VG100 - VG100 emulation.
+			  T_VG200 - VG200 emulation.
+			  T_T4105 - Tektronix 4105 emulation.
+			  T_T4010 - Tektronix 4010 emulation.
+			  T_ADM3A - Lear Siegler ADM-3A emulation.
+
+	  clsg		The signal to be sent to processes in the window when
+			the close box is used. Specify a value of zero if no
+			signal shall be sent. The signal is sent to all
+			processes that belongs to the same process group as
+			the first process had when it was started in the
+			window. This signal is ignored for menu windows.
+
+	  chsg		The signal to be sent to processes in the window when
+			the window has changed in such a way that the whole or
+			some part of it has to be redrawn. Specify a value of
+			zero if no signal shall be sent. The signal is sent to
+			all processes that belongs to the same process group
+			as the first process had when it was started in the
+			window. This signal is of no significance for menu
+			windows.
+
+	  tpsg		The signal used to signal that the window has moved to
+			the top level. Specify a value of zero if no signal
+			shall be sent. The signal is sent to all processes
+			that belongs to the same process group as the first
+			process had when it was started in the window. This
+			signal is of no significance for menu windows.
+
+	  ntsg		The signal used to signal that the window has moved
+			from the top level. Specify a value of zero if no
+			signal shall be sent. The signal is sent to all
+			processes that belongs to the same process group as
+			the first process had when it was started in the
+			window. This signal is of no significance for menu
+			windows.
+
+	The following flags may be specified:
+
+	  hscr		The scroll left and right boxes and the horizontal
+			scroll bar shall be present in the border. Note that
+			these are only visible if the width of the window is
+			less than the width of the virtual screen.
+
+	  vscr		The scroll up and down boxes and the vertical scroll
+			bar shall be present in the border. Note that these
+			are only visible if the height of the window is less
+			than the height of the virtual screen.
+
+	  clbx		The close box shall be present in the border. This
+			flag is ignored for menu windows.
+
+	  szbx		The size box shall be present in the border.
+
+	  mvbx		The move box shall be present in the border.
+
+	  sbmp		Save the bitmap contents of the virtual screen, i.e.
+			the window handler internally holds a bitmap copy of
+			the contents of the virtual screen and automatically
+			updates the contents of the window when, for example,
+			an obscured part becomes visible.
+			At most one of the flags 'sbmp' and 'stxt' may be set.
+
+	  stxt		Save the text contents of the virtual screen, i.e. the
+			window handler internally holds a copy of the
+			character contents of the virtual screen and
+			automatically rewrites the necessary characters when,
+			for example, an obscured part becomes visible.
+			At most one of the flags 'sbmp' and 'stxt' may be set.
+			This flag must be set if it shall be possible to copy
+			text from this window to another window using the
+			mouse.
+			This flag is ignored by Tektronix 4105 emulating
+			windows.
+			The following escape sequences does not work in VG100
+			emulating "text" windows:
+
+			  - Select Character Set.
+			  - Set Text Cursor.
+
+	  tsiz		The size of the virtual screen, the size of the
+			window, and the origin of the window are supposed to
+			be given in units of characters boxes instead of
+			pixels. In this case the origin of the window shall
+			be specified relative to the upper left corner of the
+			virtual screen.
+
+	  lock		The window will be locked on the top level.
+
+	  novr		The window must not be overlapped by another window.
+
+	  nmov		The window must not be moved or change size.
+
+	  alls		The window must be the whole virtual screen.
+
+	  spec		Special window. A special window will be added on the
+			lowest level (i.e. below all other windows). Special
+			windows are always on lower levels than than non-
+			special windows and their levels does not change when
+			the level of other windows are changed.
+
+	  ikbd		Input from the keyboard is ignored by this window,
+			however icons still works.
+			This flag is of no significance for menu windows.
+
+	  exbf		The alpha cursor and the haircross mouse cursor are
+			constructed by swapping the current window background
+			and foreground colours. If this flag is set the value
+			of 'imsk' is of no significance.
+
+	  curo		The alpha cursor is initially visible in the window.
+
+	  blon		The alpha cursor blink is initially enabled (reserved
+			for future use).
+
+	The following flags are only significant if the value of 'ttyp' is
+	T_ADM3A:
+
+	  afdx		No local echo.
+
+	  acur		Cursor control enabled.
+
+	  aanl		The alpha cursor automatically moves to the first
+			position on the next line when the last character
+			of a line has been written.
+
+	  abep		The audiable beep is enabled.
+
+	  aclr		It is possible to clear the screen using the SUB
+			control character.
+
+	  aadv		Space characters between CR and LF are replaced by
+			cursor forward movements.
+
+	  alck		It is possible to lock the keyboard.
+
+	The following is an example of a small window put somewhere in the
+	middle of the screen:
+
+	  window DIAB:vxor#500:vyor#300:vxsz#100:vysz#100:\
+		     :wxor#0:wyor#0:wxsz#100:wysz#80:\
+		     :bbcl#1:bfcl#0:wbcl#1:wfcl#0:\
+		     :bord#DLBORDER:symb#0:ttyp#T_VG100:\
+		     :szbx:mvbx:\
+		     :stxt:exbf:curo
+
+	Note that all values which are not specified are set to zero.
+
+
+	3.2.2	Alter
+		=====
+
+	The alter data item gives data for a menu window alteration (i.e.
+	move and/or change size of a menu window). The following numerical
+	values may be specified (i.e. the keyword shall be followed by a
+	'#' character and an arithmetic expression):
+
+	  vxor		The x coordinate of the lower left corner of the
+			virtual screen relative the lower left corner of the
+			screen.
+
+	  vyor		The y coordinate of the lower left corner of the
+			virtual screen relative the lower left corner of the
+			screen.
+
+	  wxor		The x coordinate of the lower left corner of the
+			window relative the lower left corner of the virtual
+			screen.
+
+	  wyor		The y coordinate of the lower left corner of the
+			window relative the lower left corner of the virtual
+			screen.
+
+	  wxsz		The horizontal size in units of pixels of the window.
+
+	  wysz		The vertical size in units of pixels of the window.
+
+	The following example moves the window in the example in section 3.2.1
+	to the lower left corner of the screen:
+
+	  alter NEWPOS:vxor#50:vyor#50:\
+		      :wxor#0:wyor#0:wxsz#100:wysz#100
+
+
+	3.2.3	Flags
+		=====
+
+	The flags data item gives the data for new flags for a menu window.
+	The following flags can be specified:
+
+	  lock		The window will be locked on the top level.
+
+	  novr		The window must not be overlapped by another window.
+
+	  nmov		The window must not be moved or change size.
+
+	  alls		The window must be the whole virtual screen.
+
+	  ikbd		Input from the keyboard is ignored by this window,
+			however icons still works.
+			This flag is of no significance for menu windows.
+
+	  curo		The alpha cursor is visible in the window.
+
+	  blon		The alpha cursor blink is enabled (reserved for future
+			use).
+
+	The following example can be used to lock the window in the example in
+	section 3.2.1 at the top level:
+
+	  flags LOCK:lock:curo
+
+
+	3.2.4	Header
+		======
+
+	The header data item gives the data for a window header. The following
+	string may be specified (i.e. the keyword shall be followed by an '='
+	character and a string):
+
+	  hstr		The header string.
+
+	The following numerical value may be specified (i.e. the keyword
+	shall be followed by a '#' character and an arithmetic expression):
+
+	  symb		The alpha font used to display the header.
+
+	The following flags can be specified:
+
+	  invh		Invert the window header.
+
+	  invt		Invert the window header when the window is at the
+			top level.
+
+	The following is an example of the header ' MY PROGRAM ':
+
+	  header MY_PROGRAM:hstr= MY PROGRAM :symb#0:invt
+
+
+	3.2.5	Icon
+		====
+
+	The icon data item gives the data for an icon. The following numerical
+	values may be specified (i.e. the keyword shall be followed by a '#'
+	character and an arithmetic expression):
+
+	  xorg		The x coordinate of the lower left corner of the icon
+			relative the lower left corner of the virtual screen.
+
+	  yorg		The y coordinate of the lower left corner of the icon
+			relative the lower left corner of the virtual screen.
+
+	  xsiz		The width of the icon in units of pixels or character
+			boxes (depending on the 'tsiz' flag).
+
+	  ysiz		The height of the icon in units of pixels or character
+			boxes (depending on the 'tsiz' flag).
+
+	  imsk		If the 'exbf' flag is NOT specified, this value
+			determines how the icon shall be inverted when the
+			mouse pointer points to it. The bits corresponding
+			to set bits in 'imsk' are inverted in all pixels
+			occupied by the icon.
+			If the icon shall not be inverted set this value to
+			zero (and do not set the 'exbf' flag).
+
+	The following string may be specified (i.e. the keyword shall be
+	followed by an '=' character and a string):
+
+	  iseq		The character sequence to be put on the keyboard
+			buffer for the window. This string is of no
+			significance for menu windows.
+
+	The following flags can be specified:
+
+	  mbeg		The character sequence is put on the keyboard buffer
+			when the left mouse button is pressed.
+
+	  mend		The character sequence is put on the keyboard buffer
+			when the left mouse button is released.
+
+	  exbf		When the mouse pointer points to the icon it is
+			inverted by exchanging the current background and
+			foreground colours of the window. If this flag is
+			specified, the value of 'imsk' is of no significance.
+
+	  entr		The character sequence is put on the keyboard buffer
+			when the mouse pointer enters the icon area. The area
+			does not has to be visible for this to happen.
+			The 'mbeg' and 'mend' flags are ignored if this flag
+			is set.
+
+	  leav		The character sequence is put on the keyboard buffer
+			when the mouse pointer leaves the icon area. The area
+			does not has to be visible for this to happen.
+			The 'mbeg' and 'mend' flags are ignored if this flag
+			is set.
+
+	  rqst		The character sequence is put on the keyboard buffer
+			only if there is a pending read request to the window.
+
+	  stck		If any of the 'entr' or 'leav' flags are set, it is
+			checked if the mouse pointer already is inside or
+			outside the icon, and if so the character sequence
+			is immediately put on the keyboard buffer.
+
+	  lzer		The icon is active only if the corresponding window
+			is on the top level.
+
+	  tsiz		The origin and the size of the icon are supposed to
+			be given in units of characters boxes instead of
+			pixels. In this case the origin of the icon shall
+			be specified relative to the upper left corner of the
+			virtual screen.
+
+	The following example puts the icon in the lower left corner of a
+	virtual screen:
+
+	  icon ICON_EXAMPLE:xorg#0:yorg#0:xsiz#80:ysiz#50:\
+			   :iseq=ICON ACTIVATED:\
+			   :mbeg:mend:exbf:rqst
+
+	Note that all values which are not specified are set to zero.
+
+
+	3.2.6	Pointer
+		=======
+
+	The pointer data item gives the data for a mouse pointer layout.
+	The following numerical values can be specified (i.e. the keyword
+	shall be followed by a '#' character and one or several arithmetic
+	expressions):
+
+	  xsiz		The width of the mouse pointer in units of pixels.
+			The maximal allowed width is 32 pixels.
+
+	  ysiz		The height of the mouse pointer in units of pixels.
+			The maximal allowed height is 32 pixels.
+
+	  xpnt		The x coordinate relative the lower left corner of
+			the mouse pointer of the pointing pixel.
+
+	  ypnt		The y coordinate relative the lower left corner of
+			the mouse pointer of the pointing pixel.
+
+	  bgnd		A series of 32 32-bits masks indicating which parts of
+			the mouse pointer that shall be drawn using the
+			background colour 'bcol'. A set bit in the mask
+			indicates that the background colour shall be used
+			and a cleared bit indicates that the corresponding
+			pixel shall be left unaffected.
+			The least significant bit of the first element is the
+			lower left corner of the mouse pointer.
+			The different elements are separated by commas.
+
+	  fgnd		A series of 32 32-bits masks indicating which parts of
+			the mouse pointer that shall be drawn using the
+			foreground colour 'fcol'. A set bit in the mask
+			indicates that the foreground colour shall be used
+			and a cleared bit indicates that the corresponding
+			pixel shall be left unaffected.
+			The least significant bit of the first element is the
+			lower left corner of the mouse pointer.
+			The different elements are separated by commas.
+
+	  bcol		The background colour used to draw the mouse pointer.
+
+	  fcol		The foreground colour used to draw the mouse pointer.
+
+	The following is an example of a mouse pointer pointing in an up-left
+	direction:
+
+	  pointer MY_POINTER:\
+		:xsiz#10:ysiz#16:xpnt#1:ypnt#14:\
+		:bcol#0:fcol#1:\
+		:bgnd#0x00000000,0x000000c0,0x000000c0,0x00000060,\
+		      0x00000062,0x00000036,0x0000003e,0x000001fe,\
+		      0x000000fe,0x0000007e,0x0000003e,0x0000001e,\
+		      0x0000000e,0x00000006,0x00000002,0x00000000:\
+		:fgnd#0x000000c0,0x00000120,0x00000120,0x00000093,\
+		      0x00000095,0x00000049,0x000001c1,0x00000201,\
+		      0x00000101,0x00000081,0x00000041,0x00000021,\
+		      0x00000011,0x00000009,0x00000005,0x00000003
+
+	Note that all values which are not specified are set to zero.
+
+
+	3.2.7	Background
+		==========
+
+	The background data item gives the data for a background pattern.
+	The following numerical values can be specified (i.e. the keyword
+	shall be followed by a '#' character and one or several arithmetic
+	expressions):
+
+	  bmap		The bit pattern of a 16 x 16 pixels area representing
+			the pattern. The least significant bit of the first
+			element is the lower left corner of the pattern. The
+			background is drawn by repeating this pattern.
+			The 16 elements shall be separated by commas.
+
+	  bcol		The background background colour, i.e. the colour used
+			when the corresponding bit in the bit pattern is
+			cleared.
+
+	  fcol		The background foreground colour, i.e. the colour used
+			when the corresponding bit in the bit pattern is set.
+
+	  ccol		The colour used when drawing window contours in the
+			background.
+
+	The following is an example of a chess-patterned background pattern:
+
+	  background DIAB:bcol#0:fcol#1:ccol#2:\
+			 :ptrn#0x00ff,0x00ff,0x00ff,0x00ff,\
+			       0x00ff,0x00ff,0x00ff,0x00ff,\
+			       0xff00,0xff00,0xff00,0xff00,\
+			       0xff00,0xff00,0xff00,0xff00
+
+	Note that all values which are not specified are set to zero.
+
+
+	3.2.8	Colormap
+		========
+
+	The colormap data item gives the data for a colour map table for a
+	window.
+	The following numerical values may be specified (i.e. the keyword
+	shall be followed by a '#' character and a series of arithmetic
+	expressions):
+
+	  cmap		The colour map array. It consists of 256 elements
+			separated by commas.
+
+	The following colour map table maps colour 0 to colour 1 and colour
+	1 to colour 0 (i.e. the black and white colours are swapped) and
+	leaves the other colours unaffected.
+
+	  colormap SWAP_BLACK_WHITE:\
+		cmap#  1,  0,  2,  3,  4,  5,  6,  7,\
+		       8,  9, 10, 11, 12, 13, 14, 15,\
+		      16, 17, 18, 19, 20, 21, 22, 23,\
+		      24, 25, 26, 27, 28, 29, 30, 31,\
+		      32, 33, 34, 35, 36, 37, 38, 39,\
+		      40, 41, 42, 43, 44, 45, 46, 47,\
+		      48, 49, 50, 51, 52, 53, 54, 55,\
+		      56, 57, 58, 59, 60, 61, 62, 63,\
+		      64, 65, 66, 67, 68, 69, 70, 71,\
+		      72, 73, 74, 75, 76, 77, 78, 79,\
+		      80, 81, 82, 83, 84, 85, 86, 87,\
+		      88, 89, 90, 91, 92, 93, 94, 95,\
+		      96, 97, 98, 99,100,101,102,103,\
+		     104,105,106,107,108,109,110,111,\
+		     112,113,114,115,116,117,118,119,\
+		     120,121,122,123,124,125,126,127,\
+		     128,129,130,131,132,133,134,135,\
+		     136,137,138,139,140,141,142,143,\
+		     144,145,146,147,148,149,150,151,\
+		     152,153,154,155,156,157,158,159,\
+		     160,161,162,163,164,165,166,167,\
+		     168,169,170,171,172,173,174,175,\
+		     176,177,178,179,180,181,182,183,\
+		     184,185,186,187,188,189,190,191,\
+		     192,193,194,195,196,197,198,199,\
+		     200,201,202,203,204,205,206,207,\
+		     208,209,210,211,212,213,214,215,\
+		     216,217,218,219,220,221,222,223,\
+		     224,225,226,227,228,229,230,231,\
+		     232,233,234,235,236,237,238,239,\
+		     240,241,242,243,244,245,246,247,\
+		     248,249,250,251,252,253,254,255
+
+	Note that all values which are not specified are set to zero.
+
+
+	3.2.9	Fontmap
+		=======
+
+	The fontmap data item gives the data for a font map table for a window.
+	The following numerical values may be specified (i.e. the keyword shall
+	be followed by a '#' character and a series of arithmetic expressions
+	separated by commas):
+
+	  fmap		The font map table. It consists of pairs of font
+			numbers.
+
+	The following font map table maps font number 798 to font number 1 and
+	font number 1327 to font number 2.
+
+	  fontmap EXAMPLE:fmap#798,1,1327,2
+
+
+	3.2.9	Palette
+		=======
+
+	The palette data item gives the data for a palette table for a window.
+	The following numerical values may be specified (i.e. the keyword
+	shall be followed by a '#' character and a series of arithmetic
+	expressions):
+
+	  ptbl		The RGB intensities for all the 256 different colour
+			indices. The RGB intensities for each colour index
+			is specified as three values in the range 0 - 255.
+			The order is Red - Green - Blue.
+			The 3 * 256 colour indices shall be separated by
+			commas.
+
+	In the following example colour index 0 is set to black, colour index
+	1 is set to red, colour index 2 is set to green, colour index 3 is set
+	to blue, colour index 4 is set to white, and all the remaining colour
+	indices are set to black:
+
+	  palette PALETTE_EXAMPLE:ptbl#  0,  0,  0,\
+				       255,  0,  0,\
+				         0,255,  0,\
+				         0,  0,255,\
+				       255,255,255
+
+	Note that all values which are not specified are set to zero.
+
+
+	3.2.10	String
+		======
+
+	This data item is used to specify a string.
+	The string:
+
+		I like
+		D-WindowC!
+
+	can be specified as:
+
+	  string DWINDOWC:I like\nD-WindowC!
+
+
+	3.2.11	Directory
+		=========
+
+	This data item is used to specify a directory pathname. To specify
+	the pathname '/usr/mydir/bin', use the line:
+
+	  directory BIN:/usr/mydir/bin
+
+
+	3.2.12	Command
+		=======
+
+	This data item is used to specify a command with optional arguments.
+	To specify the 'ls -l' command, use the line:
+
+	  command LS:/bin/ls,ls,-l
+
+	'/bin/ls' is the file name, 'ls' is argument 0, and '-l' is
+	argument 1.
+
+
+	3.2.13	Environ
+		=======
+
+	This data item specifies how the environment for the program shall be
+	modified before it is executed. If the specified environment variable
+	already exist, the old one is replaced. Otherwise the environment
+	variable is added to the environment list.
+	To specify PATH to be '/usr/mydir/bin' and TERM to be 'vt100', use
+	the line:
+
+	  environ NEW_ENVIRON:PATH=/usr/mydir/bin,TERM=vt100
+
+
+	3.2.14	Sleep
+		=====
+
+	The sleep data item specifies the amount of time, in units of seconds,
+	to sleep.
+	The following numerical value may be specified (i.e. the keyword
+	shall be followed by a '#' character and an arithmetic expression):
+
+	  time		The sleep time in units of seconds.
+
+	The following example specifies a sleep time of 5 seconds:
+
+	  sleep SLEEP_FIVE_SECONDS:time#5
+
+
+	3.2.15	Filemask
+		========
+
+	The filemask data item gives a file creation mask for a command
+	started in a terminal.
+	The following numerical value may be specified (i.e. the keyword
+	shall be followed by a '#' character and an arithmetic expression):
+
+	  mask		The file creation mask (see the umask() UNIX request).
+
+	The following example specifies a file mask with no write permission
+	for the group and others:
+
+	  filemask XXX:mask#022
+
+
+	3.2.16	Ignore
+		======
+
+	By default the window shell sets all signals to the default when
+	starting a command in a terminal. The ignore data item can be used
+	to specify which signals that shall be ignored.
+	The following numerical values may be specified (i.e. the keyword
+	shall be followed by a '#' character and a series of arithmetic
+	expressions separated by commas):
+
+	  sign		The numbers of the signals to be ignored.
+
+	In the following example the SIGTERM and SIGINT signals will be
+	ignored:
+
+	  ignore IGN_SIGS:sign#TERMSIG, SIGINT
+
+
+	3.2.17	Priority
+		========
+
+	The priority data item specifies the amount the priority shall be
+	changed for a command in a terminal.
+	The following numerical value may be specified (i.e. the keyword
+	shall be followed by a '#' character and an arithmetic expression):
+
+	  incr		The priority increment (see the nice() UNIX request).
+			Note that a positive value decreases the priority.
+
+	The following example decreases the priority by 4:
+
+	  priority DECR_PRIORITY:incr#4
+
+
+	3.3	Action Items
+		============
+
+	The description of an action item consists of its name, which is the
+	item name in most cases followed by a label. A colon separates the
+	name from the description part, which consists of data items, action
+	items, or in some cases some special actions.
+
+
+	3.3.1	Init
+		====
+
+	The init action consists of a list of actions to be performed upon
+	initialization. They are executed in the specified order. The
+	following things can be specified to be performed on initialization:
+
+	  pointer	The layout of the global mouse pointer. If no pointer
+			is specified, the default mouse pointer is used.
+
+	  background	A new background pattern. The default pattern is used
+			if no background is present.
+
+	  directory	Specifies a new current directory for the window
+			shell.
+
+	  error		Specifies the action to be taken the next time an
+			error occurs when opening a menu window or setting up
+			the icons in the menu window.
+
+	  terminal	Open a terminal window with a program running in it.
+
+	  menu		The starting menu window. This must be specified.
+
+	Only one init action can be specified and therefore no label shall
+	be given.
+	An example:
+
+	  init:menu MAIN
+
+
+	3.3.2	Menu
+		====
+
+	The menu action describes a menu window, a pull down menu, etc.
+	The following things can be specified:
+
+	  window	Data for the window to be used as menu. If the window
+			already is open, the window shell checks if the window
+			already contains the desired strings and icons, and if
+			so these are not set up once more. However if the
+			contents is new, the new icons are set up and the new
+			strings are displayed. One and only one window must
+			be specified.
+
+	  header	The header of the menu window. The header is optional.
+
+	  pointer	The layout of the mouse pointer when it points into
+			this menu. If no pointer is specified, the global
+			mouse pointer is used.
+
+	  string	Text and graphic contents of the menu window.
+
+	  choice	Describes the choices which it is possible to make
+			from this menu. If no action is specified, at least
+			one choice must be specified.
+
+	  action	The specified action will be executed directly without
+			waiting for a choice to be entered by the user. If any
+			choices have been given, they are ignored.
+
+	An example:
+
+	  menu MAIN:window MAIN:choice MAIN_1:choice MAIN_2:choice MAIN_3:\
+		   :string MAIN_1:string MAIN_2
+
+	If both an action and choices are given, a warning message is issued.
+
+
+	3.3.3	Error
+		=====
+
+	The error action specifies which action list to execute when a fatal
+	error occurs when setting up a menu window. A fatal error occurs when
+	the window shell fails to open the menu window or if it fails to set
+	up any of the icons in the menu window.
+	When an error action is taken, the current error action is cleared.
+	If no error action has been specified and a fatal error occurs, the
+	window shell will exit window mode, display an error message, and then
+	exit.
+	An exmaple:
+
+	  error FATAL:action TAKE_CARE_OF_ERROR
+
+
+	3.3.4	Choice
+		======
+
+	The choice action connects an icon with the actions to be performed
+	when that icon is chosen. The following two things must be specified
+	in a choice:
+
+	  icon		The icon.
+
+	  action	The actions to be performed when the above icon is
+			chosen.
+
+	An example:
+
+	  choice RUN_MY_PROGRAM:icon RUN_MY_PROGRAM:action MY_PROGRAM
+
+
+	3.3.5	Action
+		======
+
+	The action consists of a list of actions to be performed. The actions
+	will be executed in the same order as they are specified. The
+	following items may be specified in the list:
+
+	  flags		Set up new window flags for the current menu window.
+
+	  alter		Alter the current menu window.
+
+	  pointer	Set up a new global mouse pointer.
+
+	  background	Set up a new background pattern.
+
+	  directory	Change the current directory for the window shell.
+
+	  terminal	Open a terminal window with a program running in it.
+
+	  sleep		Sleep for a while.
+
+	  error		Specifies the action to be taken the next time an
+			error occurs when opening a menu window or setting up
+			the icons in the menu window.
+
+	  menu		Go to the specified menu.
+
+	The following special actions may be specified in an action list
+	(no label shall be specified after these special actions):
+
+	  close			Close the current menu window.
+
+	  restore		Restore the screen.
+
+	  top			Move the current menu window to the top level.
+
+	  logout		Log out, i.e. exit window mode and terminate
+				the window shell. This will only work if there
+				are not any open terminal windows. The window
+				shell takes care of checking this.
+
+	At least one 'menu' must be given. If several are given, a warning is
+	issued. A warning also appears if a 'menu' does not end the list (in
+	this case the actions after the 'menu' will never be executed).
+	An example:
+
+	  action EXAMPLE:close:terminal START_PROGRAM:menu MAIN
+
+
+	3.3.6	Terminal
+		========
+
+	The terminal action describes a window to be used to run a program.
+	The following can be specified in a terminal description:
+
+	  window	Data for the window to be used as terminal. At most
+			one may be specified. If no window is specified, the
+			command will be executed with '/dev/null' as standard
+			input, output, and error output. Otherwise the window
+			will be set up as standard input, output, and error
+			output.
+
+	  header	Optional header for the terminal window.
+
+	  pointer	Layout of the mouse pointer to be used when pointing
+			into the terminal window. If no pointer is specified,
+			the global mouse pointer is used instead.
+
+	  colormap	Optional colour map table for the terminal window.
+
+	  fontmap	Optional font map table for the terminal window.
+
+	  palette	Optional palette table for the terminal window.
+
+	  icon		Optional icons to be set up before the execution
+			of the program starts. Several icons may be specified.
+
+	  string	Optional strings to be written to the terminal window
+			before the execution of the program starts. Several
+			strings may be specified.
+
+	  filemask	An optional file creation mask for the command.
+
+	  ignore	Signals to be ignored by the command. This is
+			optional.
+
+	  priority	An optional priority modification for the command.
+
+	  directory	An optional directory to move to before the execution
+			of the program starts. If no directory is specified,
+			the initial current directory will be the same as the
+			current directory for the window shell.
+
+	  environ	Optional modification of the environment for the
+			specified command. Several environments may be
+			specified.
+
+	  command	Specifies the program to be executed in the terminal
+			window.
+
+	  super		If present, the "super" channel will be open as file
+			descriptor 3 in the program. This is a special action
+			and no label shall be given.
+
+	  wait		Causes the window shell to wait for the command to
+			finish. This is a special action and no label shall
+			be given.
+
+	An example:
+
+	  terminal SHELL:window SHELL_WINDOW:header SHELL_HEADER:\
+			:string STRING_1:string STRING_2:directory BIN:\
+			:environ SHELL_ENV_1:environ SHELL_ENV_2:\
+			:command SHELL
+
+
+	3.4	More about the Format
+		=====================
+
+
+	3.4.1	Comments
+		========
+
+	Comments are started with the string '/*' and terminated with the
+	string '*/', i.e.
+
+		/* this is a comment */
+
+	Everything between '/*' and '*/' are from the window shell
+	preprocessor's point of view non-existing, i.e.
+
+		win/* comment */dow A
+
+	is equivalent to:
+
+		window A
+
+	Comments may be nested to any level.
+
+
+	3.4.2	Arithmetic Expressions
+		======================
+
+	The following operators are supported:
+
+	  Operator			Precedence	Example
+
+	  Min value:		<	    1		7 < 9    (=7)
+	  Max value:		>	    1		7 > 9    (=9)
+	  Bitwise or:           |	    2		1 | 2    (=3)
+	  Bitwise exclusive or: ^	    3		3 ^ 1    (=2)
+	  Bitwise and:          &	    4		2 & 3    (=2)
+	  Left shift:           <<	    5		1 << 2   (=4)
+	  Right shift:          >>	    5		8 >> 2   (=2)
+	  Addition:             +	    6		6 + 27   (=33)
+	  Subtraction:          -	    6		5 - 1    (=4)
+	  Multiplication:       *	    7		3 * 5    (=15)
+	  Division:             /	    7		11 / 3   (=3)
+	  Remainder:            %	    7		11 % 3   (=2)
+	  Unary minus:          -	    8		2 - (-5) (=7)
+	  Bitwise not:          ~	    8		~1 & 3   (=2)
+	  Exponentiation:	**	    9		3 ** 2   (=9)
+
+	Operators with higher precedence are evaluated first. Paranthesis can
+	be used to change the computation order.
+
+	Numbers can be:
+
+	  Decimal numbers: Numbers starting with a decimal digit in the range
+		'1' to '9' are supposed to be decimal numbers.
+
+	  Octal numbers: Numbers starting with the digit '0' are supposed to
+		be octal numbers.
+
+	  Hexadecimal numbers: Numbers starting with the string '0x' or '0X'
+		are supposed to be hexadecimal numbers.
+
+	  Binary numbers: Numbers starting with the string '0b' or '0B' are
+		supposed to be binary numbers.
+
+	  Character constants: A single character surrounded by single quotes
+		(') is supposed to be a character constant and the ASCII code
+		of the character is the value. The single character may be
+		replaced by a backslash followed by one or more characters:
+
+		  '\b'	  Backspace (ASCII code 8).
+		  '\t'	  Tab (ASCII code 9).
+		  '\n'	  Linefeed (ASCII code 10).
+		  '\f'	  Formfeed (ASCII code 12).
+		  '\r'	  Carriage return (ASCII code 13).
+		  '\e'	  Escape (ASCII code 27).
+		  '\''	  Single quote.
+		  '\\'	  Backslash.
+		  '\nnn'  Where nnn is an octal number consisting of one to
+			  three digits.
+
+		A backslash followed by any other character is replaced by the
+		second character.
+
+	  Constants: A constant may be assigned a value using the 'constant'
+		"pseudo" instruction. The constant name is replaced by the
+		value of the constant.
+
+
+	3.4.3	Strings
+		=======
+
+	Leading and trailing spaces and tabs are significant in all strings.
+	Some characters in a string have special meaning. A backslash (\)
+	(not at the end of a line) followed by one or more characters has the
+	following meaning:
+
+	  \b	Backspace.
+	  \t	Tab.
+	  \n	Linefeed.
+	  \f	Formfeed.
+	  \r	Carriage return.
+	  \e	Escape.
+	  \\	Backslash.
+	  \nnn	The character whose ASCII code is the octal number nnn.
+		nnn can be 1 to 3 octal digits.
+
+	A backslash followed by any other character is replaced by the second
+	character.
+
+	An expression can be inserted in a string surrounded by '#'
+	characters. The '#' characters are removed from the string and the
+	value of the expression is converted to a decimal ASCII string and
+	inserted into the string. For example:
+
+	  string EXPR:Window #5+2#
+
+	is equivalent to
+
+	  string EXPR:Window 7
+
+
+	3.4.4	Alternative Data From File
+		==========================
+
+	For some of the data items an alternative file containing the data
+	can be specified. The window shell in such a case tries to read the
+	data from the specified file and, if it succeed, uses that data.
+	Otherwise the data specified in the input file is used.
+	The keyword for specifying such a file is 'file' followed by an '='
+	character and the name of the file. If only the data from the file
+	shall be used (which means that a failure occurs if the file cannot
+	be read), use the 'ignr' flag.
+	For the following data items an alternative file can be specified:
+
+	  window, alter, flags, header, icon, pointer, background,
+	  colormap, fontmap, palette
+
+	Specifying the alternative data file '/usr/mydir/windat' for the
+	example in section 3.2.1 looks like:
+
+	  window DIAB:vxor#500:vyor#300:vxsz#100:vysz#100:\
+		     :wxor#0:wyor#0:wxsz#100:wysz#80:\
+		     :bbcl#1:bfcl#0:wbcl#1:wfcl#0:\
+		     :bord#DLBORDER:symb#0:ttyp#T_VG100:\
+		     :szbx:mvbx:\
+		     :stxt:exbf:curo:\
+		     :file=/usr/mydir/windat
+
+
+	4.	WRITING SINGLE STRUCTURES TO FILE
+		=================================
+
+	To output, for example, a single window structure (struct windat) to a
+	file, the '-x' option is used.
+	Suppose we have a text file - menu.wsh - which contains a description
+	of a window named 'window WIN'. The command
+
+	  wshpp menu.wsh -x windowWIN file
+
+	will write the window data structure described by 'window WIN' to the
+	file 'file'. All the remaining data in the input file is ignored.
+	This facility can for example be used to produce alternative data
+	files for data items (see section 3.4.4).
+	The following data items can be extracted and written to a file in
+	this way:
+
+	  Data Item		Type of Data Generated
+
+	  window		struct windat
+	  alter			struct waltdat
+	  flags			struct flgdata
+	  header		struct headata
+	  icon			struct icondat
+	  pointer		struct mousdat
+	  background		struct bgdata
+	  colormap		struct colmap
+	  fontmap		struct fontmap
+	  palette		unsigned char [3*256]
+
+	See the documentation for the D-WindowC window handler for an
+	explanation of the data types generated.
+
+
+	APPENDIX A
+	==========
+
+	Below is a list of all predefined constants (they can be used without
+	defining them with the 'constant' "pseudo" instruction):
+
+		T_VG100		VG100 emulating window.
+		T_VG200		VG200 emulating window.
+		T_T4105		Tektronix 4105 emulating window.
+		T_T4010		Tektronix 4010 emulating window.
+		T_ADM3A		Lear Siegler ADM-3A emulating window.
+		NOBORDER	Window border type.
+		SLBORDER	Window border type.
+		DLBORDER	Window border type.
+		DSSSBORD	Window border type.
+		SDSSBORD	Window border type.
+		SSDSBORD	Window border type.
+		SSSDBORD	Window border type.
+		DDSSBORD	Window border type.
+		DSDSBORD	Window border type.
+		DSSDBORD	Window border type.
+		SDDSBORD	Window border type.
+		SDSDBORD	Window border type.
+		SSDDBORD	Window border type.
+		DDDSBORD	Window border type.
+		DDSDBORD	Window border type.
+		DSDDBORD	Window border type.
+		SDDDBORD	Window border type.
+		SIGHUP		The SIGHUP signal.
+		SIGINT		The SIGINT signal.
+		SIGQUIT		The SIGQUIT signal.
+		SIGILL		The SIGILL signal.
+		SIGTRAP		The SIGTRAP signal.
+		SIGIOT		The SIGIOT signal.
+		SIGEMT		The SIGEMT signal.
+		SIGFPE		The SIGFPE signal.
+		SIGKILL		The SIGKILL signal.
+		SIGBUS		The SIGBUS signal.
+		SIGSEGV		The SIGSEGV signal.
+		SIGSYS		The SIGSYS signal.
+		SIGPIPE		The SIGPIPE signal.
+		SIGALRM		The SIGALRM signal.
+		SIGTERM		The SIGTERM signal.
+		SIGUSR1		The SIGUSR1 signal.
+		SIGUSR2		The SIGUSR2 signal.
+
+
+	APPENDIX B
+	==========
+
+	This is a simple example of a window shell description file:
+
+
+	/*
+	 * Define colour mnemonics constants.
+	 */
+	constant BLACK : 0
+	constant WHITE : 1
+
+	/*
+	 * What to do on initialization.
+	 */
+	init:menu MAIN_MENU
+
+	/*
+	 * The menu with two choices (starting a shell and log out).
+	 */
+	menu MAIN_MENU:window MAIN_MENU:string MAIN_MENU:\
+		      :choice SHELL:choice LOGOUT
+
+	/*
+	 * The text in the menu window.
+	 */
+	string MAIN_MENU:\e[4;4HSHELL     LOG OUT
+
+	/*
+	 * The menu window.
+	 */
+	window MAIN_MENU:\
+		:vxor#0:vyor#668:vxsz#200:vysz#100:\
+		:wxor#0:wyor#0:wxsz#200:wysz#100:\
+		:bord#NOBORDER:symb#0:ttyp#T_VG100:\
+		:wbcl#BLACK:wfcl#WHITE:\
+		:spec:exbf
+
+	/*
+	 * The two icons in the menu window.
+	 */
+	icon SHELL:xorg#0:yorg#0:xsiz#100:ysiz#100:\
+		  :exbf:rqst
+
+	icon LOGOUT:xorg#100:yorg#0:xsiz#100:ysiz#100:\
+		   :exbf:rqst
+
+	/*
+	 * The choices which can be chosen from the menu.
+	 */
+	choice SHELL:icon SHELL:action SHELL
+
+	choice LOGOUT:icon LOGOUT:action LOGOUT
+
+	/*
+	 * What to do when an option has been chosen using the mouse.
+	 */
+	action SHELL:terminal SHELL:menu MAIN_MENU
+
+	action LOGOUT:logout:menu MAIN_MENU
+
+	/*
+	 * The terminal window for the shell.
+	 */
+	terminal SHELL:window SHELL:header SHELL:command SHELL
+
+	window SHELL:\
+		:vxor#100:vyor#100:vxsz#80:vysz#24:\
+		:wxor#0:wyor#0:wxsz#80:wysz#24:\
+		:bord#DLBORDER:symb#0:ttyp#T_VG100:\
+		:bbcl#WHITE:bfcl#BLACK:wbcl#WHITE:wfcl#BLACK:\
+		:exbf:curo:stxt:szbx:mvbx:hscr:vscr:tsiz
+
+	header SHELL:hstr= SHELL :invt
+
+	command SHELL:/bin/sh,sh

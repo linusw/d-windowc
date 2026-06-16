@@ -1,0 +1,1026 @@
+41c41
+<  *	dsqrt()
+---
+>  *	sqrt()
+79d78
+< 
+97d95
+< #include	<math.h>
+128d125
+< /*eject*/
+152d148
+< /*eject*/
+163c159
+< #ifndef SCA
+---
+> 
+170d165
+< #endif
+186d180
+< #ifndef SCA
+188d181
+< #endif /* not SCA */
+208c201,202
+< /*eject*/
+---
+> 
+> 
+219d212
+< #ifndef SCA	 
+228d220
+< #endif	
+230d221
+< #ifndef SCA	
+232d222
+< #endif	
+234,236d223
+< #ifdef SCA
+< 	m_free(MR_PROTF, tsp->t_wn);	/* free area for protected field */
+< #endif
+240,248c227,228
+< /*eject*/
+< /*
+<  * Get an integer (12 bits) value in datacolor format:
+<  * ----------
+<  * ! byte 1 !   loworder 6 bits with a displacement of 040.
+<  * ----------
+<  * ! byte 2 !   highorder 6 bits with a displacement of 040.
+<  * ----------
+<  */
+---
+> 
+> 
+257,259c237
+< /*
+< * magnify coordinate values.
+< */
+---
+> 
+265d242
+< #ifndef SCA
+270d246
+< #endif
+281,283d256
+< #ifdef SCA
+< int retval;
+< 
+285,297d257
+< 		return y / 2;
+< /*		retval = (2 * y * (tsp->t_virt.s_y) + tsp->t_t.t_dc.mag_y) /
+< 			 (2 * tsp->t_t.t_dc.mag_y);
+< 			 if(retval > 255){
+< 			 	return(255);
+< 			 }
+< 			 else{
+< 			 	return(retval);
+< 			 }
+< */
+< 	}
+< #else	
+< 	if (tsp->t_t.t_dc.flag & DC_MAGN) {
+301d260
+< #endif	
+312d270
+< #ifndef SCA
+317d274
+< #endif
+329,331d285
+< #ifdef SCA
+< 		return y * 2;
+< #else
+334d287
+< #endif
+339c292,293
+< /*eject*/
+---
+> 
+> 
+367c321
+< /*eject*/
+---
+> 
+392c346
+< /*eject*/
+---
+> 
+395a350
+> 
+476,483d430
+< #if 0 /*SCA*/
+< {
+< 	char tmpbuf[160];
+< 	
+< 	sprintf(tmpbuf, "echo sgincr x %d y %d >/dev/console", xstp, ystp);
+< 	system(tmpbuf);
+< }	
+< #endif
+488c435,436
+< /*eject*/
+---
+> 
+> 
+493,513d440
+< #ifdef SCA
+< static char font0tab [3][3] = {
+< 	{ 0, 0, 0 },
+< 	{ 0, 0, 0 },
+< 	{ 0, 12, 0 }
+< };
+< static char font1tab [11][11] = {
+< 	{  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1 },
+< 	{  1,  1,  7,  1,  1,  1,  1,  1,  1,  1,  1 },
+< 	{  1,  4,  8,  1,  1,  1,  1,  1,  1,  1,  1 },
+< 	{  1,  5,  9,  1,  1,  1,  1,  1,  1,  1,  1 },
+< 	{  1,  6, 10,  1,  1,  1,  1,  1,  1,  1,  1 },
+< 	{  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1 },
+< 	{  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1 },
+< 	{  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1 },
+< 	{  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1 },
+< 	{  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1 },
+< 	{  1,  1,  1,  1,  1, 11,  1,  1,  1,  1,  1 }
+< };
+< #endif	
+< 	
+515c442
+< get_sclfont(tsp, xscl, yscl, font)
+---
+> get_sclfont(tsp, xscl, yscl)
+517c444
+< Register int	xscl, yscl, font;
+---
+> Register int	xscl, yscl;
+519,550d445
+< #ifdef SCA
+<     switch(font){
+<       case 1:
+<       case 4:
+<       case 5:
+<       case 6:
+<       case 7:
+<       case 8:
+<       case 9:
+<       case 10:
+<       case 11:
+< 	if(xscl <= 10 || yscl <= 10){
+< 		return font1tab[xscl][yscl];
+< 	}
+< 	else{
+< 		return 1;
+< 	}
+< 	break;
+<       case 0:
+<       case 12:
+< 	if(xscl <= 2 || yscl <= 10){
+< 		return font0tab[xscl][yscl];
+< 	}
+< 	else{
+< 		return 0;
+< 	}
+< 	break;
+<       default:
+<         return font;
+<     }
+< 	
+< #else
+575d469
+< #endif
+579c473
+< /*eject*/
+---
+> 
+592d485
+< 
+594c487
+< 		if ((ts_gfont(tsp, i) != 0) || /* Bug was <0 900227 */
+---
+> 		if ((ts_gfont(tsp, i) < 0) ||
+596d488
+< 		    	chp->dc_sgn = -1;
+611c503
+< /*eject*/
+---
+> 
+631,633d522
+< #ifdef SCA
+< 				tsp->t_t.t_dc.dc_adj = tsp->t_t.t_dc.Genr[gen].dc_ystp - 1;
+< #else
+635d523
+< #endif
+645c533,534
+< /*eject*/
+---
+> 
+> 
+681c570
+< /*eject*/
+---
+> 
+718c607
+< /*eject*/
+---
+> 
+732,734d620
+< #ifdef SCA
+< 	g  = *(str + 1) - 040 + 1;	/* generator TMP fix !!! */
+< #else	
+736d621
+< #endif
+756c641
+< /*eject*/
+---
+> 
+817c702
+< /*eject*/
+---
+> 
+851,853d735
+< #if SCA
+< 		tsp->t_t.t_dc.flag |= DC_TRANSP;
+< #endif
+856,858d737
+< #if SCA
+< 		tsp->t_t.t_dc.flag &= ~DC_TRANSP;
+< #endif
+879c758
+< /*eject*/
+---
+> 
+987c866
+< /*eject*/
+---
+> 
+1028c907
+< /*eject*/
+---
+> 
+1059c938
+< /*eject*/
+---
+> 
+1096,1098d974
+< #ifdef SCA
+< 		tsp->t_t.t_dc.dc_adj = tsp->t_t.t_dc.Genr[tsp->t_t.t_dc.Dsp.dc_gen].dc_ystp - 1;
+< #else
+1100d975
+< #endif
+1111c986
+< /*eject*/
+---
+> 
+1168,1171d1042
+< #if 1 /*def SCA - modo also */
+< 			/*!!!!BUG!!!*/
+< 			v_sfcolr(ts_mapcol(lu, symbol.dc_fgcol));
+< #else
+1173d1043
+< #endif
+1477,1481c1347
+< #ifdef SCA
+< 				if (tmp1 == 1) {
+< #else					
+< 				if (tmp1 == 0 || tmp1 == 0) {
+< #endif
+---
+> 				if (tmp1 == 0) {
+1489c1355
+< 					tmp1 = get_sclfont(tsp, symbol.dc_xscl, tmp, tmp1);
+---
+> 					tmp1 = get_sclfont(tsp, symbol.dc_xscl, tmp);
+1494c1360
+< 				set_stp (tsp, symbol.dc_dir, tsp->t_t.t_dc.Genr[tmp1].dc_xstp,
+---
+> 				set_stp(tsp, symbol.dc_dir, tsp->t_t.t_dc.Genr[tmp1].dc_xstp,
+1550c1416
+< /*eject*/
+---
+> 
+1578c1444
+< /*eject*/
+---
+> 
+1616c1482
+< /*eject*/
+---
+> 
+1647c1513
+< /*eject*/
+---
+> 
+1677c1543,1544
+< /*eject*/
+---
+> 
+> 
+1704c1571
+< 		                                       tsp->t_t.t_dc.Dsp.dc_yscl, tsp->t_t.t_dc.Dsp.dc_gen);
+---
+> 		                                       tsp->t_t.t_dc.Dsp.dc_yscl);
+1715,1719d1581
+< #ifdef SCA
+< 	if(tsp->t_t.t_dc.flag & DC_TRANSP){
+< 		v_smodes(WD_ORPL, WD_C1);
+< 	}
+< #endif
+1721,1725d1582
+< #ifdef SCA
+< 	if(tsp->t_t.t_dc.flag & DC_TRANSP){
+< 		v_smodes(WD_ORPL, WD_C01);
+< 	}
+< #endif
+1738c1595
+< /*eject*/
+---
+> 
+1760c1617
+< /*eject*/
+---
+> 
+1783c1640,1641
+< /*eject*/
+---
+> 
+> 
+1797c1655,1656
+< /*eject*/
+---
+> 
+> 
+1858c1717,1718
+< /*eject*/
+---
+> 
+> 
+1977a1838,1839
+> 
+> 
+1989,1999d1850
+< #ifdef SCA
+< /*eject*/
+< static
+< comp_c_end(int l, int x0, int y0, int x1, int y1, int *x2, int *y2)
+< {
+< 	double fx1, fy1, r, a, fl;
+< 	int t;
+< 	char tmpbuf[256];
+< 	
+< 	fx1 = (float )(x1 - x0);
+< 	fy1 = (float )(y1 - y0);
+2001,2005d1851
+< 	if((r = sqrt(fx1 * fx1 + fy1 * fy1)) < 6.0){  /* radius */
+< /*		sprintf(tmpbuf, "echo circ: l %d x0 %d y0 %d x1 %d y1 %d > /dev/console", l, x0, y0, x1, y1);
+< 		system(tmpbuf);
+< 		return FALSE; */
+< 	}
+2007,2035d1852
+< 	if( l < 0){	/* find out rotation */
+< 		l = -l;
+< 		t = 1;
+< 	}
+< 	else{
+< 		t = 0;
+< 	}
+< 	if(l >= (r * 8)){	/* Full circle or larger */
+< 		*x2 = x1;
+< 		*y2 = y1;
+< 	}
+< 	else{
+< 		fl = l;
+< 		a = (fl * M_PI_4) / r;	 /* compute aproximate angle */
+< 		
+< 		if(t){
+< 			*x2 = x0 + (int )(cos(a) * fx1 - sin(a) * fy1);
+< 			*y2 = y0 + (int )(sin(a) * fx1 + cos(a) * fy1);
+< 		}
+< 		else{
+< 			*x2 = x0 + (int )(cos(a) * fx1 + sin(a) * fy1);
+< 			*y2 = y0 + (int )(cos(a) * fy1 - sin(a) * fx1);
+< 		}
+< 	}
+< 	sprintf(tmpbuf, "echo circ: l %d x0 %d y0 %d x1 %d y1 %d x2 %d y2 %d > /dev/console", l, x0, y0, x1, y1, *x2, *y2);
+< 	system(tmpbuf);
+< /*	sprintf(tmpbuf, "echo circ: large r %f > /dev/console", r);
+< 	system(tmpbuf); */
+< 	return FALSE;
+2037,2039d1853
+< }
+< #endif
+< /*eject*/
+2052c1866
+< #ifndef SCA
+---
+> 
+2055d1868
+< 	
+2063,2094c1876,1877
+< #endif
+< 	
+< #ifdef SCA */
+< 	l = -l;		/* swap due to corrupted coordinat */
+< 	xm = *xc;
+< 	ym = *yc;
+< 	x = x_antimagnify(tsp, x);
+< 	y = y_antimagnify(tsp, y);
+< 	if(0 /*comp_c_end(l, xm, ym, x, y, xc, yc) */){
+< 		x = x_magnify(tsp, x);
+< 		y = y_magnify(tsp, y);
+< 		xm = x_magnify(tsp, xm); 
+< 		ym = y_magnify(tsp, ym);
+< 		*xc = x_magnify(tsp, *xc);
+< 		*yc = y_magnify(tsp, *yc);
+< 		if(l > 0){
+< 			return v_earc(100, 25, xm, ym, *xc, *yc, x, y, 0);
+< 		}
+< 		else{
+< 			return v_earc(100, 25, xm, ym, x, y, *xc, *yc, 0);
+< 		}
+< 	}
+< 	else{ /* small circle */
+< 		l = -l; /* swap back */
+< 		tmp = v_larc(xm, ym, x, y, l, xc, yc);
+< 		*xc = x_magnify(tsp, *xc);
+< 		*yc = y_magnify(tsp, *yc);
+< 		return tmp;
+< 	}
+< #else
+< 	return v_larc(xm, ym, x, y, l, xc, yc);
+< #endif
+---
+> 	return(v_larc(xm, ym, x, y, l, xc, yc));
+> 
+2113c1896
+< 		return(dsqrt(x * x + y * y));
+---
+> 		return(sqrt(x * x + y * y));
+2119c1902
+< dsqrt(i)
+---
+> sqrt(i)
+2134c1917,1918
+< /*eject*/
+---
+> 
+> 
+2187c1971
+< /*eject*/
+---
+> 
+2281c2065
+< /*eject*/
+---
+> 
+2413c2197
+< /*eject*/
+---
+> 
+2431,2434d2214
+< #ifdef SCA
+< 	int old_scx, old_scy;
+< #endif	
+< 
+2524,2526d2303
+< #ifdef SCA
+< 			if (tmp == 1 || tmp == 0) {
+< #else
+2528d2304
+< #endif /* SCA */
+2532c2308
+< 					    tsp->t_t.t_dc.Dsp.dc_xscl, tsp->t_t.t_dc.Dsp.dc_yscl, tmp);
+---
+> 					    tsp->t_t.t_dc.Dsp.dc_xscl, tsp->t_t.t_dc.Dsp.dc_yscl);
+2566,2572d2341
+< #ifdef SCA
+< 			/* DCI Scale in 256 mode */
+< 			temp_y = (temp_y + 1)/2;
+< 			
+< 			old_scx = tsp->t_t.t_dc.Dsp.dc_xscl;
+< 			old_scy = tsp->t_t.t_dc.Dsp.dc_yscl;
+< #endif			
+2588c2357
+< 				tmp = get_sclfont(tsp, temp_x, temp_y, tsp->t_t.t_dc.Dsp.dc_gen);
+---
+> 				tmp = get_sclfont(tsp, temp_x, temp_y);
+2591d2359
+< #ifndef SCA
+2593d2360
+< #endif
+2595,2598d2361
+< #ifdef SCA
+< 			temp_x = tsp->t_t.t_dc.Dsp.dc_xstp / old_scx;
+< 			temp_y = tsp->t_t.t_dc.Dsp.dc_ystp / old_scy;
+< #else
+2600d2362
+< #endif
+2602,2605d2363
+< #ifdef 0 /* SCA */
+< 			tsp->t_t.t_dc.Dsp.dc_xstp = temp_x = x_magnify(tsp, temp_x);
+< 			tsp->t_t.t_dc.Dsp.dc_ystp = temp_y = y_magnify(tsp, temp_y);
+< #else
+2608d2365
+< #endif
+2656,2675d2412
+< #ifdef SCA	
+< 		/*BUG!!!!*/
+< 		{
+< 			static unsigned char palmap[8] = {
+< 				0x00,
+< 				0x03,
+< 				0x07,
+< 				0x0f,
+< 				0x33,
+< 				0x4f,
+< 				0x8f,
+< 				0xff
+< 			};
+< 			
+< 			if ((temp_x = (*str - 040)) >= 0 && temp_x <= 31) {
+< 				ts_paltab(tsp, ts_mapcol(lu, temp_x), palmap[(*(str + 1) - 040) & 7],
+< 					palmap[(*(str + 2) - 040) & 7], palmap[(*(str + 3) - 040) & 7]);
+< 			}
+< 		}
+< #else
+2680,2681d2416
+< #endif
+< 			
+2692,2694d2426
+< #ifdef SCA
+< 				temp_y +=1;
+< #endif                                                          
+2835,2909d2566
+< #ifdef SCA
+< 		case PROTF: 	/* Protected field */
+< 		    if(len < 3){
+< 		        return(0);
+< 		    }
+< 			
+< #if 0 /* SCA */
+< {
+< 		char tmpbuf[160];
+< 		sprintf(tmpbuf, "echo protf: func %d flag %x >/dev/console", str[1], tsp->t_t.t_dc.flag & DC_PROTFX);
+< 		system(tmpbuf);
+< }
+< #endif		
+< 		    switch(str[1]){
+< 		    	struct protf_s {
+< 		    		int	len;
+< 		    		unsigned char buf[1];	/* make room for null byte */
+< 		    	};
+< 		        unsigned char *tmp_str;
+< 		        int pf_len;
+< 		        int tmp_len;
+< 		        unsigned char *old_p, *tmp_p;
+< 			struct protf_s *old_pfp, *new_pfp;
+< 
+< 			case 040: /* Define protected field */
+< 			    tmp = len;
+<                             tmp_str = str + 3; /* skip 371,40,40 */
+<                            
+< 			    do{
+< 			        str++;
+< 			        tmp--;
+< 			    } while(*str && tmp);
+< 
+< 			    if(*str){ /* End not found */
+< 			        return(0);
+< 			    }
+< 			    else{				
+< 			      tmp = len - tmp; /* taken command length */
+< 			      /* Do not allow recursive call */
+< 			      if((tsp->t_t.t_dc.flag & DC_PROTFX) == 0){
+< 			      	if(pf_len = tmp - 3){
+< 			          if(old_pfp =(struct protf_s *) m_find(MR_PROTF,0)){ /* check if old buffer */
+< 			            m_free1((char *)old_pfp);
+< 			          }
+< 			          if(new_pfp = (struct protf_s *)m_alloc(pf_len + sizeof(struct protf_s), MR_PROTF, 0)){
+< 			            new_pfp->len = pf_len;
+< 			            tmp_p = new_pfp->buf;
+< 			            while(tmp_str <= str){ /* copy new */
+< 			                *tmp_p++ = *tmp_str++;
+< 			            }
+< 			          }
+< 
+< 				}
+< 			      }
+< 			    }
+< 			    return(tmp);
+< 			    break;
+< 					
+< 			case 041: /* Draw protected field, no recursion */
+< 		            if((tsp->t_t.t_dc.flag & DC_PROTFX) == 0 && (old_pfp = (struct protf_s *)m_find(MR_PROTF,0))){
+< 				tsp->t_t.t_dc.flag |= DC_PROTFX;
+< 			        dc2_out(tsp, old_pfp->buf, old_pfp->len);
+< 				tsp->t_t.t_dc.flag &= ~DC_PROTFX;
+< 			    }
+< 			    return(3);
+< 			    break;
+< 					
+< 			case 051: /* Ruler off !!! */
+< 			    return(dc_trendcmd(tsp, str, len));
+< 			    break;
+< 					
+< 			default:
+< 			    return(len); /*error*/
+< 		    }
+< #else
+2919,2920d2575
+< 
+< #endif			
+2941c2596,2597
+< /*eject*/
+---
+> 
+> 
+2998c2654
+< /*eject*/
+---
+> 
+3023,3026c2679,2680
+< /*eject*/
+< /*
+<  * Called from the handler with DC2 databuffer.
+<  */
+---
+> 
+> 
+3084,3087c2738
+< /*eject*/
+< /*
+<  * Called at startup of emulator.
+<  */
+---
+> 
+3094,3095d2744
+< Register struct char_symbol *chp;
+< Register int i;
+3097,3099d2745
+< #ifdef SCA
+< 	fn = 0;
+< #endif
+3107d2752
+< 
+3112,3115d2756
+< 	tsp->t_t.t_dc.Genr[0].dc_ystp   = tsp->t_font.f_bsiz.s_y;
+< #ifdef SCA
+< 	tsp->t_t.t_dc.dc_adj = tsp->t_font.f_bsiz.s_y - 1;
+< #else
+3117d2757
+< #endif	
+3133c2773
+< /*eject*/
+---
+> 
+3177c2817
+< /*eject*/
+---
+> 
+3207c2847
+< 				if ((p->flag & TR_RULEMASK) == TR_RULEMASK) {
+---
+> 				if (p->flag & TR_RULEDEF) {
+3257,3268d2896
+< #ifdef MODO
+< 		/*
+< 		 * Dirty fix to avoid greater BUG in the keyboard handling.
+< 		 * DC_KBDREADY should only avoid echo and input field rect.
+< 		 * Now it will skipp all input characters. The problem was
+< 		 * 'solved' with the KBDMOD fix which never clear the 
+< 		 * DC_KBDREADY flag.
+< 		 */
+< 		if(tmp == 043 || tmp == 044 ){
+< 			continue;
+< 		}
+< #endif
+3352c2980
+< /*eject*/
+---
+> 
+3411c3039
+< /*eject*/
+---
+> 
+3434c3062
+< /*eject*/
+---
+> 
+3446,3448d3073
+< #ifdef SCA
+< 		tsp->t_t.t_dc.Kbc.dc_pos.p_x -= 12; /*Dirty fix*/
+< #else
+3450d3074
+< #endif
+3459c3083
+< /*eject*/
+---
+> 
+3472,3474d3095
+< #ifdef SCA
+< 		set_stp(tsp, 0, 12, 0); /*Dirty fix!!!!*/
+< #else
+3476d3096
+< #endif
+3478,3480d3097
+< #ifdef SCA
+< 		tsp->t_t.t_dc.Kbc.dc_pos.p_x -= x * 12;
+< #else
+3482d3098
+< #endif
+3491c3107
+< /*eject*/
+---
+> 
+3507,3513d3122
+< #if 0 /*def SCA*/
+< {
+< 	char tmpbuf[160];
+< 	sprintf(tmpbuf, "echo setkb %d >/dev/console", tmp);
+< 	system(tmpbuf);
+< }
+< #endif
+3517,3523d3125
+< #if 0 /*def SCA*/
+< {
+< 	char tmpbuf[160];
+< 	sprintf(tmpbuf, "echo KBMODE %d >/dev/console", tsp->t_t.t_dc.Term);
+< 	system(tmpbuf);
+< }
+< #endif
+3536,3542d3137
+< #if 0 /*def SCA */
+< {
+< 	char tmpbuf[160];
+< 	sprintf(tmpbuf, "echo bufsz %d >/dev/console", tsp->t_t.t_dc.Kbc.bufsz);
+< 	system(tmpbuf);
+< }
+< #endif
+3547,3550d3141
+< 
+< #ifdef SCA
+< 		gen = 1;
+< #else
+3552d3142
+< #endif		
+3557c3147
+< 		   	gen = get_sclfont(tsp, tsp->t_t.t_dc.Kbc.xscl, tsp->t_t.t_dc.Kbc.yscl, gen);
+---
+> 		   	gen = get_sclfont(tsp, tsp->t_t.t_dc.Kbc.xscl, tsp->t_t.t_dc.Kbc.yscl);
+3562,3564d3151
+< #ifdef SCA
+< 		y -= tsp->t_t.t_dc.Genr[gen].dc_ystp - 1;
+< #else
+3566d3152
+< #endif
+3604c3190
+< /*eject*/
+---
+> 
+3617,3618d3202
+< #if 0 /* def SCA */
+< #endif	
+3627,3629d3210
+< #ifdef SCA
+< 		set_stp(tsp, 0, 12, 0); /* Dirty fix !!!!*/
+< #else
+3631d3211
+< #endif
+3636,3641d3215
+< #ifdef SCA
+< 		if(nrc >= tsp->t_t.t_dc.Kbc.bufsz){
+< 			ch = 0x80;
+< 			goto sca_term;
+< 		}
+< #endif
+3644d3217
+< sca_term:
+3653,3655c3226
+< 			tsp->t_t.t_dc.Kbc.kbdbuf[nrc++] = /*(ch & 077) +*/ 040;
+< 			tsp->t_t.t_dc.Kbc.kbdbuf[nrc++] = /*(((ch >>6) & 0x03) + 1) | 0100*/ 0x45;
+< 			tsp->t_t.t_dc.Kbc.kbdbuf[nrc++] = 015;
+---
+> 			;
+3667c3238
+< /*eject*/
+---
+> 
+3680,3685d3250
+< #if 0 /* def SCA */
+< 	char tmpbuf[160];
+< 	
+< 	sprintf(tmpbuf, "echo output: nrc %d buf %d >/dev/console", tsp->t_t.t_dc.Kbc.nrbyte, tsp->t_t.t_dc.Kbc.bufsz);
+< 	system(tmpbuf);
+< #endif	
+3710c3275
+< /*eject*/
+---
+> 
+3731,3737d3295
+< #ifdef SCA
+< 		if (len < 13) {
+< 			return(0);
+< 		}
+< 		dc_curvdef(tsp, str, p);
+< 		return(13);
+< #else
+3743d3300
+< #endif
+3778,3780d3334
+< 		if(p != NULL && (p->flag & TR_RULEDEF)){
+< 			p->flag |= TR_RULEON;	/* Turn on ruler again */
+< 		}
+3788,3789d3341
+< #if 0  /*ndef SCA - modo also */
+< 	/* Bug by PM !!!!*/
+3791c3343
+< 			p->flag &= ~TR_RULEDEF;
+---
+> 			p->flag &=~TR_RULEDEF;
+3793,3797d3344
+< #else
+< 		if(p != NULL){
+< 			p->flag &= ~TR_RULEON;	/* Switch of ruler */
+< 		}
+< #endif
+3809,3811d3355
+< 		if(p != NULL && (p->flag & TR_RULEDEF)){
+< 			p->flag |= TR_RULEON;	/* Turn on ruler again */
+< 		}
+3820c3364
+< /*eject*/
+---
+> 
+3837c3381
+< /*eject*/
+---
+> 
+3868,3871d3411
+< #ifdef SCA
+< 		p->col3       = 0;
+< 		p->col4       = 0;
+< #else
+3874d3413
+< #endif		
+3882c3421
+< /*eject*/
+---
+> 
+3910c3449
+< /*eject*/
+---
+> 
+3920,3922d3458
+< #if 1 /*def SCA - modo also */
+< 	unsigned char lin[3];
+< #endif	
+3931d3466
+< 		p->flag |= TR_RULEDAT;			/* the curve is drawn */
+3933,3938d3467
+< #if 1 /*def SCA - modo also */
+< 		lin[0] = p->nr;
+< 		lin[1] = p->lin.linpos & 0xff;
+< 		lin[2] = (p->lin.linpos >>8) & 0xff;
+< 		dc_lin(tsp, lin ,p);	/* update ruler value after plot */
+< #endif		
+3944c3473
+< /*eject*/
+---
+> 
+3966c3495
+< /*eject*/
+---
+> 
+3983,3984d3511
+< 		dc_unlin(tsp, p);
+< 		p->flag &= ~TR_RULEDAT;	/* the curve is not valid */
+3990c3517
+< /*eject*/
+---
+> 
+4019c3546
+< /*eject*/
+---
+> 
+4052c3579
+< 	p->flag       |= (TR_RULEDEF);
+---
+> 	p->flag       |= TR_RULEDEF;
+4065d3591
+< #ifdef SCA
+4067,4070c3593
+< #else
+< 	if (p->lin.gen == 0 && (p->lin.xscl > 1 || p->lin.yscl > 1)) {
+< #endif
+< 		p->lin.gen = get_sclfont(tsp, p->lin.xscl, p->lin.yscl, p->lin.gen);
+---
+> 		p->lin.gen = get_sclfont(tsp, p->lin.xscl, p->lin.yscl);
+4081d3603
+< /*eject*/
+4097c3619
+< 	if (p == NULL || ((p->flag & TR_RULEMASK) != TR_RULEMASK)) {
+---
+> 	if (p == NULL || !(p->flag & TR_RULEDEF)) {
+4151,4156d3672
+< #ifdef SCA
+< 		if(p->lin.nrdec == 0){ /* implemet bug and avoid print of 00 for value 0 */
+< 			*--tmp = ' ';
+< 			x++;
+< 		}
+< #endif
+4214c3730
+< /*eject*/
+---
+> 
+4224,4225c3740,3741
+< 	byte	outbuf[7];
+< 	Register byte	*tmp;
+---
+> 	 byte	outbuf[6];
+> Register byte	*tmp;
+4228,4248d3743
+< #ifdef SCA
+< 	if (p != NULL && ((p->flag & TR_RULEMASK) == TR_RULEMASK)) {
+< 		*tmp++ = (p->lin.linpos & 077) + 040;
+< 		*tmp++ = ((p->lin.linpos >>6) & 077) + 040;
+< 	}
+< 	else {
+< 		/*
+< 		** No RULER defined, answer with position 1.
+< 		*/
+< 		*tmp++ = 041;
+< 		*tmp++ = 040;
+< 	}
+< 	if (tsp->t_t.t_dc.flag & DC_MSPEC) {
+< 		*tmp++ = 041;
+< 		*tmp++ = 0100;			/* special mode */
+< 		*tmp++ = 015;
+< 	}
+< 	else if (tsp->t_t.t_dc.flag & DC_MCR) {
+< 		*tmp++ = 015;			/* CR mode */
+< 	}
+< #else	
+4250c3745
+< 	if (p != NULL && ((p->flag & TR_RULEMASK) == TR_RULEMASK)) {
+---
+> 	if (p != NULL && (p->flag & TR_RULEDEF)) {
+4269d3763
+< #endif	
+4277c3771
+< /*eject*/
+---
+> 
+4289c3783
+< 	if (p != NULL && ((p->flag & TR_RULEMASK) == TR_RULEMASK)) {
+---
+> 	if (p != NULL && (p->flag & TR_RULEDEF)) {
+4301c3795,3796
+< /*eject*/
+---
+> 
+> 
+4311c3806
+< 	if (p != NULL && ((p->flag & TR_RULEMASK) == TR_RULEMASK)) {
+---
+> 	if (p != NULL && (p->flag & TR_RULEDEF)) {
+4351c3846
+< /*eject*/
+---
+> 
+4409,4423d3903
+< #ifdef SCA
+< 		if(flag && ((*d1 & 0xc000) == 0 || col == 0)){ /* point not visabel */
+< 
+< /*			char tmpbuf[160];
+< 			
+< 			sprintf(tmpbuf, "echo invisable point x %d y %d > /dev/console", x, y);
+< 			system(tmpbuf);*/
+< 			getcurvdot(p, *d1, &x, &y);
+< 			x_tmp = x_magnify(tsp, x);
+< 			y_tmp = y_magnify(tsp, y);
+< 			xst = x_tmp;
+< 			yst = y_tmp;
+< 			continue;
+< 		}
+< #endif
+4436c3916
+< /*eject*/
+---
+> 
+4448,4462d3927
+< #ifdef SCA
+< 	char tmpbuf[160];
+< 	
+< 	if (d & 0x02000) {
+< /*		sprintf(tmpbuf, "echo negative curve, d %x >/dev/console", d);
+< 		system(tmpbuf); */
+< 		/*
+< 		** it is a negativ value (14 bit signed binary)
+< 		*/
+< 		y = 0;
+< 	} /* print only 12 bit's */
+< 	else if ((y = (d & 0x0fff) >> p->shift) > p->maxheight) {
+< 		y = p->maxheight;
+< 	}
+< #else		
+4472d3936
+< #endif		
+4500c3964
+< /*eject*/
+---
+> 

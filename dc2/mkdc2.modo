@@ -1,0 +1,15 @@
+DIST=newdist
+SRC=modo/progs
+MNT=mnt
+/etc/format -r15 /dev/mf0
+/etc/mkfs /dev/mf0
+dd if=sector0 of=/dev/mf0
+/etc/mount /dev/mf0 $MNT
+ln $SRC/DWindowDC $DIST/usr/lib/DWindowC/hnd
+ln $SRC/wmux $DIST/usr/lib/DWindowC/bin
+ln $SRC/dnix $DIST/dnix
+cd $MNT
+(cd ../$DIST; tar cfsS - .) | tar xvfsS -
+cd ..
+/etc/umount /dev/mf0
+

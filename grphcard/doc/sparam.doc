@@ -1,0 +1,74 @@
+	Name
+		sparam - Create parameter files for the VME-HR1 Graphic Card.
+
+
+	Syntax
+		sparam <outfile>
+
+
+	Description
+		Sparam creates parameter files describing the monitor used
+		by the VME-HR1 graphic card. Such a parameter file is read
+		by the D-WindowC window handler and the gc_rdpar() function
+		of the VME-HR1 Graphic Card Support Library. The intention
+		is to avoid monitor dependent things in software which
+		directly accesses the VME-HR1 card.
+		The parameter file is an ASCII file containing 9 decimal
+		numbers separated by blanks (spaces, tabs, and/or newlines).
+		The '#' character can be used to include comments in the
+		parameter file. Everything between the '#' character
+		(inclusive) and a newline is assumed to be a comment.
+		The meaning of these numbers are as follows:
+
+		Parameter	Description
+
+		    1		The value of the Horizontal Sync Register
+				(HSR) of the Hitachi HD63484 ACRTC (see the
+				Hitachi HD63484 ACRTC Advanced CRT Controller
+				User's Manual).
+
+		    2		The value of the Horizontal Display Register
+				(HDR) of the ACRTC.
+
+		    3		The value of the Vertical Sync Register (VSR)
+				register of the ACRTC.
+
+		    4		The value of the Vertical Display Register
+				(VDR) of the ACRTC.
+
+		    5		The raster scan mode of the ACRTC, i.e. the
+				RSM field of the Operation Mode Register
+				(OMR). This value must be in the range 0 - 3.
+
+		    6		Initial x pixel coordinate relative the upper
+				left corner of the video memory for the upper
+				left corner of the screen. This must be an
+				even number.
+
+		    7		Initial y pixel coordinate relative the upper
+				left corner of the video memory for the upper
+				left corner of the screen.
+
+		    8		The width of the screen in units of pixels.
+				This must be an even number.
+
+		    9		The height of the screen in units of pixels.
+
+		When the sparam command is executed it asks the user to enter
+		the name of a monitor or the word 'other'. The alternatives
+		are displayed before the question.
+		If the user enters a name of a monitor, the sparam command
+		knows what the parameters shall be and writes them to the
+		file specified by <outfile> without asking any questions.
+		If the word 'other' is entered, the user has to enter all the
+		parameters manually.
+		The following monitors are currently known by the sparam
+		command:
+
+		  cm1457a	The Hitachi CM1457A monitor.
+		  cm2073a	The Hitachi CM2073A monitor.
+
+
+	See Also
+		The documentation for the VME-HR1 Graphic Card Support
+		Library.

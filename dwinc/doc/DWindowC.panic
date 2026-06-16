@@ -1,0 +1,27 @@
+	D-WindowC WINDOW HANDLER PANIC CODES
+	====================================
+
+	When a fatal error occurs, the window handler will display an error
+	message on the console and then terminate. The message looks like:
+
+	  error code = <n1>, status = <n2>
+
+	The error code - <n1> - indicates the type of the error and in some
+	cases the status - <n2> - gives additional information.
+	The error codes are explained below:
+
+	  Error Code	Explanation
+
+	       1	Failed to open the keyboard TTY device.
+	       2	Failed to open the mouse device.
+	       3	Internal error.
+	       4	Failed to mount the handler.
+	       5	The window handler cannot execute, probably because an
+			incompatible version of the operating system is used.
+	       6	See error code 5.
+	       7	See error code 5.
+	       8	See error code 5.
+	       9	See error code 5.
+	      10	The window handler failed to go from window mode to
+			terminal mode.
+	      11	Font zero is missing or of an illegal format.

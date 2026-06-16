@@ -1,0 +1,32 @@
+	The VME-HR1 Software Support Package
+	====================================
+
+	The VME-HR1 Software Support Package contains C libraries and C header
+	files. The following things are included:
+
+	/usr/lib/libgcard.a:
+		C library containing routines to initialize the graphic card,
+		etc.
+
+	/usr/include/vmehr1/grphcard.h:
+		Header file for the libgcard.a library.
+
+	/usr/lib/libtvdi.a:
+		C library containing functions to perform graphic operations
+		such as line drawing, circle drawing, displaying text, etc.
+
+	/usr/include/vmehr1/tvdi.h:
+	/usr/include/vmehr1/tvdidraw.h:
+		Header files for the libtvdi.a library.
+
+	/usr/lib/libmmr.a:
+		C library containing memory administration routines.
+
+	/usr/include/vmehr1/mmr.h:
+		Header file for the libmmr.a library.
+
+	/usr/lib/vmehr1/src/gdemo.c:
+		C program example.
+
+	/etc/sparam:
+		Program used to create parameter files.

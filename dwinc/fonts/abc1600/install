@@ -1,0 +1,20 @@
+#
+# This script installs the different character fonts in the correct directory.
+#
+
+CP="copy -m"
+FD=/usr/lib/DWindowC/fonts/b
+
+$CP usa9x14bold  $FD/f0000
+$CP usa6x10      $FD/f0001
+$CP swe6x10      $FD/f0002
+$CP usa6x12      $FD/f0003
+$CP swe6x12      $FD/f0004
+$CP usa9x14bold  $FD/f0005
+$CP swe9x14bold  $FD/f0006
+$CP usa9x16bold  $FD/f0007
+$CP swe9x16bold  $FD/f0008
+$CP usa11x21bold $FD/f0009
+$CP swe11x21bold $FD/f0010
+$CP usa12x26bold $FD/f0011
+$CP swe12x26bold $FD/f0012

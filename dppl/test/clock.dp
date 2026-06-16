@@ -1,0 +1,106 @@
+/* clock.dp */
+
+/*
+ * Denna bild visar en klocka.
+ */
+
+/* 1986-04-06, Peter Andersson, Dataindustrier DIAB AB */
+
+
+
+picture
+root(time)
+begin
+	local	xc;	/* centrum - x */
+	local	yc;	/* centrum - y */
+	local	xr;	/* radie - x */
+	local	yr;	/* radie - y */
+	local	s;	/* sekunder */
+	local	m;	/* minuter */
+	local	h;	/* timmar */
+
+	xc := 0.5;
+	yc := 0.5;
+	xr := 0.4;
+	yr := 0.4;
+
+	/*
+	 * Rita urtavlan.
+	 */
+	clock(xc, yc, xr, yr);
+
+	/*
+	 * Ber{kna timmar och minuter.
+	 */
+	h := floor(time / (60 * 60));
+	time := time - 60 * 60 * h;
+	m := floor(time / 60);
+	s := (time - 60 * m) / 60;
+	m := (m + s) / 60;
+	h := (h + m) / 12 * 2 * PI;
+	m := m * 2 * PI;
+	s := s * 2 * PI;
+
+	/*
+	 * Rita timvisaren.
+	 */
+	show(xc, yc, 0.6 * xr * sin(h) + xc, 0.6 * yr * cos(h) + yc);
+
+	/*
+	 * Rita minutvisaren.
+	 */
+	show(xc, yc, 0.8 * xr * sin(m) + xc, 0.8 * yr * cos(m) + yc);
+
+	/*
+	 * Rita sekundvisaren.
+	 */
+	show(xc, yc, 0.9 * xr * sin(s) + xc, 0.9 * yr * cos(s) + yc);
+end
+
+
+
+/*
+ * Rita urtavlan.
+ */
+
+local picture
+clock(xc, yc, xr, yr)
+begin
+	local	i;
+
+	circle(xc, yc, xr, yr);
+	for (i := 0.0 ; i < 2.0 * PI - 0.1 ; i := i + 2.0 * PI / 12.0) begin
+		_line(0.95 * xr * cos(i) + xc, 0.95 * yr * sin(i) + yc,
+		      xr * cos(i) + xc, yr * sin(i) + yc);
+	end
+end
+
+
+
+local ellipse
+circle(xc, yc, xr, yr)
+begin
+	xc, yc;
+	xr, yr;
+	1 / 256 + 0.0005;
+end
+
+
+
+local line
+_line(xs, ys, xe, ye)
+begin
+	xs, ys;
+	xe, ye;
+	1 / 256 + 0.0005;
+end
+
+
+
+local line
+show(xs, ys, xe, ye)
+begin
+	xs, ys;
+	xe, ye;
+	5 / 256 + 0.0005;
+end

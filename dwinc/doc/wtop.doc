@@ -1,0 +1,17 @@
+	Name
+		wtop - Moves a window to the top level.
+
+	Syntax
+		wtop
+
+	Description
+		This command moves a window to the top level (level 0). The
+		position or the size is not affected. If the window already
+		is on the top, no action is taken.
+
+	See Also
+		The documentation for the D-WindowC window handler.
+
+	Notes
+		This command uses the standard input to move the window to the
+		top, i.e. the standard input must refer to the window to move.

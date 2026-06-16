@@ -1,0 +1,155 @@
+	1986-04-30
+	Peter Andersson
+	Dataindustrier DIAB AB
+
+
+	1.	Introduction
+		============
+
+	The Process Information System consists of:
+
+	  - A picture building program.
+	  - A language used to describe process pictures (compiler, linker,
+	    and interpreter).
+	  - A window environment which makes it possible to show several
+	    pictures at the same time.
+
+
+	2.	The Picture Building Program
+		============================
+
+	This section briefly describes how an operator can build a new
+	process picture.
+	The picture building program is started by pointing to an icon in
+	the main menu on the screen and pressing a button on the mouse
+	(or similar device). A window which represents the terminal for the
+	building program appears on the screen.
+	At the upper side of the window a set of symbols (of arbitrary
+	complexity) are displayed. The symbols can contain both static and
+	dynamic parts, e.g. a tank with three lines representing the walls
+	(static part) and a filled rectangle inside the walls where the
+	upper side of the rectangle represents the level in the tank (dynamic
+	part).
+	To the right a number of commands and graphic primitives (i.e. line,
+	filled box, ellipse, text, etc.) are displayed.
+	The picture is built by combining symbols and primitives in the
+	picture building area of the window.
+	To use a symbol, the location and size (width and height can be scaled
+	independently) are marked using the mouse and then the picture
+	building program moves the symbol to the drawing area. For each symbol
+	there may be a number of parameters which can be set by the operator,
+	e.g. colour, what the level in the above described tank shall depend
+	on, etc. All these parameters have default values and, if not desired,
+	it is not necessary to enter any parameters.
+	To draw graphic primitives, the desired primitive is chosen and the
+	size and location of the primitive are marked using the mouse (like
+	an ordinary paint program).
+	In order to help connect the different symbols (using lines of
+	different thickness) each symbol may have one or more logical
+	connection points which assists the operator when connecting the
+	symbols.
+	To edit the picture there are several functions such as, changing
+	colour of a graphic primitive, move or remove a symbol or a graphic
+	primitive, etc.
+	When a picture is ready, it can either be saved as a complete picture
+	or the picture can be moved to the symbol menu and later be used
+	to help build a more complex picture.
+
+
+	3.	The Language
+		============
+
+	The picture building program generates code for a language which is
+	then compiled and linked to form a picture which can be shown using
+	an interpreter.
+	An example of the above described tank would for example look like:
+
+		picture
+		root(level)
+		begin
+			tank(level), 0.2, 0.1, 0.6, 0.8;
+		end
+
+		picture
+		tank(level)
+		begin
+			lside(0, 0, 0, 1);
+			rside(1, 0, 1, 1);
+			dside(0, 0, 1, 0);
+			lbox(0, 0, 1, level);
+		end
+
+		line
+		lside(x1, y1, x2, y2)
+		begin
+			x1:-, y1;	/* starting point of the line */
+			x2:-, y2;	/* ending point of the line */
+			0.2;		/* colour */
+		end
+
+		line
+		rside(x1, y1, x2, y2)
+		begin
+			x1:+, y1;
+			x2:+, y2;
+			0.2;
+		end
+
+		line
+		dside(x1, y1, x2, y2)
+		begin
+			x1:-, y1:-;
+			x2:+, y2:-;
+			0.2;
+		end
+
+		fillbox
+		lbox(x1, y1, x2, y2)
+		begin
+			x1, y1;		/* first corner of the filled box */
+			x2, y2;		/* second corner of the filled box */
+			0.7;		/* colour */
+		end
+
+	The root() picture definition must always be present in a complete
+	picture and is the entry point of the picture. The arguments to root()
+	are values comming from the outside world. In this case "level" can be
+	the level in a real tank.
+	The root() picture refers to the tank() picture with "level" as
+	argument. The following four numbers represents the location and the
+	size of the tank picture relative the root picture (it is assumed that
+	the root picture has its origin in 0,0 and that the size is 1,1).
+	The tank() picture then refers to the primitives lside(), rside(), and
+	dside() which draws the three lines representing the walls of the
+	tank and to lbox() which draws the filled box representing the contents
+	of the tank.
+	When this picture is compiled and linked, it will automatically be
+	separated into two parts: the static part which consists of the three
+	lines and the dynamic part which consists of the filled box.
+	When the picture is shown, using the interpreter, the static part
+	are drawn only once during start up.
+
+	To make it possible to describe complex pictures, the following
+	constructs are also supported:
+
+	  - Test statement (if - else if - else)
+	  - Loops (while and for loops)
+	  - Assignments and local variables
+
+	Where a simple variable or constant can appear an arbitrary arithmetic
+	expression may be used instead.
+	There are also some inbuilt function such as trigonometric functions.
+
+
+	4.	The Window Environment
+		======================
+
+	Using windows it is possible to display several different things
+	on the screen at the same time. For example can an overview picture
+	be shown from which the operator can choose more detailed pictures
+	using the mouse, without the overview picture disappearing.
+	It is also possible to run the picture building program and showing
+	one or more process pictures at the same time.
+	Because the Process Information System runs under DNIX it is also
+	possible to run other DNIX application programs concurrently. In this
+	case the windows emulates an augmented DEC VT100 terminal.

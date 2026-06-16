@@ -1,0 +1,95 @@
+	THE D-WindowC WINDOW SHELL - WSH
+
+
+	1.	Introduction
+		============
+
+	The window shell - WSH - is an interface between the user and the
+	D-WindowC window handler. To know what to do, WSH starts by reading a
+	data file. This file is created by the window shell preprocessor -
+	WSHPP. The documentation for WSHPP covers most of the things
+	concerning WSH, so this documentation just describes the syntax of
+	WSH and gives some notes of how WSH behaves in different situations.
+
+
+	2.	Command Syntax and Start Up
+		===========================
+
+	The syntax of WSH is:
+
+		wsh [-n] [<file>]
+
+	<file> is the input data file. If it is not specified, WSH tries to
+	read the file '.windowmenu' in the current directory, and if this
+	fails it finally tries to read the file '/etc/windowmenu'.
+	Normally WSH (after reading the data file) activates the window mode
+	of the window handler. The '-n' option tells WSH not to do this. In
+	this case WSH assumes that the window mode already has been activated
+	and that the file descriptor for the window handler "super channel"
+	is 3. This can be used together with the 'wait' and 'super' special
+	actions (see the documentation for WSHPP) to start "sub-window
+	shells".
+	If window mode already is activated and no '-n' option is specified
+	when WSH is started, a shell is executed instead.
+	Error messages from WSH are by default in english. However if the
+	environment variable LANGUAGE is set to 'swedish', all error messages
+	are displayed in swedish instead.
+
+
+	3.	Some Notes of the Behaviour of WSH
+		==================================
+
+	-  When WSH are going to get a command from a menu window it first
+	   checks if the window already is open (if not WSH opens it). Then
+	   it is checked that the contents (header, strings, and icons) is
+	   the desired and if not the old header and icons are removed and
+	   the new header and icons are set up and the specified strings are
+	   written to the menu window.
+
+	-  WSH automatically sets up a redraw signal ('chsg') for all menu
+	   windows which have neither of the 'sbmp' or 'stxt' flags set and
+	   takes care of redrawing them when necessary. If the 'sbmp' or
+	   'stxt' flags are set, WSH sets 'chsg' to 0 and supposes the window
+	   handler to take care of the redrawing of the window.
+
+	-  There is no need to specify the character sequence ('iseq') to be
+	   put on the keyboard buffer for the window for icons used in menu
+	   windows since WSH uses its own sequences. WSH also manipulates the
+	   'ikbd' flag for menu windows.
+
+	-  'tpsg' and 'ntsg' are always set to 0 and the 'clbx' flag is
+	   cleared for menu windows. The reason is that WSH can not handle
+	   these things.
+
+	-  The cursors are not moved to their home positions and the window
+	   is not cleared before the specified strings are displayed in a
+	   window. These things must, if necessary, be included in the
+	   strings. Be especially careful with strings which must be rewritten
+	   by WSH to update menu windows.
+
+	-  Strings are always written in the specified order.
+
+	-  All terminal windows are set up as controlling terminals, i.e.
+	   '/dev/tty' refers to the window.
+
+	-  The processes running in different terminal windows belongs to
+	   different process groups.
+
+	-  Only file descriptors 0, 1, and 2 (standard input, output, and
+	   error output) and sometimes 3 (the "super channel") are open when
+	   the command specified in a terminal description is executed.
+
+	-  When the command in a terminal description is executed, all signals
+	   are set to default (except those specified to be ignored by the
+	   ignore data item).
+
+	-  The current directory for terminals will initially be the same as
+	   the current directory for WSH if no 'directory' is specified.
+
+	-  The command specified in terminals can be shell scripts and WSH
+	   automatically searches for the command in all the directories
+	   specified by the PATH environment variable.
+
+	-  When handling the 'logout' special action, WSH ignores it if there
+	   are any windows open (except for menu windows) and the '-n' option
+	   was not specified in the command line.

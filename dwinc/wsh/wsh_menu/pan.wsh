@@ -1,0 +1,1218 @@
+/* pan.wsh */
+
+/**************************************************
+ *                                                *
+ *     Peter ANdersson private D-WindowC menu     *
+ *                                                *
+ **************************************************/
+
+/*
+ * Define colour mnemonic constants.
+ */
+constant BLACK   : 0
+constant WHITE   : 1
+constant RED     : 2
+constant GREEN   : 3
+constant BLUE    : 4
+constant CYAN    : 5
+constant MAGENTA : 6
+constant YELLOW  : 7
+constant GREY    : 15
+
+/*
+ * The size of the screen in units of pixels.
+ */
+constant SCREEN_WIDTH  : 1024
+constant SCREEN_HEIGHT : 768
+
+/*
+ * The font used in the menus.
+ */
+constant MENU_FONT : 0
+
+/*
+ * The size of the font used in the menus.
+ */
+constant MENUFONT_WIDTH  : 9		/* the width of the font box */
+constant MENUFONT_HEIGHT : 14		/* the height of the font box */
+
+/*
+ * The size and position of the main menu window.
+ */
+constant MAINMENU_WIDTH  : SCREEN_WIDTH
+constant MAINMENU_HEIGHT : 2 * MENUFONT_HEIGHT
+constant MAINMENU_XORG   : 0
+constant MAINMENU_YORG   : SCREEN_HEIGHT - MAINMENU_HEIGHT
+
+/*
+ * Number of spaces between each menu item in the main menu.
+ */
+constant MAINMENU_SPACES : 7
+
+/*
+ * Constants defining the left side of the menu items in the main menu.
+ */
+constant APPL_LPOS : 2 * MENUFONT_WIDTH
+constant DEV_LPOS  : APPL_LPOS + (12 + MAINMENU_SPACES) * MENUFONT_WIDTH
+constant TERM_LPOS : DEV_LPOS + (11 + MAINMENU_SPACES) * MENUFONT_WIDTH
+constant DNET_LPOS : TERM_LPOS + (9 + MAINMENU_SPACES) * MENUFONT_WIDTH
+constant COM_LPOS  : DNET_LPOS + (5 + MAINMENU_SPACES) * MENUFONT_WIDTH
+constant DEMO_LPOS : COM_LPOS + (13 + MAINMENU_SPACES) * MENUFONT_WIDTH
+constant SYS_LPOS  : DEMO_LPOS + (4 + MAINMENU_SPACES) * MENUFONT_WIDTH
+
+/*
+ * Constants defining the center (in the x direction) of the menu items in the
+ * main menu.
+ */
+constant APPL_CPOS : APPL_LPOS + (12 * MENUFONT_WIDTH) / 2
+constant DEV_CPOS  : DEV_LPOS + (11 * MENUFONT_WIDTH) / 2
+constant TERM_CPOS : TERM_LPOS + (9 * MENUFONT_WIDTH) / 2
+constant DNET_CPOS : DNET_LPOS + (5 * MENUFONT_WIDTH) / 2
+constant COM_CPOS  : COM_LPOS + (13 * MENUFONT_WIDTH) / 2
+constant DEMO_CPOS : DEMO_LPOS + (4 * MENUFONT_WIDTH) / 2
+constant SYS_CPOS  : SYS_LPOS + (6 * MENUFONT_WIDTH) / 2
+
+/*
+ * Constants regarding the applications pull-down menu.
+ */
+constant APPLMENU_CHOICES  : 3		/* number of choices */
+constant APPLMENU_STRLEN   : 8		/* length of longest menu item */
+constant APPLMENU_W_WIDTH  : (APPLMENU_STRLEN + 2) * MENUFONT_WIDTH + 2
+constant APPLMENU_V_WIDTH  : APPLMENU_W_WIDTH
+constant APPLMENU_W_HEIGHT : APPLMENU_CHOICES * MENUFONT_HEIGHT + 2
+constant APPLMENU_V_HEIGHT : APPLMENU_W_HEIGHT + MAINMENU_HEIGHT
+constant APPLMENU_XORG     : MAINMENU_XORG + APPL_CPOS - APPLMENU_W_WIDTH / 2
+constant APPLMENU_YORG     : MAINMENU_YORG - APPLMENU_W_HEIGHT
+
+/*
+ * Constants regarding the development pull-down menu.
+ */
+constant DEVMENU_CHOICES  : 6		/* number of choices */
+constant DEVMENU_STRLEN   : 8		/* length of longest menu item */
+constant DEVMENU_W_WIDTH  : (DEVMENU_STRLEN + 2) * MENUFONT_WIDTH + 2
+constant DEVMENU_V_WIDTH  : DEVMENU_W_WIDTH
+constant DEVMENU_W_HEIGHT : DEVMENU_CHOICES * MENUFONT_HEIGHT + 2
+constant DEVMENU_V_HEIGHT : DEVMENU_W_HEIGHT + MAINMENU_HEIGHT
+constant DEVMENU_XORG     : MAINMENU_XORG + DEV_CPOS - DEVMENU_W_WIDTH / 2
+constant DEVMENU_YORG     : MAINMENU_YORG - DEVMENU_W_HEIGHT
+
+/*
+ * Constants regarding the terminals pull-down menu.
+ */
+constant TERMMENU_CHOICES  : 3		/* number of choices */
+constant TERMMENU_STRLEN   : 10		/* length of longest menu item */
+constant TERMMENU_W_WIDTH  : (TERMMENU_STRLEN + 2) * MENUFONT_WIDTH + 2
+constant TERMMENU_V_WIDTH  : TERMMENU_W_WIDTH
+constant TERMMENU_W_HEIGHT : TERMMENU_CHOICES * MENUFONT_HEIGHT + 2
+constant TERMMENU_V_HEIGHT : TERMMENU_W_HEIGHT + MAINMENU_HEIGHT
+constant TERMMENU_XORG     : MAINMENU_XORG + TERM_CPOS - TERMMENU_W_WIDTH / 2
+constant TERMMENU_YORG     : MAINMENU_YORG - TERMMENU_W_HEIGHT
+
+/*
+ * Constants regarding the D-NET pull-down menu.
+ */
+constant DNETMENU_CHOICES  : 8		/* number of choices */
+constant DNETMENU_STRLEN   : 3		/* length of longest menu item */
+constant DNETMENU_W_WIDTH  : (DNETMENU_STRLEN + 2) * MENUFONT_WIDTH + 2
+constant DNETMENU_V_WIDTH  : DNETMENU_W_WIDTH
+constant DNETMENU_W_HEIGHT : DNETMENU_CHOICES * MENUFONT_HEIGHT + 2
+constant DNETMENU_V_HEIGHT : DNETMENU_W_HEIGHT + MAINMENU_HEIGHT
+constant DNETMENU_XORG     : MAINMENU_XORG + DNET_CPOS - DNETMENU_W_WIDTH / 2
+constant DNETMENU_YORG     : MAINMENU_YORG - DNETMENU_W_HEIGHT
+
+/*
+ * Constants regarding the Communication pull-down menu.
+ */
+constant COMMENU_CHOICES  : 4		/* number of choices */
+constant COMMENU_STRLEN   : 17		/* length of longest menu item */
+constant COMMENU_W_WIDTH  : (COMMENU_STRLEN + 2) * MENUFONT_WIDTH + 2
+constant COMMENU_V_WIDTH  : COMMENU_W_WIDTH
+constant COMMENU_W_HEIGHT : COMMENU_CHOICES * MENUFONT_HEIGHT + 2
+constant COMMENU_V_HEIGHT : COMMENU_W_HEIGHT + MAINMENU_HEIGHT
+constant COMMENU_XORG     : MAINMENU_XORG + COM_CPOS - COMMENU_W_WIDTH / 2
+constant COMMENU_YORG     : MAINMENU_YORG - COMMENU_W_HEIGHT
+
+/*
+ * Constants regarding the demo pull-down menu.
+ */
+constant DEMOMENU_CHOICES  : 5		/* number of choices */
+constant DEMOMENU_STRLEN   : 8		/* length of longest menu item */
+constant DEMOMENU_W_WIDTH  : (DEMOMENU_STRLEN + 2) * MENUFONT_WIDTH + 2
+constant DEMOMENU_V_WIDTH  : DEMOMENU_W_WIDTH
+constant DEMOMENU_W_HEIGHT : DEMOMENU_CHOICES * MENUFONT_HEIGHT + 2
+constant DEMOMENU_V_HEIGHT : DEMOMENU_W_HEIGHT + MAINMENU_HEIGHT
+constant DEMOMENU_XORG     : MAINMENU_XORG + DEMO_CPOS - DEMOMENU_W_WIDTH / 2
+constant DEMOMENU_YORG     : MAINMENU_YORG - DEMOMENU_W_HEIGHT
+
+/*
+ * Constants regarding the system pull-down menu.
+ */
+constant SYSMENU_CHOICES  : 2		/* number of choices */
+constant SYSMENU_STRLEN   : 7		/* length of longest menu item */
+constant SYSMENU_W_WIDTH  : (SYSMENU_STRLEN + 2) * MENUFONT_WIDTH + 2
+constant SYSMENU_V_WIDTH  : SYSMENU_W_WIDTH
+constant SYSMENU_W_HEIGHT : SYSMENU_CHOICES * MENUFONT_HEIGHT + 2
+constant SYSMENU_V_HEIGHT : SYSMENU_W_HEIGHT + MAINMENU_HEIGHT
+constant SYSMENU_XORG     : MAINMENU_XORG + SYS_CPOS - SYSMENU_W_WIDTH / 2
+constant SYSMENU_YORG     : MAINMENU_YORG - SYSMENU_W_HEIGHT
+
+
+init:directory HOME_DIR:background BACKGROUND:menu MAIN_MENU
+
+directory HOME_DIR:/usr/pan
+
+background BACKGROUND:bcol#GREY:ccol#BLACK
+
+pointer PULLDOWN_POINTER:xsiz#10:ysiz#16:xpnt#1:ypnt#14:\
+			:bcol#BLACK:fcol#WHITE:\
+			:bgnd#0x00000000,0x000000c0,0x000000c0,0x00000060,\
+			      0x00000062,0x00000036,0x0000003e,0x000001fe,\
+			      0x000000fe,0x0000007e,0x0000003e,0x0000001e,\
+			      0x0000000e,0x00000006,0x00000002,0x00000000:\
+			:fgnd#0x000000c0,0x00000120,0x00000120,0x00000093,\
+			      0x00000095,0x00000049,0x000001c1,0x00000201,\
+			      0x00000101,0x00000081,0x00000041,0x00000021,\
+			      0x00000011,0x00000009,0x00000005,0x00000003
+
+menu MAIN_MENU:window MAIN_MENU:string MAIN_MENU:\
+              :choice MAIN_APPL:choice MAIN_DEV:choice MAIN_TERM:\
+	      :choice MAIN_DNET:choice MAIN_COM:choice MAIN_DEMO:\
+	      :choice MAIN_SYS
+
+menu APPL_MENU:window APPL_MENU:pointer PULLDOWN_POINTER:string APPL_MENU:\
+	      :choice APPL_CLOSE:choice APPL_WORD:choice APPL_CALC:\
+	      :choice APPL_GRPH
+
+menu DEV_MENU:window DEV_MENU:pointer PULLDOWN_POINTER:string DEV_MENU:\
+	     :choice DEV_CLOSE:choice DEV_SHELLI:choice DEV_SHELLII:\
+	     :choice DEV_CSHELL:choice DEV_VI:choice DEV_EMACS:\
+	     :choice DEV_BASIC
+
+menu TERM_MENU:window TERM_MENU:pointer PULLDOWN_POINTER:string TERM_MENU:\
+	      :choice TERM_CLOSE:choice TERM_VT100:choice TERM_TEK:\
+	      :choice TERM_ADM3A
+
+menu DNET_MENU:window DNET_MENU:pointer PULLDOWN_POINTER:string DNET_MENU:\
+	      :choice DNET_CLOSE:choice DNET_MA:choice DNET_MB:\
+	      :choice DNET_MC:choice DNET_MD:choice DNET_ME:\
+	      :choice DNET_MF:choice DNET_MG:choice DNET_RMC
+
+menu COM_MENU:window COM_MENU:pointer PULLDOWN_POINTER:string COM_MENU:\
+	     :choice COM_CLOSE:choice COM_SNA:choice COM_BSC:choice COM_UTS:\
+	     :choice COM_X25
+
+menu DEMO_MENU:window DEMO_MENU:pointer PULLDOWN_POINTER:string DEMO_MENU:\
+	      :choice DEMO_CLOSE:choice DEMO_PANDA:choice DEMO_LINES:\
+	      :choice DEMO_HILBERT:choice DEMO_DRAWINGS:choice DEMO_DIAB
+
+menu SYS_MENU:window SYS_MENU:pointer PULLDOWN_POINTER:string SYS_MENU:\
+	     :choice SYS_CLOSE:choice SYS_RESTORE:choice SYS_LOGOUT
+
+window MAIN_MENU:\
+	:vxor#MAINMENU_XORG:vyor#MAINMENU_YORG:\
+	:vxsz#MAINMENU_WIDTH:vysz#MAINMENU_HEIGHT:\
+	:wxor#0:wyor#0:\
+	:wxsz#MAINMENU_WIDTH:wysz#MAINMENU_HEIGHT:\
+	:bord#NOBORDER:wbcl#CYAN:wfcl#BLUE:symb#MENU_FONT:\
+	:sbmp:spec:exbf
+
+window APPL_MENU:\
+	:vxor#APPLMENU_XORG:vyor#APPLMENU_YORG:\
+	:vxsz#APPLMENU_V_WIDTH:vysz#APPLMENU_V_HEIGHT:\
+	:wxor#0:wyor#0:\
+	:wxsz#APPLMENU_W_WIDTH:wysz#APPLMENU_W_HEIGHT:\
+	:bord#NOBORDER:wbcl#WHITE:wfcl#BLACK:symb#MENU_FONT:\
+	:lock:exbf
+
+window DEV_MENU:\
+	:vxor#DEVMENU_XORG:vyor#DEVMENU_YORG:\
+	:vxsz#DEVMENU_V_WIDTH:vysz#DEVMENU_V_HEIGHT:\
+	:wxor#0:wyor#0:\
+	:wxsz#DEVMENU_W_WIDTH:wysz#DEVMENU_W_HEIGHT:\
+	:bord#NOBORDER:wbcl#WHITE:wfcl#BLACK:symb#MENU_FONT:\
+	:lock:exbf
+
+window TERM_MENU:\
+	:vxor#TERMMENU_XORG:vyor#TERMMENU_YORG:\
+	:vxsz#TERMMENU_V_WIDTH:vysz#TERMMENU_V_HEIGHT:\
+	:wxor#0:wyor#0:\
+	:wxsz#TERMMENU_W_WIDTH:wysz#TERMMENU_W_HEIGHT:\
+	:bord#NOBORDER:wbcl#WHITE:wfcl#BLACK:symb#MENU_FONT:\
+	:lock:exbf
+
+window DNET_MENU:\
+	:vxor#DNETMENU_XORG:vyor#DNETMENU_YORG:\
+	:vxsz#DNETMENU_V_WIDTH:vysz#DNETMENU_V_HEIGHT:\
+	:wxor#0:wyor#0:\
+	:wxsz#DNETMENU_W_WIDTH:wysz#DNETMENU_W_HEIGHT:\
+	:bord#NOBORDER:wbcl#WHITE:wfcl#BLACK:symb#MENU_FONT:\
+	:lock:exbf
+
+window COM_MENU:\
+	:vxor#COMMENU_XORG:vyor#COMMENU_YORG:\
+	:vxsz#COMMENU_V_WIDTH:vysz#COMMENU_V_HEIGHT:\
+	:wxor#0:wyor#0:\
+	:wxsz#COMMENU_W_WIDTH:wysz#COMMENU_W_HEIGHT:\
+	:bord#NOBORDER:wbcl#WHITE:wfcl#BLACK:symb#MENU_FONT:\
+	:lock:exbf
+
+window DEMO_MENU:\
+	:vxor#DEMOMENU_XORG:vyor#DEMOMENU_YORG:\
+	:vxsz#DEMOMENU_V_WIDTH:vysz#DEMOMENU_V_HEIGHT:\
+	:wxor#0:wyor#0:\
+	:wxsz#DEMOMENU_W_WIDTH:wysz#DEMOMENU_W_HEIGHT:\
+	:bord#NOBORDER:wbcl#WHITE:wfcl#BLACK:symb#MENU_FONT:\
+	:lock:exbf
+
+window SYS_MENU:\
+	:vxor#SYSMENU_XORG:vyor#SYSMENU_YORG:\
+	:vxsz#SYSMENU_V_WIDTH:vysz#SYSMENU_V_HEIGHT:\
+	:wxor#0:wyor#0:\
+	:wxsz#SYSMENU_W_WIDTH:wysz#SYSMENU_W_HEIGHT:\
+	:bord#NOBORDER:wbcl#WHITE:wfcl#BLACK:symb#MENU_FONT:\
+	:lock:exbf
+
+string MAIN_MENU:\
+\e:0;0m\e:#(MAINMENU_WIDTH-1)#;0;;0d\
+\e:0;#(MAINMENU_HEIGHT-MENUFONT_HEIGHT-MENUFONT_HEIGHT/2-1)#m\e:1H\
+  APPLICATIONS       DEVELOPMENT       TERMINALS       D-NET\
+       COMMUNICATION       DEMO       SYSTEM
+
+string APPL_MENU:\
+\e:#(((APPLMENU_STRLEN+2)*MENUFONT_WIDTH)/2-(4*MENUFONT_WIDTH)/2)#;\
+#(APPLMENU_W_HEIGHT-0*MENUFONT_HEIGHT-1)#m\e:HWORD\
+\e:#(((APPLMENU_STRLEN+2)*MENUFONT_WIDTH)/2-(4*MENUFONT_WIDTH)/2)#;\
+#(APPLMENU_W_HEIGHT-1*MENUFONT_HEIGHT-1)#m\e:HCALC\
+\e:#(((APPLMENU_STRLEN+2)*MENUFONT_WIDTH)/2-(8*MENUFONT_WIDTH)/2)#;\
+#(APPLMENU_W_HEIGHT-2*MENUFONT_HEIGHT-1)#m\e:HIDAGRAPH\
+\e:0;#(APPLMENU_W_HEIGHT-1)#m\
+\e:0;0;;0d\
+\e:#(APPLMENU_W_WIDTH-1)#;0;;0d\
+\e:#(APPLMENU_W_WIDTH-1)#;#(APPLMENU_W_HEIGHT-1)#;;0d\
+\e:#(APPLMENU_W_WIDTH-2)#;#(APPLMENU_W_HEIGHT-1)#m\
+\e:#(APPLMENU_W_WIDTH-2)#;1;;0d\
+\e:1;1;;0d
+
+string DEV_MENU:\
+\e:#(((DEVMENU_STRLEN+2)*MENUFONT_WIDTH)/2-(7*MENUFONT_WIDTH)/2)#;\
+#(DEVMENU_W_HEIGHT-0*MENUFONT_HEIGHT-1)#m\e:HSHELL I\
+\e:#(((DEVMENU_STRLEN+2)*MENUFONT_WIDTH)/2-(8*MENUFONT_WIDTH)/2)#;\
+#(DEVMENU_W_HEIGHT-1*MENUFONT_HEIGHT-1)#m\e:HSHELL II\
+\e:#(((DEVMENU_STRLEN+2)*MENUFONT_WIDTH)/2-(6*MENUFONT_WIDTH)/2)#;\
+#(DEVMENU_W_HEIGHT-2*MENUFONT_HEIGHT-1)#m\e:HCSHELL\
+\e:#(((DEVMENU_STRLEN+2)*MENUFONT_WIDTH)/2-(2*MENUFONT_WIDTH)/2)#;\
+#(DEVMENU_W_HEIGHT-3*MENUFONT_HEIGHT-1)#m\e:HVI\
+\e:#(((DEVMENU_STRLEN+2)*MENUFONT_WIDTH)/2-(5*MENUFONT_WIDTH)/2)#;\
+#(DEVMENU_W_HEIGHT-4*MENUFONT_HEIGHT-1)#m\e:HEMACS\
+\e:#(((DEVMENU_STRLEN+2)*MENUFONT_WIDTH)/2-(7*MENUFONT_WIDTH)/2)#;\
+#(DEVMENU_W_HEIGHT-5*MENUFONT_HEIGHT-1)#m\e:HD-BASIC\
+\e:0;#(DEVMENU_W_HEIGHT-1)#m\
+\e:0;0;;0d\
+\e:#(DEVMENU_W_WIDTH-1)#;0;;0d\
+\e:#(DEVMENU_W_WIDTH-1)#;#(DEVMENU_W_HEIGHT-1)#;;0d\
+\e:#(DEVMENU_W_WIDTH-2)#;#(DEVMENU_W_HEIGHT-1)#m\
+\e:#(DEVMENU_W_WIDTH-2)#;1;;0d\
+\e:1;1;;0d
+
+string TERM_MENU:\
+\e:#(((TERMMENU_STRLEN+2)*MENUFONT_WIDTH)/2-(10*MENUFONT_WIDTH)/2)#;\
+#(TERMMENU_W_HEIGHT-0*MENUFONT_HEIGHT-1)#m\e:HVT100/ANSI\
+\e:#(((TERMMENU_STRLEN+2)*MENUFONT_WIDTH)/2-(8*MENUFONT_WIDTH)/2)#;\
+#(TERMMENU_W_HEIGHT-1*MENUFONT_HEIGHT-1)#m\e:HTEK 4105\
+\e:#(((TERMMENU_STRLEN+2)*MENUFONT_WIDTH)/2-(6*MENUFONT_WIDTH)/2)#;\
+#(TERMMENU_W_HEIGHT-2*MENUFONT_HEIGHT-1)#m\e:HADM-3A\
+\e:0;#(TERMMENU_W_HEIGHT-1)#m\
+\e:0;0;;0d\
+\e:#(TERMMENU_W_WIDTH-1)#;0;;0d\
+\e:#(TERMMENU_W_WIDTH-1)#;#(TERMMENU_W_HEIGHT-1)#;;0d\
+\e:#(TERMMENU_W_WIDTH-2)#;#(TERMMENU_W_HEIGHT-1)#m\
+\e:#(TERMMENU_W_WIDTH-2)#;1;;0d\
+\e:1;1;;0d
+
+string DNET_MENU:\
+\e:#(((DNETMENU_STRLEN+2)*MENUFONT_WIDTH)/2-(2*MENUFONT_WIDTH)/2)#;\
+#(DNETMENU_W_HEIGHT-0*MENUFONT_HEIGHT-1)#m\e:HMA\
+\e:#(((DNETMENU_STRLEN+2)*MENUFONT_WIDTH)/2-(2*MENUFONT_WIDTH)/2)#;\
+#(DNETMENU_W_HEIGHT-1*MENUFONT_HEIGHT-1)#m\e:HMB\
+\e:#(((DNETMENU_STRLEN+2)*MENUFONT_WIDTH)/2-(2*MENUFONT_WIDTH)/2)#;\
+#(DNETMENU_W_HEIGHT-2*MENUFONT_HEIGHT-1)#m\e:HMC\
+\e:#(((DNETMENU_STRLEN+2)*MENUFONT_WIDTH)/2-(2*MENUFONT_WIDTH)/2)#;\
+#(DNETMENU_W_HEIGHT-3*MENUFONT_HEIGHT-1)#m\e:HMD\
+\e:#(((DNETMENU_STRLEN+2)*MENUFONT_WIDTH)/2-(2*MENUFONT_WIDTH)/2)#;\
+#(DNETMENU_W_HEIGHT-4*MENUFONT_HEIGHT-1)#m\e:HME\
+\e:#(((DNETMENU_STRLEN+2)*MENUFONT_WIDTH)/2-(2*MENUFONT_WIDTH)/2)#;\
+#(DNETMENU_W_HEIGHT-5*MENUFONT_HEIGHT-1)#m\e:HMF\
+\e:#(((DNETMENU_STRLEN+2)*MENUFONT_WIDTH)/2-(2*MENUFONT_WIDTH)/2)#;\
+#(DNETMENU_W_HEIGHT-6*MENUFONT_HEIGHT-1)#m\e:HMG\
+\e:#(((DNETMENU_STRLEN+2)*MENUFONT_WIDTH)/2-(3*MENUFONT_WIDTH)/2)#;\
+#(DNETMENU_W_HEIGHT-7*MENUFONT_HEIGHT-1)#m\e:HRMC\
+\e:0;#(DNETMENU_W_HEIGHT-1)#m\
+\e:0;0;;0d\
+\e:#(DNETMENU_W_WIDTH-1)#;0;;0d\
+\e:#(DNETMENU_W_WIDTH-1)#;#(DNETMENU_W_HEIGHT-1)#;;0d\
+\e:#(DNETMENU_W_WIDTH-2)#;#(DNETMENU_W_HEIGHT-1)#m\
+\e:#(DNETMENU_W_WIDTH-2)#;1;;0d\
+\e:1;1;;0d
+
+string COM_MENU:\
+\e:#(((COMMENU_STRLEN+2)*MENUFONT_WIDTH)/2-(17*MENUFONT_WIDTH)/2)#;\
+#(COMMENU_W_HEIGHT-0*MENUFONT_HEIGHT-1)#m\e:HIBM 3270 SNA/SDLC\
+\e:#(((COMMENU_STRLEN+2)*MENUFONT_WIDTH)/2-(12*MENUFONT_WIDTH)/2)#;\
+#(COMMENU_W_HEIGHT-1*MENUFONT_HEIGHT-1)#m\e:HIBM 3270 BSC\
+\e:#(((COMMENU_STRLEN+2)*MENUFONT_WIDTH)/2-(14*MENUFONT_WIDTH)/2)#;\
+#(COMMENU_W_HEIGHT-2*MENUFONT_HEIGHT-1)#m\e:HUNIVAC UTS4000\
+\e:#(((COMMENU_STRLEN+2)*MENUFONT_WIDTH)/2-(12*MENUFONT_WIDTH)/2)#;\
+#(COMMENU_W_HEIGHT-3*MENUFONT_HEIGHT-1)#m\e:HDATAPAK X.25\
+\e:0;#(COMMENU_W_HEIGHT-1)#m\
+\e:0;0;;0d\
+\e:#(COMMENU_W_WIDTH-1)#;0;;0d\
+\e:#(COMMENU_W_WIDTH-1)#;#(COMMENU_W_HEIGHT-1)#;;0d\
+\e:#(COMMENU_W_WIDTH-2)#;#(COMMENU_W_HEIGHT-1)#m\
+\e:#(COMMENU_W_WIDTH-2)#;1;;0d\
+\e:1;1;;0d
+
+string DEMO_MENU:\
+\e:#(((DEMOMENU_STRLEN+2)*MENUFONT_WIDTH)/2-(5*MENUFONT_WIDTH)/2)#;\
+#(DEMOMENU_W_HEIGHT-0*MENUFONT_HEIGHT-1)#m\e:HPANDA\
+\e:#(((DEMOMENU_STRLEN+2)*MENUFONT_WIDTH)/2-(5*MENUFONT_WIDTH)/2)#;\
+#(DEMOMENU_W_HEIGHT-1*MENUFONT_HEIGHT-1)#m\e:HLINES\
+\e:#(((DEMOMENU_STRLEN+2)*MENUFONT_WIDTH)/2-(7*MENUFONT_WIDTH)/2)#;\
+#(DEMOMENU_W_HEIGHT-2*MENUFONT_HEIGHT-1)#m\e:HHILBERT\
+\e:#(((DEMOMENU_STRLEN+2)*MENUFONT_WIDTH)/2-(8*MENUFONT_WIDTH)/2)#;\
+#(DEMOMENU_W_HEIGHT-3*MENUFONT_HEIGHT-1)#m\e:HDRAWINGS\
+\e:#(((DEMOMENU_STRLEN+2)*MENUFONT_WIDTH)/2-(4*MENUFONT_WIDTH)/2)#;\
+#(DEMOMENU_W_HEIGHT-4*MENUFONT_HEIGHT-1)#m\e:HDIAB\
+\e:0;#(DEMOMENU_W_HEIGHT-1)#m\
+\e:0;0;;0d\
+\e:#(DEMOMENU_W_WIDTH-1)#;0;;0d\
+\e:#(DEMOMENU_W_WIDTH-1)#;#(DEMOMENU_W_HEIGHT-1)#;;0d\
+\e:#(DEMOMENU_W_WIDTH-2)#;#(DEMOMENU_W_HEIGHT-1)#m\
+\e:#(DEMOMENU_W_WIDTH-2)#;1;;0d\
+\e:1;1;;0d
+
+string SYS_MENU:\
+\e:#(((SYSMENU_STRLEN+2)*MENUFONT_WIDTH)/2-(7*MENUFONT_WIDTH)/2)#;\
+#(SYSMENU_W_HEIGHT-0*MENUFONT_HEIGHT-1)#m\e:HRESTORE\
+\e:#(((SYSMENU_STRLEN+2)*MENUFONT_WIDTH)/2-(6*MENUFONT_WIDTH)/2)#;\
+#(SYSMENU_W_HEIGHT-1*MENUFONT_HEIGHT-1)#m\e:HLOGOUT\
+\e:0;#(SYSMENU_W_HEIGHT-1)#m\
+\e:0;0;;0d\
+\e:#(SYSMENU_W_WIDTH-1)#;0;;0d\
+\e:#(SYSMENU_W_WIDTH-1)#;#(SYSMENU_W_HEIGHT-1)#;;0d\
+\e:#(SYSMENU_W_WIDTH-2)#;#(SYSMENU_W_HEIGHT-1)#m\
+\e:#(SYSMENU_W_WIDTH-2)#;1;;0d\
+\e:1;1;;0d
+
+choice MAIN_APPL:icon MAIN_APPL:action APPL_MENU
+choice MAIN_DEV:icon MAIN_DEV:action DEV_MENU
+choice MAIN_TERM:icon MAIN_TERM:action TERM_MENU
+choice MAIN_DNET:icon MAIN_DNET:action DNET_MENU
+choice MAIN_COM:icon MAIN_COM:action COM_MENU
+choice MAIN_DEMO:icon MAIN_DEMO:action DEMO_MENU
+choice MAIN_SYS:icon MAIN_SYS:action SYS_MENU
+
+choice APPL_CLOSE:icon APPL_CLOSE:action APPL_CLOSE
+choice APPL_WORD:icon APPL_WORD:action APPL_WORD
+choice APPL_CALC:icon APPL_CALC:action APPL_CALC
+choice APPL_GRPH:icon APPL_GRPH:action APPL_GRPH
+
+choice DEV_CLOSE:icon DEV_CLOSE:action DEV_CLOSE
+choice DEV_SHELLI:icon DEV_SHELLI:action DEV_SHELLI
+choice DEV_SHELLII:icon DEV_SHELLII:action DEV_SHELLII
+choice DEV_CSHELL:icon DEV_CSHELL:action DEV_CSHELL
+choice DEV_VI:icon DEV_VI:action DEV_VI
+choice DEV_EMACS:icon DEV_EMACS:action DEV_EMACS
+choice DEV_BASIC:icon DEV_BASIC:action DEV_BASIC
+
+choice TERM_CLOSE:icon TERM_CLOSE:action TERM_CLOSE
+choice TERM_VT100:icon TERM_VT100:action TERM_VT100
+choice TERM_TEK:icon TERM_TEK:action TERM_TEK
+choice TERM_ADM3A:icon TERM_ADM3A:action TERM_ADM3A
+
+choice DNET_CLOSE:icon DNET_CLOSE:action DNET_CLOSE
+choice DNET_MA:icon DNET_MA:action DNET_MA
+choice DNET_MB:icon DNET_MB:action DNET_MB
+choice DNET_MC:icon DNET_MC:action DNET_MC
+choice DNET_MD:icon DNET_MD:action DNET_MD
+choice DNET_ME:icon DNET_ME:action DNET_ME
+choice DNET_MF:icon DNET_MF:action DNET_MF
+choice DNET_MG:icon DNET_MG:action DNET_MG
+choice DNET_RMC:icon DNET_RMC:action DNET_RMC
+
+choice COM_CLOSE:icon COM_CLOSE:action COM_CLOSE
+choice COM_SNA:icon COM_SNA:action COM_SNA
+choice COM_BSC:icon COM_BSC:action COM_BSC
+choice COM_UTS:icon COM_UTS:action COM_UTS
+choice COM_X25:icon COM_X25:action COM_X25
+
+choice DEMO_CLOSE:icon DEMO_CLOSE:action DEMO_CLOSE
+choice DEMO_PANDA:icon DEMO_PANDA:action DEMO_PANDA
+choice DEMO_LINES:icon DEMO_LINES:action DEMO_LINES
+choice DEMO_HILBERT:icon DEMO_HILBERT:action DEMO_HILBERT
+choice DEMO_DRAWINGS:icon DEMO_DRAWINGS:action DEMO_DRAWINGS
+choice DEMO_DIAB:icon DEMO_DIAB:action DEMO_DIAB
+
+choice SYS_CLOSE:icon SYS_CLOSE:action SYS_CLOSE
+choice SYS_RESTORE:icon SYS_RESTORE:action SYS_RESTORE
+choice SYS_LOGOUT:icon SYS_LOGOUT:action SYS_LOGOUT
+
+action APPL_MENU:error NO_PULLDOWN:menu APPL_MENU
+action DEV_MENU:error NO_PULLDOWN:menu DEV_MENU
+action TERM_MENU:error NO_PULLDOWN:menu TERM_MENU
+action DNET_MENU:error NO_PULLDOWN:menu DNET_MENU
+action COM_MENU:error NO_PULLDOWN:menu COM_MENU
+action DEMO_MENU:error NO_PULLDOWN:menu DEMO_MENU
+action SYS_MENU:error NO_PULLDOWN:menu SYS_MENU
+
+action APPL_CLOSE:close:menu MAIN_MENU
+action APPL_WORD:close:terminal APPL_WORD:menu MAIN_MENU
+action APPL_CALC:close:terminal APPL_CALC:menu MAIN_MENU
+action APPL_GRPH:close:terminal APPL_GRPH:menu MAIN_MENU
+
+action DEV_CLOSE:close:menu MAIN_MENU
+action DEV_SHELLI:close:terminal DEV_SHELLI:menu MAIN_MENU
+action DEV_SHELLII:close:terminal DEV_SHELLII:menu MAIN_MENU
+action DEV_CSHELL:close:terminal DEV_CSHELL:menu MAIN_MENU
+action DEV_VI:close:terminal DEV_VI:menu MAIN_MENU
+action DEV_EMACS:close:terminal DEV_EMACS:menu MAIN_MENU
+action DEV_BASIC:close:terminal DEV_BASIC:menu MAIN_MENU
+
+action TERM_CLOSE:close:menu MAIN_MENU
+action TERM_VT100:close:terminal TERM_VT100:menu MAIN_MENU
+action TERM_TEK:close:terminal TERM_TEK:menu MAIN_MENU
+action TERM_ADM3A:close:terminal TERM_ADM3A:menu MAIN_MENU
+
+action DNET_CLOSE:close:menu MAIN_MENU
+action DNET_MA:close:terminal DNET_MA:menu MAIN_MENU
+action DNET_MB:close:terminal DNET_MB:menu MAIN_MENU
+action DNET_MC:close:terminal DNET_MC:menu MAIN_MENU
+action DNET_MD:close:terminal DNET_MD:menu MAIN_MENU
+action DNET_ME:close:terminal DNET_ME:menu MAIN_MENU
+action DNET_MF:close:terminal DNET_MF:menu MAIN_MENU
+action DNET_MG:close:terminal DNET_MG:menu MAIN_MENU
+action DNET_RMC:close:terminal DNET_RMC:menu MAIN_MENU
+
+action COM_CLOSE:close:menu MAIN_MENU
+action COM_SNA:close:terminal COM_SNA:menu MAIN_MENU
+action COM_BSC:close:terminal COM_BSC:menu MAIN_MENU
+action COM_UTS:close:terminal COM_UTS:menu MAIN_MENU
+action COM_X25:close:terminal COM_X25:menu MAIN_MENU
+
+action DEMO_CLOSE:close:menu MAIN_MENU
+action DEMO_PANDA:close:terminal DEMO_PANDA:menu MAIN_MENU
+action DEMO_LINES:close:terminal DEMO_LINES:menu MAIN_MENU
+action DEMO_HILBERT:close:terminal DEMO_HILBERT:menu MAIN_MENU
+action DEMO_DRAWINGS:close:terminal DEMO_DRAWINGS:menu MAIN_MENU
+action DEMO_DIAB:close:terminal DEMO_DIAB:menu MAIN_MENU
+
+action SYS_CLOSE:close:menu MAIN_MENU
+action SYS_RESTORE:close:restore:menu MAIN_MENU
+action SYS_LOGOUT:logout:close:menu MAIN_MENU
+
+error NO_PULLDOWN:action ERROR_ACTION
+
+action ERROR_ACTION:menu MAIN_MENU
+
+
+/*
+ * Icons in the main menu.
+ */
+icon MAIN_APPL:xorg#(APPLMENU_XORG-MAINMENU_XORG):yorg#0:\
+	      :xsiz#APPLMENU_W_WIDTH:ysiz#MAINMENU_HEIGHT:\
+	      :rqst
+
+icon MAIN_DEV:xorg#(DEVMENU_XORG-MAINMENU_XORG):yorg#0:\
+	     :xsiz#DEVMENU_W_WIDTH:ysiz#MAINMENU_HEIGHT:\
+	     :rqst
+
+icon MAIN_TERM:xorg#(TERMMENU_XORG-MAINMENU_XORG):yorg#0:\
+	      :xsiz#TERMMENU_W_WIDTH:ysiz#MAINMENU_HEIGHT:\
+	      :rqst
+
+icon MAIN_DNET:xorg#(DNETMENU_XORG-MAINMENU_XORG):yorg#0:\
+	      :xsiz#DNETMENU_W_WIDTH:ysiz#MAINMENU_HEIGHT:\
+	      :rqst
+
+icon MAIN_COM:xorg#(COMMENU_XORG-MAINMENU_XORG):yorg#0:\
+	     :xsiz#COMMENU_W_WIDTH:ysiz#MAINMENU_HEIGHT:\
+	     :rqst
+
+icon MAIN_DEMO:xorg#(DEMOMENU_XORG-MAINMENU_XORG):yorg#0:\
+	      :xsiz#DEMOMENU_W_WIDTH:ysiz#MAINMENU_HEIGHT:\
+	      :rqst
+
+icon MAIN_SYS:xorg#(SYSMENU_XORG-MAINMENU_XORG):yorg#0:\
+	     :xsiz#SYSMENU_W_WIDTH:ysiz#MAINMENU_HEIGHT:\
+	     :rqst
+
+
+/*
+ * Icons in the application pulldown menu.
+ */
+icon APPL_CLOSE:xorg#0:yorg#0:xsiz#APPLMENU_V_WIDTH:ysiz#APPLMENU_V_HEIGHT:\
+	       :stck:leav
+
+icon APPL_WORD:xorg#1:yorg#(2*MENUFONT_HEIGHT+2):\
+	      :xsiz#(APPLMENU_W_WIDTH-1-2):ysiz#MENUFONT_HEIGHT:\
+	      :exbf:mbeg:mend
+
+icon APPL_CALC:xorg#1:yorg#(1*MENUFONT_HEIGHT+2):\
+	      :xsiz#(APPLMENU_W_WIDTH-1-2):ysiz#MENUFONT_HEIGHT:\
+	      :exbf:mbeg:mend
+
+icon APPL_GRPH:xorg#1:yorg#(0*MENUFONT_HEIGHT+2):\
+	      :xsiz#(APPLMENU_W_WIDTH-1-2):ysiz#MENUFONT_HEIGHT:\
+	      :exbf:mbeg:mend
+
+
+/*
+ * Icons in the development pulldown menu.
+ */
+icon DEV_CLOSE:xorg#0:yorg#0:xsiz#DEVMENU_V_WIDTH:ysiz#DEVMENU_V_HEIGHT:\
+	      :stck:leav
+
+icon DEV_SHELLI:xorg#1:yorg#(5*MENUFONT_HEIGHT+2):\
+	       :xsiz#(DEVMENU_W_WIDTH-1-2):ysiz#MENUFONT_HEIGHT:\
+	       :exbf:mbeg:mend
+
+icon DEV_SHELLII:xorg#1:yorg#(4*MENUFONT_HEIGHT+2):\
+		:xsiz#(DEVMENU_W_WIDTH-1-2):ysiz#MENUFONT_HEIGHT:\
+		:exbf:mbeg:mend
+
+icon DEV_CSHELL:xorg#1:yorg#(3*MENUFONT_HEIGHT+2):\
+	       :xsiz#(DEVMENU_W_WIDTH-1-2):ysiz#MENUFONT_HEIGHT:\
+	       :exbf:mbeg:mend
+
+icon DEV_VI:xorg#1:yorg#(2*MENUFONT_HEIGHT+2):\
+	   :xsiz#(DEVMENU_W_WIDTH-1-2):ysiz#MENUFONT_HEIGHT:\
+	   :exbf:mbeg:mend
+
+icon DEV_EMACS:xorg#1:yorg#(1*MENUFONT_HEIGHT+2):\
+	      :xsiz#(DEVMENU_W_WIDTH-1-2):ysiz#MENUFONT_HEIGHT:\
+	      :exbf:mbeg:mend
+
+icon DEV_BASIC:xorg#1:yorg#(0*MENUFONT_HEIGHT+2):\
+	      :xsiz#(DEVMENU_W_WIDTH-1-2):ysiz#MENUFONT_HEIGHT:\
+	      :exbf:mbeg:mend
+
+
+/*
+ * Icons in the terminals pulldown menu.
+ */
+icon TERM_CLOSE:xorg#0:yorg#0:xsiz#TERMMENU_V_WIDTH:ysiz#TERMMENU_V_HEIGHT:\
+	       :stck:leav
+
+icon TERM_VT100:xorg#1:yorg#(2*MENUFONT_HEIGHT+2):\
+	       :xsiz#(TERMMENU_W_WIDTH-1-2):ysiz#MENUFONT_HEIGHT:\
+	       :exbf:mbeg:mend
+
+icon TERM_TEK:xorg#1:yorg#(1*MENUFONT_HEIGHT+2):\
+	     :xsiz#(TERMMENU_W_WIDTH-1-2):ysiz#MENUFONT_HEIGHT:\
+	     :exbf:mbeg:mend
+
+icon TERM_ADM3A:xorg#1:yorg#(0*MENUFONT_HEIGHT+2):\
+	       :xsiz#(TERMMENU_W_WIDTH-1-2):ysiz#MENUFONT_HEIGHT:\
+	       :exbf:mbeg:mend
+
+
+/*
+ * Icons in the D-NET pulldown menu.
+ */
+icon DNET_CLOSE:xorg#0:yorg#0:xsiz#DNETMENU_V_WIDTH:ysiz#DNETMENU_V_HEIGHT:\
+	       :stck:leav
+
+icon DNET_MA:xorg#1:yorg#(7*MENUFONT_HEIGHT+2):\
+	    :xsiz#(DNETMENU_W_WIDTH-1-2):ysiz#MENUFONT_HEIGHT:\
+	    :exbf:mbeg:mend
+
+icon DNET_MB:xorg#1:yorg#(6*MENUFONT_HEIGHT+2):\
+	    :xsiz#(DNETMENU_W_WIDTH-1-2):ysiz#MENUFONT_HEIGHT:\
+	    :exbf:mbeg:mend
+
+icon DNET_MC:xorg#1:yorg#(5*MENUFONT_HEIGHT+2):\
+	    :xsiz#(DNETMENU_W_WIDTH-1-2):ysiz#MENUFONT_HEIGHT:\
+	    :exbf:mbeg:mend
+
+icon DNET_MD:xorg#1:yorg#(4*MENUFONT_HEIGHT+2):\
+	    :xsiz#(DNETMENU_W_WIDTH-1-2):ysiz#MENUFONT_HEIGHT:\
+	    :exbf:mbeg:mend
+
+icon DNET_ME:xorg#1:yorg#(3*MENUFONT_HEIGHT+2):\
+	    :xsiz#(DNETMENU_W_WIDTH-1-2):ysiz#MENUFONT_HEIGHT:\
+	    :exbf:mbeg:mend
+
+icon DNET_MF:xorg#1:yorg#(2*MENUFONT_HEIGHT+2):\
+	    :xsiz#(DNETMENU_W_WIDTH-1-2):ysiz#MENUFONT_HEIGHT:\
+	    :exbf:mbeg:mend
+
+icon DNET_MG:xorg#1:yorg#(1*MENUFONT_HEIGHT+2):\
+	    :xsiz#(DNETMENU_W_WIDTH-1-2):ysiz#MENUFONT_HEIGHT:\
+	    :exbf:mbeg:mend
+
+icon DNET_RMC:xorg#1:yorg#(0*MENUFONT_HEIGHT+2):\
+	     :xsiz#(DNETMENU_W_WIDTH-1-2):ysiz#MENUFONT_HEIGHT:\
+	     :exbf:mbeg:mend
+
+
+/*
+ * Icons in the COMMUNICATION pulldown menu.
+ */
+icon COM_CLOSE:xorg#0:yorg#0:xsiz#COMMENU_V_WIDTH:ysiz#COMMENU_V_HEIGHT:\
+	      :stck:leav
+
+icon COM_SNA:xorg#1:yorg#(3*MENUFONT_HEIGHT+2):\
+	    :xsiz#(COMMENU_W_WIDTH-1-2):ysiz#MENUFONT_HEIGHT:\
+	    :exbf:mbeg:mend
+
+icon COM_BSC:xorg#1:yorg#(2*MENUFONT_HEIGHT+2):\
+	    :xsiz#(COMMENU_W_WIDTH-1-2):ysiz#MENUFONT_HEIGHT:\
+	    :exbf:mbeg:mend
+
+icon COM_UTS:xorg#1:yorg#(1*MENUFONT_HEIGHT+2):\
+	    :xsiz#(COMMENU_W_WIDTH-1-2):ysiz#MENUFONT_HEIGHT:\
+	    :exbf:mbeg:mend
+
+icon COM_X25:xorg#1:yorg#(0*MENUFONT_HEIGHT+2):\
+	    :xsiz#(COMMENU_W_WIDTH-1-2):ysiz#MENUFONT_HEIGHT:\
+	    :exbf:mbeg:mend
+
+
+/*
+ * Icons in the demo pulldown menu.
+ */
+icon DEMO_CLOSE:xorg#0:yorg#0:xsiz#DEMOMENU_V_WIDTH:ysiz#DEMOMENU_V_HEIGHT:\
+	       :stck:leav
+
+icon DEMO_PANDA:xorg#1:yorg#(4*MENUFONT_HEIGHT+2):\
+	       :xsiz#(DEMOMENU_W_WIDTH-1-2):ysiz#MENUFONT_HEIGHT:\
+	       :exbf:mbeg:mend
+
+icon DEMO_LINES:xorg#1:yorg#(3*MENUFONT_HEIGHT+2):\
+	       :xsiz#(DEMOMENU_W_WIDTH-1-2):ysiz#MENUFONT_HEIGHT:\
+	       :exbf:mbeg:mend
+
+icon DEMO_HILBERT:xorg#1:yorg#(2*MENUFONT_HEIGHT+2):\
+		 :xsiz#(DEMOMENU_W_WIDTH-1-2):ysiz#MENUFONT_HEIGHT:\
+		 :exbf:mbeg:mend
+
+icon DEMO_DRAWINGS:xorg#1:yorg#(1*MENUFONT_HEIGHT+2):\
+		  :xsiz#(DEMOMENU_W_WIDTH-1-2):ysiz#MENUFONT_HEIGHT:\
+		  :exbf:mbeg:mend
+
+icon DEMO_DIAB:xorg#1:yorg#(0*MENUFONT_HEIGHT+2):\
+	      :xsiz#(DEMOMENU_W_WIDTH-1-2):ysiz#MENUFONT_HEIGHT:\
+	      :exbf:mbeg:mend
+
+
+/*
+ * Icons in the system pulldown menu.
+ */
+icon SYS_CLOSE:xorg#0:yorg#0:xsiz#SYSMENU_V_WIDTH:ysiz#SYSMENU_V_HEIGHT:\
+	      :stck:leav
+
+icon SYS_RESTORE:xorg#1:yorg#(1*MENUFONT_HEIGHT+2):\
+		:xsiz#(SYSMENU_W_WIDTH-1-2):ysiz#MENUFONT_HEIGHT:\
+		:exbf:mbeg:mend
+
+icon SYS_LOGOUT:xorg#1:yorg#(0*MENUFONT_HEIGHT+2):\
+	       :xsiz#(SYSMENU_W_WIDTH-1-2):ysiz#MENUFONT_HEIGHT:\
+	       :exbf:mbeg:mend
+
+
+/*
+ * The WORD APPLICATION terminal.
+ */
+terminal APPL_WORD:window APPL_WORD:header APPL_WORD:environ APPL_WORD:\
+		  :command APPL_WORD
+
+window APPL_WORD:\
+	:vxor#32:vyor#42:vxsz#80:vysz#24:wxor#0:wyor#0:wxsz#80:wysz#24:\
+	:bbcl#WHITE:bfcl#BLACK:wbcl#WHITE:wfcl#BLUE:bord#DLBORDER:symb#0:\
+	:stxt:szbx:mvbx:hscr:vscr:exbf:curo:tsiz
+
+header APPL_WORD:hstr= WORD PROCESSING :invt
+
+environ APPL_WORD:TERM=vt100
+
+command APPL_WORD:/usr/bin/lex68,lex68
+
+
+/*
+ * The CALC APPLICATION terminal.
+ */
+terminal APPL_CALC:window APPL_CALC:header APPL_CALC:environ APPL_CALC:\
+		  :command APPL_CALC
+
+window APPL_CALC:\
+	:vxor#256:vyor#376:vxsz#80:vysz#24:wxor#0:wyor#0:wxsz#80:wysz#24:\
+	:bbcl#WHITE:bfcl#BLACK:wbcl#WHITE:wfcl#BLUE:bord#DLBORDER:symb#0:\
+	:stxt:szbx:mvbx:hscr:vscr:exbf:curo:tsiz
+
+header APPL_CALC:hstr= Qcalc :invt
+
+environ APPL_CALC:TERM=wt100
+
+command APPL_CALC:/usr/bin/qcalc,qcalc
+
+
+/*
+ * The IDAGRAPH APPLICATION terminal.
+ */
+terminal APPL_GRPH:directory APPL_GRPH:command APPL_GRPH
+
+directory APPL_GRPH:idagraph
+
+command APPL_GRPH:/usr/lib/idagraf/idagraf,idagraf,/usr/ya/graf/diab
+
+
+/*
+ * The SHELL I DEVELOPMENT terminal.
+ */
+terminal DEV_SHELLI:window DEV_SHELLI:header DEV_SHELL:environ DEV_SHELL:\
+		   :command DEV_SHELL
+
+window DEV_SHELLI:\
+	:vxor#36:vyor#370:vxsz#80:vysz#24:wxor#0:wyor#0:wxsz#80:wysz#24:\
+	:bbcl#WHITE:bfcl#BLACK:wbcl#WHITE:wfcl#BLACK:bord#DLBORDER:symb#0:\
+	:stxt:szbx:mvbx:hscr:vscr:exbf:curo:tsiz
+
+
+/*
+ * The SHELL II DEVELOPMENT terminal.
+ */
+terminal DEV_SHELLII:window DEV_SHELLII:header DEV_SHELL:environ DEV_SHELL:\
+		    :command DEV_SHELL
+
+window DEV_SHELLII:\
+	:vxor#268:vyor#40:vxsz#80:vysz#60:wxor#0:wyor#0:wxsz#80:wysz#60:\
+	:bbcl#WHITE:bfcl#BLACK:wbcl#WHITE:wfcl#BLACK:bord#DLBORDER:symb#1:\
+	:stxt:szbx:mvbx:hscr:vscr:exbf:curo:tsiz
+
+header DEV_SHELL:hstr= SHELL :invt
+
+environ DEV_SHELL:TERM=wt100
+
+command DEV_SHELL:/bin/sh,sh
+
+
+/*
+ * The CSHELL DEVELOPMENT terminal.
+ */
+terminal DEV_CSHELL:window DEV_CSHELL:header DEV_CSHELL:environ DEV_CSHELL:\
+		   :command DEV_CSHELL
+
+window DEV_CSHELL:\
+	:vxor#102:vyor#304:vxsz#80:vysz#24:wxor#0:wyor#0:wxsz#80:wysz#24:\
+	:bbcl#WHITE:bfcl#BLACK:wbcl#WHITE:wfcl#BLACK:bord#DLBORDER:symb#0:\
+	:stxt:szbx:mvbx:hscr:vscr:exbf:curo:tsiz
+
+header DEV_CSHELL:hstr= CSHELL :invt
+
+environ DEV_CSHELL:TERM=wt100
+
+command DEV_CSHELL:/bin/csh,csh
+
+
+/*
+ * The VI DEVELOPMENT terminal.
+ */
+terminal DEV_VI:window DEV_VI:header DEV_VI:environ DEV_VI:\
+	       :command DEV_VI
+
+window DEV_VI:\
+	:vxor#166:vyor#226:vxsz#80:vysz#24:wxor#0:wyor#0:wxsz#80:wysz#24:\
+	:bbcl#WHITE:bfcl#BLACK:wbcl#WHITE:wfcl#BLACK:bord#DLBORDER:symb#0:\
+	:stxt:szbx:mvbx:hscr:vscr:exbf:curo:tsiz
+
+header DEV_VI:hstr= VI :invt
+
+environ DEV_VI:TERM=wt100
+
+command DEV_VI:/bin/vi,vi
+
+
+/*
+ * The EMACS DEVELOPMENT terminal.
+ */
+terminal DEV_EMACS:window DEV_EMACS:header DEV_EMACS:environ DEV_EMACS:\
+		  :command DEV_EMACS
+
+window DEV_EMACS:\
+	:vxor#212:vyor#142:vxsz#80:vysz#24:wxor#0:wyor#0:wxsz#80:wysz#24:\
+	:bbcl#WHITE:bfcl#BLACK:wbcl#WHITE:wfcl#BLACK:bord#DLBORDER:symb#0:\
+	:stxt:szbx:mvbx:hscr:vscr:exbf:curo:tsiz
+
+header DEV_EMACS:hstr= EMACS :invt
+
+environ DEV_EMACS:TERM=wt100
+
+command DEV_EMACS:/usr/bin/emacs,emacs
+
+
+/*
+ * The BASIC DEVELOPMENT terminal.
+ */
+terminal DEV_BASIC:window DEV_BASIC:header DEV_BASIC:environ DEV_BASIC:\
+		  :command DEV_BASIC
+
+window DEV_BASIC:\
+	:vxor#254:vyor#28:vxsz#80:vysz#24:wxor#0:wyor#0:wxsz#80:wysz#24:\
+	:bbcl#WHITE:bfcl#BLACK:wbcl#WHITE:wfcl#BLACK:bord#DLBORDER:symb#0:\
+	:stxt:szbx:mvbx:hscr:vscr:exbf:curo:tsiz
+
+header DEV_BASIC:hstr= BASIC :invt
+
+environ DEV_BASIC:TERM=wt100
+
+command DEV_BASIC:/bin/basic,basic
+
+
+/*
+ * The VT100 terminal.
+ */
+terminal TERM_VT100:window TERM_VT100:header TERM_VT100:environ TERM_VT100:\
+		   :command TERM_VT100
+
+window TERM_VT100:\
+	:vxor#224:vyor#304:vxsz#80:vysz#24:wxor#0:wyor#0:wxsz#80:wysz#24:\
+	:bbcl#CYAN:bfcl#BLUE:wbcl#CYAN:wfcl#BLUE:\
+	:bord#DLBORDER:symb#0:ttyp#T_VG100:\
+	:stxt:szbx:mvbx:hscr:vscr:exbf:curo:tsiz
+
+header TERM_VT100:hstr= VT100 / ANSI terminal :invt
+
+environ TERM_VT100:TERM=wt100
+
+command TERM_VT100:/bin/sh,sh
+
+
+/*
+ * The Tektronix 4105 terminal.
+ */
+terminal TERM_TEK:window TERM_TEK:header TERM_TEK:environ TERM_TEK:\
+		 :command TERM_TEK
+window TERM_TEK:\
+	:vxor#192:vyor#82:vxsz#640:vysz#480:wxor#0:wyor#0:wxsz#640:wysz#480:\
+	:bbcl#BLACK:bfcl#WHITE:bord#DLBORDER:symb#1:ttyp#T_T4105:\
+	:sbmp:szbx:mvbx:hscr:vscr:curo
+
+header TERM_TEK:hstr= Tektronix 4105 terminal :invt
+
+environ TERM_TEK:TERM=t4105
+
+command TERM_TEK:/bin/sh,sh
+
+
+/*
+ * The ADM-3A terminal.
+ */
+terminal TERM_ADM3A:window TERM_ADM3A:header TERM_ADM3A:environ TERM_ADM3A:\
+		   :command TERM_ADM3A
+
+window TERM_ADM3A:\
+	:vxor#52:vyor#48:vxsz#80:vysz#24:wxor#0:wyor#0:wxsz#80:wysz#24:\
+	:bbcl#BLACK:bfcl#WHITE:wbcl#BLACK:wfcl#GREEN:\
+	:bord#DLBORDER:symb#0:ttyp#T_ADM3A:\
+	:stxt:szbx:mvbx:hscr:vscr:exbf:curo:tsiz:\
+	:afdx:acur:aanl:abep:aclr:aadv
+
+header TERM_ADM3A:hstr= ADM-3A terminal :invt
+
+environ TERM_ADM3A:TERM=adm3a
+
+command TERM_ADM3A:/bin/sh,sh
+
+
+/*
+ * The D-NET Machine: MA.
+ */
+terminal DNET_MA:window DNET_MA:header DNET_MA:command DNET_MA
+
+window DNET_MA:\
+	:vxor#262:vyor#378:vxsz#80:vysz#24:wxor#0:wyor#0:wxsz#80:wysz#24:\
+	:bbcl#WHITE:bfcl#BLACK:wbcl#WHITE:wfcl#BLACK:\
+	:bord#DLBORDER:symb#0:ttyp#T_VG100:\
+	:stxt:szbx:mvbx:hscr:vscr:exbf:curo:tsiz
+
+header DNET_MA:hstr= D-NET Machine\: MA :invt
+
+command DNET_MA:/usr/bin/ncu,ncu,ma
+
+
+/*
+ * The D-NET Machine: MB.
+ */
+terminal DNET_MB:window DNET_MB:header DNET_MB:command DNET_MB
+
+window DNET_MB:\
+	:vxor#232:vyor#336:vxsz#80:vysz#24:wxor#0:wyor#0:wxsz#80:wysz#24:\
+	:bbcl#WHITE:bfcl#BLACK:wbcl#WHITE:wfcl#BLACK:\
+	:bord#DLBORDER:symb#0:ttyp#T_VG100:\
+	:stxt:szbx:mvbx:hscr:vscr:exbf:curo:tsiz
+
+header DNET_MB:hstr= D-NET Machine\: MB :invt
+
+command DNET_MB:/usr/bin/ncu,ncu,mb
+
+
+/*
+ * The D-NET Machine: MC.
+ */
+terminal DNET_MC:window DNET_MC:header DNET_MC:command DNET_MC
+
+window DNET_MC:\
+	:vxor#204:vyor#288:vxsz#80:vysz#24:wxor#0:wyor#0:wxsz#80:wysz#24:\
+	:bbcl#WHITE:bfcl#BLACK:wbcl#WHITE:wfcl#BLACK:\
+	:bord#DLBORDER:symb#0:ttyp#T_VG100:\
+	:stxt:szbx:mvbx:hscr:vscr:exbf:curo:tsiz
+
+header DNET_MC:hstr= D-NET Machine\: MC :invt
+
+command DNET_MC:/usr/bin/ncu,ncu,mc
+
+
+/*
+ * The D-NET Machine: MD.
+ */
+terminal DNET_MD:window DNET_MD:header DNET_MD:command DNET_MD
+
+window DNET_MD:\
+	:vxor#176:vyor#238:vxsz#80:vysz#24:wxor#0:wyor#0:wxsz#80:wysz#24:\
+	:bbcl#WHITE:bfcl#BLACK:wbcl#WHITE:wfcl#BLACK:\
+	:bord#DLBORDER:symb#0:ttyp#T_VG100:\
+	:stxt:szbx:mvbx:hscr:vscr:exbf:curo:tsiz
+
+header DNET_MD:hstr= D-NET Machine\: MD :invt
+
+command DNET_MD:/usr/bin/ncu,ncu,md
+
+
+/*
+ * The D-NET Machine: ME.
+ */
+terminal DNET_ME:window DNET_ME:header DNET_ME:command DNET_ME
+
+window DNET_ME:\
+	:vxor#144:vyor#186:vxsz#80:vysz#24:wxor#0:wyor#0:wxsz#80:wysz#24:\
+	:bbcl#WHITE:bfcl#BLACK:wbcl#WHITE:wfcl#BLACK:\
+	:bord#DLBORDER:symb#0:ttyp#T_VG100:\
+	:stxt:szbx:mvbx:hscr:vscr:exbf:curo:tsiz
+
+header DNET_ME:hstr= D-NET Machine\: ME :invt
+
+command DNET_ME:/usr/bin/ncu,ncu,me
+
+
+/*
+ * The D-NET Machine: MF.
+ */
+terminal DNET_MF:window DNET_MF:header DNET_MF:command DNET_MF
+
+window DNET_MF:\
+	:vxor#108:vyor#132:vxsz#80:vysz#24:wxor#0:wyor#0:wxsz#80:wysz#24:\
+	:bbcl#WHITE:bfcl#BLACK:wbcl#WHITE:wfcl#BLACK:\
+	:bord#DLBORDER:symb#0:ttyp#T_VG100:\
+	:stxt:szbx:mvbx:hscr:vscr:exbf:curo:tsiz
+
+header DNET_MF:hstr= D-NET Machine\: MF :invt
+
+command DNET_MF:/usr/bin/ncu,ncu,mf
+
+
+/*
+ * The D-NET Machine: MG.
+ */
+terminal DNET_MG:window DNET_MG:header DNET_MG:command DNET_MG
+
+window DNET_MG:\
+	:vxor#70:vyor#78:vxsz#80:vysz#24:wxor#0:wyor#0:wxsz#80:wysz#24:\
+	:bbcl#WHITE:bfcl#BLACK:wbcl#WHITE:wfcl#BLACK:\
+	:bord#DLBORDER:symb#0:ttyp#T_VG100:\
+	:stxt:szbx:mvbx:hscr:vscr:exbf:curo:tsiz
+
+header DNET_MG:hstr= D-NET Machine\: MG :invt
+
+command DNET_MG:/usr/bin/ncu,ncu,mg
+
+
+/*
+ * The D-NET Machine: RMC.
+ */
+terminal DNET_RMC:window DNET_RMC:header DNET_RMC:command DNET_RMC
+
+window DNET_RMC:\
+	:vxor#32:vyor#22:vxsz#80:vysz#24:wxor#0:wyor#0:wxsz#80:wysz#24:\
+	:bbcl#WHITE:bfcl#BLACK:wbcl#WHITE:wfcl#BLACK:\
+	:bord#DLBORDER:symb#0:ttyp#T_VG100:\
+	:stxt:szbx:mvbx:hscr:vscr:exbf:curo:tsiz
+
+header DNET_RMC:hstr= D-NET Machine\: RMC :invt
+
+command DNET_RMC:/usr/bin/ncu,ncu,rmc
+
+
+/*
+ * The IBM 3270 SNA/SDLC Communication terminal.
+ */
+terminal COM_SNA:window COM_SNA:header COM_SNA:directory COM_SNA:\
+		:command COM_SNA
+
+window COM_SNA:\
+	:vxor#28:vyor#376:vxsz#80:vysz#24:wxor#0:wyor#0:wxsz#80:wysz#24:\
+	:bbcl#WHITE:bfcl#BLACK:wbcl#WHITE:wfcl#BLACK:\
+	:bord#DLBORDER:symb#0:ttyp#T_VG100:\
+	:stxt:szbx:mvbx:hscr:vscr:exbf:curo:tsiz
+
+header COM_SNA:hstr= IBM 3270 SNA/SDLC Communication :invt
+
+directory COM_SNA:sna
+
+command COM_SNA:sna3270,sna3270
+
+
+/*
+ * The IBM 3270 BSC Communication terminal.
+ */
+terminal COM_BSC:window COM_BSC:header COM_BSC:directory COM_BSC:\
+		:command COM_BSC
+
+window COM_BSC:\
+	:vxor#96:vyor#262:vxsz#80:vysz#24:wxor#0:wyor#0:wxsz#80:wysz#24:\
+	:bbcl#WHITE:bfcl#BLACK:wbcl#WHITE:wfcl#BLACK:\
+	:bord#DLBORDER:symb#0:ttyp#T_VG100:\
+	:stxt:szbx:mvbx:hscr:vscr:exbf:curo:tsiz
+
+header COM_BSC:hstr= IBM 3270 BSC Communication :invt
+
+directory COM_BSC:bsc
+
+command COM_BSC:bsc3270,bsc3270
+
+
+/*
+ * The UNIVAC UTS4000 Communication terminal.
+ */
+terminal COM_UTS:window COM_UTS:header COM_UTS:directory COM_UTS:\
+		:command COM_UTS
+
+window COM_UTS:\
+	:vxor#172:vyor#152:vxsz#80:vysz#24:wxor#0:wyor#0:wxsz#80:wysz#24:\
+	:bbcl#WHITE:bfcl#BLACK:wbcl#WHITE:wfcl#BLACK:\
+	:bord#DLBORDER:symb#0:ttyp#T_VG100:\
+	:stxt:szbx:mvbx:hscr:vscr:exbf:curo:tsiz
+
+header COM_UTS:hstr= UNIVAC UTS4000 Communication :invt
+
+directory COM_UTS:uts
+
+command COM_UTS:uts,uts
+
+
+/*
+ * The DATAPAK X.25 Communication terminal.
+ */
+terminal COM_X25:window COM_X25:header COM_X25:directory COM_X25:\
+		:command COM_X25
+
+window COM_X25:\
+	:vxor#246:vyor#38:vxsz#80:vysz#24:wxor#0:wyor#0:wxsz#80:wysz#24:\
+	:bbcl#WHITE:bfcl#BLACK:wbcl#WHITE:wfcl#BLACK:\
+	:bord#DLBORDER:symb#0:ttyp#T_VG100:\
+	:stxt:szbx:mvbx:hscr:vscr:exbf:curo:tsiz
+
+header COM_X25:hstr= DATAPAK X.25 Communication :invt
+
+directory COM_X25:x25
+
+command COM_X25:ncu,ncu,luxor
+
+
+/*
+ * The PANDA DEMO terminal.
+ */
+terminal DEMO_PANDA:window DEMO_PANDA:header DEMO_PANDA:\
+		   :directory DEMO_PANDA:command DEMO_PANDA
+
+window DEMO_PANDA:\
+	:vxor#720:vyor#460:vxsz#272:vysz#248:wxor#0:wyor#0:wxsz#272:wysz#248:\
+	:bbcl#WHITE:bfcl#BLACK:wbcl#WHITE:wfcl#BLACK:imsk#(BLACK^WHITE):\
+	:bord#SSDSBORD:symb#0:ttyp#T_VG100:clsg#SIGTERM:\
+	:sbmp:mvbx:clbx
+
+header DEMO_PANDA:hstr= Panda Bear :invt
+
+directory DEMO_PANDA:/usr/lib/DWindowC/demo
+
+command DEMO_PANDA:./panda,panda
+
+
+/*
+ * The LINES DEMO terminal.
+ */
+terminal DEMO_LINES:window DEMO_LINES:header DEMO_LINES:\
+		   :directory DEMO_LINES:command DEMO_LINES
+
+window DEMO_LINES:\
+	:vxor#38:vyor#41:vxsz#256:vysz#284:wxor#0:wyor#0:wxsz#256:wysz#284:\
+	:bbcl#WHITE:bfcl#BLACK:wbcl#WHITE:wfcl#BLACK:imsk#(BLACK^WHITE):\
+	:bord#SSDSBORD:symb#0:ttyp#T_VG100:clsg#SIGTERM:\
+	:sbmp:mvbx:clbx
+
+header DEMO_LINES:hstr= Lines :invt
+
+directory DEMO_LINES:/usr/lib/DWindowC/demo
+
+command DEMO_LINES:./lines,lines
+
+
+/*
+ * The HILBERT DEMO terminal.
+ */
+terminal DEMO_HILBERT:window DEMO_HILBERT:header DEMO_HILBERT:\
+		     :directory DEMO_HILBERT:command DEMO_HILBERT
+
+window DEMO_HILBERT:\
+	:vxor#360:vyor#296:vxsz#190:vysz#260:wxor#0:wyor#0:wxsz#190:wysz#260:\
+	:bbcl#WHITE:bfcl#BLACK:wbcl#WHITE:wfcl#BLACK:imsk#(BLACK^WHITE):\
+	:bord#SSDSBORD:symb#0:ttyp#T_VG100:clsg#SIGTERM:\
+	:sbmp:mvbx:clbx
+
+header DEMO_HILBERT:hstr= Hilbert :invt
+
+directory DEMO_HILBERT:/usr/lib/DWindowC/demo
+
+command DEMO_HILBERT:./hilbert,hilbert
+
+
+/*
+ * The DRAWINGS DEMO terminal.
+ */
+terminal DEMO_DRAWINGS:window DEMO_DRAWINGS:header DEMO_DRAWINGS:\
+		      :directory DEMO_DRAWINGS:command DEMO_DRAWINGS
+window DEMO_DRAWINGS:\
+	:vxor#192:vyor#82:vxsz#640:vysz#480:wxor#0:wyor#0:wxsz#640:wysz#480:\
+	:bbcl#BLACK:bfcl#WHITE:\
+	:bord#DLBORDER:symb#1:ttyp#T_T4105:clsg#SIGTERM:\
+	:sbmp:szbx:mvbx:clbx:hscr:vscr:curo
+
+header DEMO_DRAWINGS:hstr= Tektronix 4105 Drawings :invt
+
+directory DEMO_DRAWINGS:/usr/lib/DWindowC/demo
+
+command DEMO_DRAWINGS:./drawing,drawing
+
+
+/*
+ * The DIAB DEMO terminal.
+ */
+terminal DEMO_DIAB:window DEMO_DIAB:directory DEMO_DIAB:command DEMO_DIAB
+
+window DEMO_DIAB:\
+	:vxor#10:vyor#552:vxsz#156:vysz#153:wxor#0:wyor#0:wxsz#156:wysz#153:\
+	:bbcl#WHITE:bfcl#BLACK:wbcl#WHITE:wfcl#BLACK:imsk#(BLACK^WHITE):\
+	:bord#SSDSBORD:symb#0:ttyp#T_VG100:clsg#SIGTERM:\
+	:sbmp:clbx:mvbx
+
+directory DEMO_DIAB:/usr/lib/DWindowC/demo
+
+command DEMO_DIAB:./diab,diab

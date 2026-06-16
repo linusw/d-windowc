@@ -1,0 +1,115 @@
+	Mouse Software Interface
+	========================
+
+	The operating system contains a special driver to handle the mouse.
+	The device files should have been created during the software
+	installation (see chapter ?.?).
+	The driver has one I/O-control request implemented which is used to
+	tell a program when a mouse change has occured:
+
+		ioctl(fd, MIOSIG, bp)
+		int		fd;
+		struct	mouseio	*bp;
+
+	The constant MIOSIG and the mouseio structure are defined in the
+	file <dnix/mouse.h>.
+	The mouseio structure looks like:
+
+		struct	mouseio {
+			int		 mi_sig;
+			struct	mousepos *mi_buf;
+		};
+
+	'mi_sig' is the signal to be sent to the calling program when the
+	mouse has changed and the structure pointed to by 'mi_buf' receives
+	the new mouse status (i.e. position and button status).
+	The mousepos structure is also declared in <dnix/mouse.h> and looks
+	like:
+
+		struct	mousepos {
+			int	mp_key;
+			int	mp_xoff;
+			int	mp_yoff;
+		};
+
+	'mp_key' contains the status of the mouse buttons. Bit 0 contains the
+	status of the left button, bit 1 the status of the middle button, and
+	bit 2 the status of the right button. A button is pressed if the
+	corresponding bit is set.
+	'mp_xoff' and 'mp_yoff' are the relative changes in the x and y
+	directions, respectively, since the last report.
+
+	An example which just displays the mouse position and the button
+	status for the mouse which corresponds to the device '/dev/mouse0'
+	will now be given.
+
+
+	#include	<stdio.h>
+	#include	<signal.h>
+	#include	<dnix/mouse.h>
+
+	#define		SIGMOUS		SIGTERM		/* mouse signal */
+
+
+	int		 mousfd;   /* file descriptor for the mouse device */
+
+	struct	mousepos mp = {	   /* structure receiving new mouse status */
+		0, 0, 0
+	};
+
+	struct	mouseio	 msio = {  /* structure used in ioctl() request */
+		SIGMOUS, &mp
+	};
+
+
+	main()
+	{
+		int	moussig();
+	
+		/*
+		 * Open the mouse device.
+		 */
+		if ((mousfd = open("/dev/mouse0", 2)) < 0) {
+			fprintf(stderr, "Cannot open mouse device\n");
+			exit(1);
+		}
+
+		/*
+		 * Set up the mouse signal.
+		 */
+		signal(SIGMOUS, moussig);
+		ioctl(mousfd, MIOSIG, &msio);
+
+		for ( ; ; ) {
+			pause();	/* wait for the next mouse change */
+		}
+	}
+
+
+	/*
+	 * Mouse signal routine.
+	 */
+
+	moussig()
+	{
+		static	int	x;	/* current x position */
+		static	int	y;	/* current y position */
+
+		/*
+		 * Update and display the position and button status of the
+		 * mouse.
+		 */
+		x += mp.mp_xoff;
+		y += mp.mp_yoff;
+		printf("X = %d, Y = %d, Left = %d, Middle = %d, Right = %d\n",
+		       x, y, mp.mp_key & 1, (mp.mp_key >> 1) & 1,
+		       (mp.mp_key >> 2) & 1);
+
+		/*
+		 * Set up the mouse signal again.
+		 */
+		signal(SIGMOUS, moussig);
+		ioctl(mousfd, MIOSIG, &msio);
+
+		return;
+	}

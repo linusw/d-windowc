@@ -1,0 +1,156 @@
+Modifications since release 1.0.
+
+DWindowC
+========
+
+1)  Bitmap dump implemented. This was actually implemented in release 1.0,
+    but it was not documented.
+
+2)  A bug when doing paint in extended paint mode has been corrected.
+
+3)  An escape sequence to position the mouse pointer in a VG100 window has
+    been added.
+
+4)  The Tektronix 4105 command Set Segment Position is now supported.
+
+5)  Added support for automatic screen dim. This feature is controlled by
+    the '-d' command line option.
+
+6)  The WIOELOG and WIODLOG requests have been added.
+
+7)  Create requests are now supported. They are handled identically as the
+    open request.
+
+8)  The '-w' command option has been added.
+
+9)  The Hold Screen key is now supported by the VG100, Tektronix 4105, and
+    ADM3A terminal emulators.
+
+10) A private set and reset mode parameter has been added to the VG100 terminal
+    emulator to make it possible to make the mouse pointer visible/invisible
+    when it points into the window.
+
+11) A private device status report has been added to the VG100 terminal
+    emulator to make it possible to obtain the "haircross area".
+
+12) The window handler now locks the text segment in core. This is avoided if
+    the '-l' option is specified.
+
+13) The Tektronix 4105 emulator: Macro numbers in the range -230 to 32767 are
+    now allowed. Macro number -155 and -156 corresponds to Press and Release,
+    respectively, of the left mouse button. Macro number -157 and -158
+    corresponds to Press and Release, respectively, of the middle mouse button.
+    All this is compatible with the 4205 terminal.
+
+14) The WIOSZREL request has been added.
+
+15) The WIOFNKEY request has been added.
+
+16) Added the "Coordinate Mode" to the VG100 terminal emulator.
+
+17) Added support for the Device Attributes (DA) escape sequence to the
+    VG100 terminal emulator.
+
+18) Added an escape sequence to the VG100 terminal emulator to set a bitplane
+    mask. The escape sequence is ESC : 2 ; <mask> Z.
+
+19) Added an escape sequence to read the colour of a pixel to the VG100
+    terminal emulator. It is identical to the one in the ABC1600.
+
+
+WSHPP
+=====
+
+1) The limit of 31 significant characters in constant names and labels has
+   been removed.
+
+2) The 'logging' special action has been added to the 'terminal' action in
+   order to support the WIOELOG request of the window handler.
+
+
+WINDOW COMMANDS
+===============
+
+1) The 'wlog' command has been added in order to support the WIOELOG and
+   WIODLOG requests of the window handler.
+
+2) The 'wszrel' command has been added in order to support the WIOSZREL
+   request.
+
+3) The 'wfnkey' command has been added in order to support the WIOFNKEY
+   request.
+
+
+LIBDWINC
+========
+
+1) The wastream() function has been modified to handle file descriptors
+   greater than or equal to 20. It is still only possible to have 20
+   window streams assigned. If more streams are assigned, wastream() will
+   return a null pointer. The wustream() function has been added to make
+   it possible to unassign streams.
+
+2) The wrdmous() and wrd2mous() functions did not work when the second
+   parameter was 0. This has been corrected.
+
+3) The following functions have been added:
+
+	wustream()
+	wcnl()
+	wcpl()
+	wcha()
+	wcht()
+	wed()
+	wel()
+	wctc()
+	wcbt()
+	wvpa()
+	wtbc()
+	wsm()
+	wrm()
+	wsgr()
+	wdsr()
+	wpdsr()
+	wmvacur()
+	wmrep()
+	wsbgrc()
+	wmvmous()
+	wrdhca()
+	wrd2hca()
+	wsterm()
+	wcrdmod()
+	wrdkmous()
+	wrd2kmous()
+	scnl()
+	scpl()
+	scha()
+	scht()
+	sed()
+	sel()
+	sctc()
+	scbt()
+	svpa()
+	stbc()
+	ssm()
+	srm()
+	ssgr()
+	sdsr()
+	spdsr()
+	smvacur()
+	smrep()
+	ssbgrc()
+	smvmous()
+	ssterm()
+	scrdmod()
+	winelog()
+	windlog()
+	winszrel()
+	winfnkey()
+	fwinelog()
+	fwindlog()
+	fwinszrel()
+	fwinfnkey()
+	wwinelog()
+	wwindlog()
+	wwinszrel()
+	wwinfnkey()

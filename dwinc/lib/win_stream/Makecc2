@@ -1,0 +1,79 @@
+#
+# Makefile number 2 to compile the VG100 window stream routines.
+#
+
+I = ../../include/dwinc
+
+TARGET = ../lib/obj.$(MACHINE)/libdwinc.a
+
+CC = $(CCOMP)
+CFLAGS = $(ECFLAGS) -O -I$I
+AR = $(ARCHIVE)
+ARFLAGS = r
+RM = rm -f
+
+#
+# Compile the library.
+#
+.PRECIOUS: $(TARGET)
+
+lib:	$(TARGET)(witoa.o) \
+	$(TARGET)(wputstr.o) \
+	$(TARGET)(wputchr.o) \
+	$(TARGET)(wputc.o) \
+	$(TARGET)(wgetchr.o) \
+	$(TARGET)(wgetc.o) \
+	$(TARGET)(wungetc.o) \
+	$(TARGET)(wempty.o) \
+	$(TARGET)(wflush.o) \
+	$(TARGET)(werror.o) \
+	$(TARGET)(wfileno.o) \
+	$(TARGET)(wpattern.o) \
+	$(TARGET)(wcolor.o)
+
+#
+# Change built in rules.
+#
+.c.a:
+	$(CC) -c $(CFLAGS) $*.c
+	$(AR) $(ARFLAGS) $@ $%
+	$(RM) $%
+
+$(TARGET)(witoa.o):	witoa.c \
+			$I/vg100io.h
+
+$(TARGET)(wputstr.o):	wputstr.c \
+			$I/vg100io.h
+
+$(TARGET)(wputchr.o):	wputchr.c \
+			$I/vg100io.h
+
+$(TARGET)(wputc.o):	wputc.c \
+			$I/vg100io.h
+
+$(TARGET)(wgetchr.o):	wgetchr.c \
+			$I/vg100io.h
+
+$(TARGET)(wgetc.o):	wgetc.c \
+			$I/vg100io.h
+
+$(TARGET)(wungetc.o):	wungetc.c \
+			$I/vg100io.h
+
+$(TARGET)(wempty.o):	wempty.c \
+			$I/vg100io.h
+
+$(TARGET)(wflush.o):	wflush.c \
+			$I/vg100io.h
+
+$(TARGET)(werror.o):	werror.c \
+			$I/vg100io.h
+
+$(TARGET)(wfileno.o):	wfileno.c \
+			$I/vg100io.h
+
+$(TARGET)(wpattern.o):	wpattern.c \
+			$I/vg100io.h
+
+$(TARGET)(wcolor.o):	wcolor.c \
+			$I/vg100io.h

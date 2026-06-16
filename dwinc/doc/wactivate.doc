@@ -1,0 +1,30 @@
+	Name
+		wactivate - Activates the window state of the window handler.
+
+	Syntax
+		wactivate [-ABCFKLMOST] [-x <n>[ <n>]] [-y <n>[ <n>]]
+		          [-w <n>[ <n>]] [-h <n>[ <n>]] [-b <border>] [-f <n>]
+		          [-c <n> <n>[ <n> <n>[ <n>]]] [-t <term>] [-i chmsv]
+		          [-s <sig><n>] [<command>]
+
+	Description
+		This command activates the window state of the window handler.
+		It then opens a window and executes <command> with the standard
+		input, output, and error output refering to the window.
+		If the window handler was in the sleep state before wactivate
+		was executed, the window handler will go back to the sleep
+		state when the first opened window is closed.
+		The options for this command are the same as for the wopen
+		command (except that the W option is not supported).
+
+	See Also
+		The documentation for the D-WindowC window handler.
+		The documentation for the wopen command.
+
+	Notes
+		This command uses the WINMNT environment variable in order to
+		find the name of the window handler mount file.
+		If the window handler was in the sleep state before this
+		command was executed, the <command> must not close file
+		descriptor 3 as this will return the window handler to the
+		sleep state.

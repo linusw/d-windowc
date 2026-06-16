@@ -1,0 +1,107 @@
+	1986-08-07
+
+	LEAR SIEGLER ADM-3A TERMINAL EMULATOR
+	=====================================
+
+	This documentation briefly describes the ADM-3A terminal emulator
+	implemented in the D-WindowC window handler.
+
+
+	Control Characters with Special Meaning
+	=======================================
+
+	BEL	Decimal 7
+		Sounds the audiable beep.
+
+	BS	Decimal 8.
+		Moves the cursor one position to the left. The cursor stops at
+		the left margin.
+
+	LF	Decimal 10.
+		Moves the cursor down one line without altering the column
+		position. If the cursor is at the bottom line, the screen is
+		scrolled.
+
+	VT	Decimal 11.
+		Moves the cursor up one line without altering the column
+		position. If the cursor already is at the uppermost line,
+		no action is taken.
+
+	FF	Decimal 12.
+		Moves the cursor forward one position. If the cursor is at the
+		last position of a line, the cursor is moved to the first
+		position on the next line. If necessary the screen is scrolled.
+
+	CR	Decimal 13.
+		Moves the cursor to the first position on the current line.
+
+	SO	Decimal 14.
+		Unlocks the keyboard.
+
+	SI	Decimal 15.
+		Locks the keyboard. This command must be sent from the host
+		in order to has any effect.
+
+	SUB	Decimal 26.
+		Clears the screen and homes the cursor.
+
+	ESC	Decimal 27.
+		The first character in the cursor position sequence. This
+		sequence consists of 4 characters:
+
+			ESC = y x
+
+		The second character is a '=', the third character determines
+		the line position, and the last the column position. The line
+		and column positions are obtained by adding the ASCII code
+		for space (32 decimal) to the desired position. The upper left
+		corner is line zero, column zero.
+
+	RS	Decimal 30.
+		Homes the cursor. The cursor is moved to the first position
+		on the first line or to the first position on the last line,
+		depending on switch settings.
+
+
+	Switch Settings
+	===============
+
+	An ADM-3A terminal has a number of toggle switches. Some of the
+	switch settings are chosen when the ADM-3A emulating window is opened.
+	This is done by setting the desired flags in the 'wd_tflgs' member
+	of the 'windat' structure (see the D-WindowC window handler
+	documentation). The definition of the different flags can be found
+	in the header file <dwinc/adm3a.h>.
+	The flags are:
+
+	A3_FDX		If set - full duplex, i.e. characters entered from the
+			keyboard are not echoed locally.
+			If reset - half duplex, i.e. characters entered from
+			the keyboard are echoed locally.
+
+	A3_CURCTL	If set - cursor control is enabled.
+			If reset - cursor control is disabled, i.e. the cursor
+			is always located on the last line of the screen.
+
+	A3_AUTONL	If set - causes the cursor to automatically move to the
+			first position on the next line when the last character
+			of a line has been written.
+			If reset - causes the cursor to stop at the last
+			position on a line when the last character of a line
+			has been written.
+
+	A3_BEEP		If set - the audiable beep is enabled.
+			If reset - the audiable beep is disabled.
+
+	A3_CLRSCR	If set - it is possible to clear the screen using the
+			SUB control character.
+			If reset - the SUB character has no effect.
+
+	A3_ADV		If set - space characters between CR and LF are
+			replaced by cursor forward movements, i.e. non-
+			destructive spaces.
+			If reset - space characters behaves as normal between
+			CR and LF.
+
+	A3_LOCK		If set - it is possible to lock the keyboard.
+			If reset - the keyboard can not be locked.

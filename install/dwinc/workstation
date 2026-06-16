@@ -1,0 +1,94 @@
+DEBUG=
+ROOTPATH=
+
+ECHO="$DEBUG echo"
+READ="read"
+MKNOD="$DEBUG /etc/mknod"
+MKDIR="$DEBUG mkdir"
+CHMOD="$DEBUG chmod"
+CHGRP="$DEBUG chgrp"
+CHOWN="$DEBUG chown"
+SPARAM="$DEBUG $ROOTPATH/usr/lib/DWindowC/bin/sparam"
+FUD="$DEBUG $ROOTPATH/usr/lib/DWindowC/etc/fud"
+
+USAGE="workstation workstation-number"
+
+if test $# != 1
+then
+	$ECHO $USAGE
+	exit 1
+fi
+if test $1 = 1
+then
+	NUMBER=0
+elif test $1 = 2
+then
+	NUMBER=1
+elif test $1 = 3
+then
+	NUMBER=2
+else
+	$ECHO $USAGE
+fi
+
+if test -c $ROOTPATH/dev/mouse$NUMBER
+then
+	:
+else
+	$MKNOD $ROOTPATH/dev/mouse$NUMBER c 16 $NUMBER
+fi
+$CHMOD 600 $ROOTPATH/dev/mouse$NUMBER
+$CHGRP 0 $ROOTPATH/dev/mouse$NUMBER
+$CHOWN root $ROOTPATH/dev/mouse$NUMBER
+
+if test -c $ROOTPATH/dev/dwh$NUMBER
+then
+	:
+else
+	if test -d $ROOTPATH/dev/dwh$NUMBER
+	then
+		:
+	else
+		$MKDIR $ROOTPATH/dev/dwh$NUMBER
+	fi
+	$CHMOD 700 $ROOTPATH/dev/dwh$NUMBER
+	$CHGRP 0  $ROOTPATH/dev/dwh$NUMBER
+	$CHOWN root $ROOTPATH/dev/dwh$NUMBER
+fi
+
+if test -f monitortype
+then
+	MON=`cat monitortype`
+else
+	MON=cm2073a
+fi
+if test -f $ROOTPATH/dev/dwh$NUMBER/param
+then
+	:
+else
+	$SPARAM -s $MON $ROOTPATH/dev/dwh$NUMBER/param
+fi
+$CHMOD 600 $ROOTPATH/dev/dwh$NUMBER/param
+$CHGRP 0 $ROOTPATH/dev/dwh$NUMBER/param
+$CHOWN root $ROOTPATH/dev/dwh$NUMBER/param
+
+#
+# Update the /etc/inittab file.
+#
+$ECHO "Enter the full pathname for the keyboard device for workstation $1: \c"
+$READ KDEV
+LINE="dw$NUMBER:2:respawn:nice -8 /usr/lib/DWindowC/hnd/DWindowC -F -k 46"
+LINE="$LINE /dev/dwh$NUMBER $KDEV /dev/mouse$NUMBER"
+LINE="$LINE >/dev/console 2>/dev/console"
+$FUD -b rc "$LINE" $ROOTPATH/etc/inittab
+
+LINE="wt$NUMBER:2:respawn:nice -16 /etc/getty dwh$NUMBER window"
+$FUD -a co "$LINE" $ROOTPATH/etc/inittab
+
+#
+# Update the /etc/gettydefs file.
+#
+LINE="window# B9600 HUPCL PARENB CS7 OPOST ONLCR # B9600 SANE IXANY TAB3 ECHOE"
+LINE="$LINE #Window Login: #window
+"
+$FUD "$LINE" $ROOTPATH/etc/gettydefs

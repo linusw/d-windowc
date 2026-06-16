@@ -1,0 +1,23 @@
+.lemrc
+Lemming .rc for default fonts (up to nine).
+Data items are identified by a digit in the left-most column.
+
+Note: substitue MR MB & MI for TR TB TI if you (*ugh*) must have ugly fonts.
+
+	 |-----------------------  Fonts  ------------------------------|
+Pnt Line |Display	Typeset			PostScript		|
+Sz  Thkn		Rg/Bld/Itl		Rg/Bld/Itl
+------------------------------------------------------------------------
+12   1	TimesRom	TR TB TI	Times-Bold Times-Bold Times-Bold
+10   2	TimesRom	TR TB TI	Times-Bold Times-Bold Times-Bold
+18   3	TimesRom	TR TB TI	Times-Bold Times-Bold Times-Bold
+12   4	Helvetica	SR SB SI	Times-Bold Times-Bold Times-Bold
+10   5	Helvetica	SR SB SI	Times-Bold Times-Bold Times-Bold
+18   6	Helvetica	SR SB SI	Times-Bold Times-Bold Times-Bold
+6    7	Helvetica	SR SB SI	Times-Bold Times-Bold Times-Bold
+10   8  Gacha           CW CW CW        Courier Courier-Bold Courier-Oblique
+12   9	Hippo 		GM GM GM	Times-Bold Times-Bold Times-Bold
+
+Other popular entries (delete leading space):
+
+ 18 1	OldEng  	oe oe oe	unknown    unknown    unknown

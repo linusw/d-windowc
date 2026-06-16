@@ -1,0 +1,4 @@
+cat </dev/lp &
+stty 9600 cs8 clocal ixon cread </dev/lp
+cat $1 >/dev/lp
+kill 0

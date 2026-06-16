@@ -1,0 +1,20 @@
+	Name
+		wfontmap - Change the font map table for a window.
+
+	Syntax
+		wfontmap [<fno> <new> [<fno> <new> [ ... ]]]
+
+	Description
+		This command changes the font map table for a window. <fno>
+		and <new> are a pair of decimal numbers which says that font
+		number <fno> shall be mapped to font number <new>. If no
+		decimal number pairs are present, the font map table is set up
+		to the default, i.e. no font mapping is done.
+
+	See Also
+		The documentation for the D-WindowC window handler.
+
+	Notes
+		This command changes the font map table using the standard
+		input, i.e. the standard input must refer to the window whose
+		font map table shall be changed.

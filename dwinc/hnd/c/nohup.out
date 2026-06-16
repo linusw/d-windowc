@@ -1,0 +1,57 @@
+	cc.00 -c -D__STDC__ -DMODO -DDATACOLOR -I../../../mmr/include/vmehr1_proto -I../../include/dwinc -I../../../wdi/include -I../../../grphcard/include/vmehr1 -I../../../bmdump/include -I../../include/dnix -O main.c
+"main.c", line 875: warning: argument type does not match prototype
+"main.c", line 1124: warning: argument type does not match prototype
+"main.c", line 1143: warning: argument type does not match prototype
+"main.c", line 1236: warning: argument type does not match prototype
+"main.c", line 1254: warning: argument type does not match prototype
+	ar r obj.ds90m10/libDWindowDC.a main.o
+ar: creating obj.ds90m10/libDWindowDC.a
+	rm -f main.o
+	cc.00 -c -D__STDC__ -DMODO -DDATACOLOR -I../../../mmr/include/vmehr1_proto -I../../include/dwinc -I../../../wdi/include -I../../../grphcard/include/vmehr1 -I../../../bmdump/include -I../../include/dnix -O requests.c
+	ar r obj.ds90m10/libDWindowDC.a requests.o
+	rm -f requests.o
+	cc.00 -c -D__STDC__ -DMODO -DDATACOLOR -I../../../mmr/include/vmehr1_proto -I../../include/dwinc -I../../../wdi/include -I../../../grphcard/include/vmehr1 -I../../../bmdump/include -I../../include/dnix -O rqstsupport.c
+	ar r obj.ds90m10/libDWindowDC.a rqstsupport.o
+	rm -f rqstsupport.o
+	cc.00 -c -D__STDC__ -DMODO -DDATACOLOR -I../../../mmr/include/vmehr1_proto -I../../include/dwinc -I../../../wdi/include -I../../../grphcard/include/vmehr1 -I../../../bmdump/include -I../../include/dnix -O vt100_1.c
+	ar r obj.ds90m10/libDWindowDC.a vt100_1.o
+	rm -f vt100_1.o
+	cc.00 -c -D__STDC__ -DMODO -DDATACOLOR -I../../../mmr/include/vmehr1_proto -I../../include/dwinc -I../../../wdi/include -I../../../grphcard/include/vmehr1 -I../../../bmdump/include -I../../include/dnix -O vt100_2.c
+	ar r obj.ds90m10/libDWindowDC.a vt100_2.o
+	rm -f vt100_2.o
+	cc.00 -c -D__STDC__ -DMODO -DDATACOLOR -I../../../mmr/include/vmehr1_proto -I../../include/dwinc -I../../../wdi/include -I../../../grphcard/include/vmehr1 -I../../../bmdump/include -I../../include/dnix -O tek4105.c
+	ar r obj.ds90m10/libDWindowDC.a tek4105.o
+	rm -f tek4105.o
+	cc.00 -c -D__STDC__ -DMODO -DDATACOLOR -I../../../mmr/include/vmehr1_proto -I../../include/dwinc -I../../../wdi/include -I../../../grphcard/include/vmehr1 -I../../../bmdump/include -I../../include/dnix -O tek4105p.c
+	ar r obj.ds90m10/libDWindowDC.a tek4105p.o
+	rm -f tek4105p.o
+	cc.00 -c -D__STDC__ -DMODO -DDATACOLOR -I../../../mmr/include/vmehr1_proto -I../../include/dwinc -I../../../wdi/include -I../../../grphcard/include/vmehr1 -I../../../bmdump/include -I../../include/dnix -O tek4105a1.c
+	ar r obj.ds90m10/libDWindowDC.a tek4105a1.o
+	rm -f tek4105a1.o
+	cc.00 -c -D__STDC__ -DMODO -DDATACOLOR -I../../../mmr/include/vmehr1_proto -I../../include/dwinc -I../../../wdi/include -I../../../grphcard/include/vmehr1 -I../../../bmdump/include -I../../include/dnix -O tek4105a2.c
+	ar r obj.ds90m10/libDWindowDC.a tek4105a2.o
+	rm -f tek4105a2.o
+	cc.00 -c -D__STDC__ -DMODO -DDATACOLOR -I../../../mmr/include/vmehr1_proto -I../../include/dwinc -I../../../wdi/include -I../../../grphcard/include/vmehr1 -I../../../bmdump/include -I../../include/dnix -O tek4105s.c
+	ar r obj.ds90m10/libDWindowDC.a tek4105s.o
+	rm -f tek4105s.o
+	cc.00 -c -D__STDC__ -DMODO -DDATACOLOR -I../../../mmr/include/vmehr1_proto -I../../include/dwinc -I../../../wdi/include -I../../../grphcard/include/vmehr1 -I../../../bmdump/include -I../../include/dnix -O tek4105ansi.c
+	ar r obj.ds90m10/libDWindowDC.a tek4105ansi.o
+	rm -f tek4105ansi.o
+	cc.00 -c -D__STDC__ -DMODO -DDATACOLOR -I../../../mmr/include/vmehr1_proto -I../../include/dwinc -I../../../wdi/include -I../../../grphcard/include/vmehr1 -I../../../bmdump/include -I../../include/dnix -O adm3a.c
+	ar r obj.ds90m10/libDWindowDC.a adm3a.o
+	rm -f adm3a.o
+	cc.00 -c -D__STDC__ -DMODO -DDATACOLOR -I../../../mmr/include/vmehr1_proto -I../../include/dwinc -I../../../wdi/include -I../../../grphcard/include/vmehr1 -I../../../bmdump/include -I../../include/dnix -O datacolor.c
+"datacolor.c", line 2354: warning: argument type does not match prototype
+"datacolor.c", line 2355: warning: argument type does not match prototype
+	ar r obj.ds90m10/libDWindowDC.a datacolor.o
+	rm -f datacolor.o
+	cc.00 -c -D__STDC__ -DMODO -DDATACOLOR -I../../../mmr/include/vmehr1_proto -I../../include/dwinc -I../../../wdi/include -I../../../grphcard/include/vmehr1 -I../../../bmdump/include -I../../include/dnix -O termsupport.c
+	ar r obj.ds90m10/libDWindowDC.a termsupport.o
+	rm -f termsupport.o
+	cc.00 -c -D__STDC__ -DMODO -DDATACOLOR -I../../../mmr/include/vmehr1_proto -I../../include/dwinc -I../../../wdi/include -I../../../grphcard/include/vmehr1 -I../../../bmdump/include -I../../include/dnix -O keyboard.c
+	ar r obj.ds90m10/libDWindowDC.a keyboard.o
+	rm -f keyboard.o
+	cc.00 -c -D__STDC__ -DMODO -DDATACOLOR -I../../../mmr/include/vmehr1_proto -I../../include/dwinc -I../../../wdi/include -I../../../grphcard/include/vmehr1 -I../../../bmdump/include -I../../include/dnix -O usersupplied.c
+	ar r obj.ds90m10/libDWindowDC.a usersupplied.o
+	rm -f usersupplied.o
+	cc.00 -u _u_sbrk obj.ds90m10/libDWindowDC.a ../../../grphcard/lib/obj.ds90m10/libgcard.a ../../../wdi/lib/obj.ds90m10/libwdi.a ../../../mmr/lib/obj.ds90m10/libPmmr.a -lm -o obj.ds90m10/DWindowDC

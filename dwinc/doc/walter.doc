@@ -1,0 +1,49 @@
+	Name
+		walter - Alters the size and/or position of a window.
+
+	Syntax
+		walter [-x <n>[ <n>]] [-y <n>[ <n>]] [-w <n>] [-h <n>]
+
+	Description
+		This command is used to alter the size and/or the position of
+		a window.
+		The following options exists:
+
+		  x - The first parameter is the x coordinate of the lower
+		      left corner of the virtual screen relative the lower left
+		      corner of the screen. If the lower left corner is to the
+		      left of the left side of the screen, this value is
+		      negative.
+		      The second parameter is the x coordinate of the lower
+		      left corner of the window (excluding the border)
+		      relative the lower left corner of the virtual screen.
+		      Both coordinates are in units of pixels.
+		      If just the first parameter is specified, the second
+		      parameter is set to 0. The default values are 50 and 0,
+		      respectively.
+
+		  y - The first parameter is the y coordinate of the lower
+		      left corner of the virtual screen relative the lower left
+		      corner of the screen. If the lower left corner is below
+		      the lower side of the screen, this value is negative.
+		      The second parameter is the y coordinate of the lower
+		      left corner of the window (excluding the border)
+		      relative the lower left corner of the virtual screen.
+		      Both coordinates are in units of pixels.
+		      If just the first parameter is specified, the second
+		      parameter is set to 0. The default values are 50 and 0,
+		      respectively.
+
+		  w - The width of the window in units of pixels. The default
+		      value is 80.
+
+		  h - The height of the window in units of pixels. The default
+		      value is 24.
+
+	See Also
+		The documentation for the D-WindowC window handler.
+
+	Notes
+		This command alters the window using the standard input, i.e.
+		the standard input must refer to the window which shall be
+		altered.

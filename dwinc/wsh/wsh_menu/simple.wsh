@@ -1,0 +1,69 @@
+/* simple.wsh */
+
+/*
+ * This file contains a simple window handler menu example.
+ * It must be processed by the window preprocessor - wshpp - before it
+ * can be used by the window shell - wsh.
+ *
+ * 1986-08-24, Peter Andersson, Dataindustrier AB
+ */
+
+/*
+ * What to do on initialization.
+ */
+init:menu MAIN_MENU
+
+/*
+ * The menu with two choices (starting a shell and log out).
+ */
+menu MAIN_MENU:window MAIN_MENU:string MAIN_MENU:choice SHELL:choice LOGOUT
+
+/*
+ * The text in the menu window.
+ */
+string MAIN_MENU:\e[4;4HSHELL     LOG OUT
+
+/*
+ * The menu window.
+ */
+window MAIN_MENU:\
+	:vxor#0:vyor#668:vxsz#200:vysz#100:wxor#0:wyor#0:wxsz#200:wysz#100:\
+	:bord#0:wbcl#0:wfcl#1:symb#0:\
+	:spec
+
+/*
+ * The two icons in the menu window.
+ */
+icon SHELL:xorg#0:yorg#0:xsiz#100:ysiz#100:\
+	  :exbf:rqst
+
+icon LOGOUT:xorg#100:yorg#0:xsiz#100:ysiz#100:\
+	   :exbf:rqst
+
+/*
+ * The choices which can be chosen from the menu.
+ */
+choice SHELL:icon SHELL:action SHELL
+
+choice LOGOUT:icon LOGOUT:action LOGOUT
+
+/*
+ * What to do when an option has been chosen using the mouse.
+ */
+action SHELL:terminal SHELL:menu MAIN_MENU
+
+action LOGOUT:logout:menu MAIN_MENU
+
+/*
+ * The terminal window for the shell.
+ */
+terminal SHELL:window SHELL:header SHELL:command SHELL
+
+window SHELL:\
+	:vxor#100:vyor#100:vxsz#80:vysz#24:wxor#0:wyor#0:wxsz#80:wysz#24:\
+	:bord#2:bbcl#1:bfcl#0:wbcl#1:wfcl#0:imsk#1:symb#0:\
+	:exbf:curo:stxt:szbx:mvbx:hscr:vscr:tsiz
+
+header SHELL:hstr= SHELL :invt
+
+command SHELL:/bin/sh,sh

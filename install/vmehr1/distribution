@@ -1,0 +1,65 @@
+DEBUG=
+
+D=dist.$MACHINE2
+
+G=../../grphcard/cmds
+GRLIB=../../grphcard/lib
+GRINCL=../../grphcard/include/vmehr1
+TVDILIB=../../tvdi/lib
+TVDIINCL=../../tvdi/include/vmehr1
+TVDIDEMO=../../tvdi/demo
+MMRLIB=../../mmr/lib
+MMRINCL=../../mmr/include/vmehr1
+
+RMR="$DEBUG rm -r"
+MKDIR="$DEBUG mkdir"
+CP="$DEBUG copy -m"
+STRIP="$DEBUG strip"
+ECHO="$DEBUG echo"
+
+if test -d $D
+then
+	$RMR $D
+fi
+$MKDIR $D
+
+FILE=$D/sparam
+$CP $G/obj.$MACHINE/sparam $FILE
+$STRIP $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/libgcard.a
+$CP $GRLIB/obj.$MACHINE2/libgcard.a $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/grphcard.h
+$CP $GRINCL/grphcard.h $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/libtvdi.a
+$CP $TVDILIB/obj.$MACHINE/libtvdi.a $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/tvdi.h
+$CP $TVDIINCL/tvdi.h $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/tvdidraw.h
+$CP $TVDIINCL/tvdidraw.h $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/gdemo.c
+$CP $TVDIDEMO/gdemo.c $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/libmmr.a
+$CP $MMRLIB/obj.$MACHINE/libmmr.a $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/mmr.h
+$CP $MMRINCL/mmr.h $FILE
+$ECHO Copied $FILE.
+
+FILE=$D/install.vmehr1
+$CP ./install.vmehr1 $FILE
+$ECHO Copied $FILE.

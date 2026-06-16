@@ -1,0 +1,326 @@
+F.................................................................H....M......M.
+
+
+
+
+
+
+
+
+
+&qDataColor IIÿ
+  EEEEEEEEEEEE
+
+&qVersion 1.2 (SCA)ÿ
+  EEEEEEEEEEEEEEEEE
+
+&qD-NIX 5.3ÿ
+  AAAAAAAAA
+
+&qDataColor II computerÿ
+  EEEEEEEEEEEEEEEEEEEEE
+
+
+&q28 Oct 1990ÿ
+  AAAAAAAAAAAA
+
+
+
+&qRelease Noticeÿ
+  EEEEEEEEEEEEEE
+
+
+
+
+
+
+
+
+This release notice is organized in the following way :
+
+1. Generalÿ
+AAAAAAAAAA
+
+2. Necessary hard- and softwareÿ
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+3. Improvements and Additionsÿ
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+4. Known problemsÿ
+AAAAAAAAAAAAAAAAA
+
+5. Correctionsÿ
+AAAAAAAAAAAAAA
+
+6. Software formatÿ
+AAAAAAAAAAAAAAAAAA
+
+7. Changes in documentationÿ
+AAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+8. Miscellaneousÿ
+AAAAAAAAAAAAAAAA
+
+.P =0001==========R/S=062/FFF T=000 W/O 3/0      .S   1,00 .C ..............===
+F....................................................H....M...................M.
+.T1,2
+Release Notice                    DataColor II Version 1.1ÿ
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+.F3,2
+&a420,378
+_                                                        _ÿ
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+Diab Data AB October 1990                        Page PPPPÿ
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+F.................................................................H....M......M.
+1. Generalÿ
+EEEEEEEEEE
+
+1. This is release notice information about DataColor II version 1.2 (SCA).ÿ
+AA
+
+2. If you experience problems with this new release of DataColor II,ÿ
+AA
+please contact your retailers support organization. Please include
+examples of how the problems appear.
+
+2. Necessary hard- and softwareÿ
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+
+The delivered diskette contains all software and is configured for the
+specific hardware configuration described below.
+
+The demands are:
+
+T...........F........................................H....M....................M
+Hardware :  DataColor II computer.ÿ
+CCCCCCCCCCBBBBBBBBBBBBBBBBBBBBBBBB
+            Connection box with battery eliminator.ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+            One or two workstations as specified.ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+            VME-HR1 graphics board(s) with the oscillatorÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+            frequencies specified.ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+            Video monitor(s) of the type(s) specified.ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+            Either standard VT220 keyboard(s) or ASCIIÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+            keyboard(s) with the specified baudrate.ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+            The use of the serial V.24 ports on the compu-ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+            ter shall be as specified.ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+            Optional hardcopy unit type Facit B3150.ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+F.................................................................H....M......M.
+Software :  Noneÿ
+CCCCCCCCCCBBBBBB
+
+F.................................................................H....M.......M
+3. Improvements and additionsÿ
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+
+3.1 Noneÿ
+AAA
+
+
+4. Known problemsÿ
+EEEEEEEEEEEEEEEEE
+
+4.1 Noneÿ
+AAA
+
+
+5. Correctionsÿ
+EEEEEEEEEEEEEE
+
+5.1 Noneÿ
+AAA
+
+.P =0002==========R/S=062/FFF T=000 W/O 3/0      .S   1.00 .C ..............===
+6. Software formatÿ
+EEEEEEEEEEEEEEEEEE
+
+This release includes two identical diskettes, original and backup
+copy.
+
+F....................................................H....M....................M
+DataColor II version 1.1 on an 1.2 Mb diskette in mountÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+format (write protected) with the following files:ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+(Art. no ___-____-__)ÿ
+BBBBBBBBBBBBBBBBBBBBB
+
+     One backup copy of the main diskette.ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+           Owner Group      File, script or programÿ
+CCCCCCCCCCCcccccccccccCCCCCCccccccccccccccccccccccc
+Permission           Versionÿ
+ccccccccccCCCCCCCCCCCccccccc
+
+-rwx--x--x root  root       bootÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+drwxr-x--- root  sys        devÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+-rwx--x--x root  root       dnixÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+drwxr-x--- root  sys        etcÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+drwxrwxrwx root  root       lost+foundÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+drwxr-x--- root  sys        sasÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+drwxr-x--- root  sys        usrÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+drwx------ root  root       dev/dwh0ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+drwx------ root  root       dev/dwh1ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+crw------- root  root       dev/mouse0ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+crw------- root  root       dev/mouse1ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+crw------- root  root       dev/nvramÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+crw------- root  root       dev/tty00ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+crw------- root  root       dev/tty01ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+crw------- root  root       dev/tty02ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+crw------- root  root       dev/tty03ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+crw------- root  root       dev/tty04ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+crw------- root  root       dev/tty05ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+crw------- root  root       dev/tty06ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+crw------- root  root       dev/tty07ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+-rw------- root  root       dev/dwh0/paramÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+-rw------- root  root       dev/dwh1/paramÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+-rwx--x--x bin   bin        etc/fsckÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+-rwx--x--x bin   bin        etc/initÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+-rw-r--r-- bin   bin        etc/inittabdc2ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+-rwx--x--x root  root       sas/bootparÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+drwxr-x--- root  sys        usr/libÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+drwxr-xr-x bin   bin        usr/lib/DWindowCÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+drwxr-xr-x bin   bin        usr/lib/DWindowC/binÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+drwxr-xr-x bin   bin        usr/lib/DWindowC/etcÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+drwxr-xr-x bin   bin        usr/lib/DWindowC/fontsÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+drwxr-xr-x bin   bin        usr/lib/DWindowC/hndÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+-rwx------ root  root R1.1  usr/lib/DWindowC/hnd/DWindowDCÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+-rwx--x--x bin   bin        usr/lib/DWindowC/bin/b3150ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+-rwx--x--x bin   bin        usr/lib/DWindowC/bin/sparamÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+-rwx--x--x bin   bin  R1.1  usr/lib/DWindowC/bin/wmuxÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.P =0003==========R/S=062/FFF T=000 W/O 3/0      .S   1,00 .C ..............===
+drwxr-xr-x bin   bin        usr/lib/DWindowC/fonts/bÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+-rw-r--r-- bin   bin        usr/lib/DWindowC/fonts/b/f0000ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+-rw-r--r-- bin   bin        usr/lib/DWindowC/fonts/b/f0004ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+-rw-r--r-- bin   bin        usr/lib/DWindowC/fonts/b/f0005ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+-rw-r--r-- bin   bin        usr/lib/DWindowC/fonts/b/f0006ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+-rw-r--r-- bin   bin        usr/lib/DWindowC/fonts/b/f0007ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+-rw-r--r-- bin   bin        usr/lib/DWindowC/fonts/b/f0008ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+F.................................................................H....M.......M
+To install this DataColor II version on the DataColor II system do as
+follows:
+
+1. Insert the new diskette in the diskette drive. Store the backupÿ
+AA
+diskette in a safe place.
+
+2. Start the DataColor II computer by turning the key to the AUTO posi-ÿ
+AA
+tion.
+
+7. Changes in documentationÿ
+EEEEEEEEEEEEEEEEEEEEEEEEEEE
+
+The basic documentation to DataColor II includes one manual in english.
+
+    Art. no 089-9851-00 DataColor II user manualÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+Changes in this manual will be reported under this point.
+
+The manual has revision C.
+.P =0004==========R/S=062/FFF T=000 W/O 3/0      .S   1.00 .C ..............===
+8. Miscellaneousÿ
+EEEEEEEEEEEEEEEE
+
+The diskette delivered is configured for one specific hardware configu-
+ration, indicated with a subletter after the version number (e g 1.1a
+or 1.1b). Below a list of the presently used configurations are given.
+
+F....................................................H....M...................M.
+Type a) Version X.Xa    One work stationÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+        One VME-HR1 board in VME-1ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+          65.563 MHz oscillator on VME-HR1ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+          Hitachi CM2073A-312 video monitorÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+          tty02: Host0, 9600 baudÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+          tty03: Keyboard0 (9600 baud if ASCII)ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+        tty04: Optional hardcopy Facit B3150ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+Type b) Version X.Xb    Two work stationsÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+        First VME-HR1 board in VME-1ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+          65.563 MHz oscillator on VME-HR1ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+          Hitachi CM2073A-312 video monitorÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+          tty02: Host0, 9600 baudÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+          tty03: Keyboard0 (9600 baud if ASCII)ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+        Second VME-HR1 board in VME-2ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+          65.563 MHz oscillator on VME-HR1ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+          Hitachi CM2073A-312 video monitorÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+          tty01: Host1, 9600 baudÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+          tty00: Keyboard1 (9600 baud if ASCII)ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+        tty04: Optional hardcopy Facit B3150ÿ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
